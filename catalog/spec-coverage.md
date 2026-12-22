@@ -1,12 +1,12 @@
 ---
-title: Spec Coverage Report — 57 atoms against 417 spec concepts
+title: Spec Coverage Report — 82 atoms against 417 spec concepts (+ 37 COE concepts)
 date: 2026-04-07
 destination: forge
 ---
 
 # Spec Coverage Report
 
-How the 57-atom catalog maps against the 417 spec concepts enumerated in the spec index (CARE 69 + EATP 94 + CO 187 + PACT 67).
+How the catalog maps against 417 spec concepts (CARE 69 + EATP 94 + CO 187 + PACT 67). The concept lists behind this report are internal analysis and are not published in this repository, so the counts here cannot be recomputed from it. The 417-concept tables were built for the 57 COC atoms; the COE section covers the 37 COE spec concepts separately. "Covered" means an atom addresses the concept, not that the atom is verified: all 15 COE atoms are `draft`.
 
 ## CO 5-Layer Coverage (T5.6 requirement)
 
@@ -79,13 +79,37 @@ The 417 spec concepts include many that are philosophy (CARE), trust-protocol in
 
 - **CARE philosophy concepts** (§1-§29, §30-§69): 52 without atoms. These are Dual Plane theory, Mirror Thesis, 8 principles. Practitioner craft atoms touch them indirectly but don't teach the philosophy — that's a CARE-facing pass, not a COC pass.
 - **EATP interoperability concepts** (§40-§94): 76 without atoms. These are trust-protocol technical details (chain resolution, verification processes, MCP integration patterns). The 2 atoms (SC-A-005, SC-B-018) cover the highest-signal engineering concepts.
-- **CO domain-application concepts** (§73-§187): 122 without atoms. These are COR, COE, compliance, finance, governance, learners application-specific concepts. Out of COC-layer scope by design — queued for future passes in `future-passes.md`.
+- **CO domain-application concepts** (§73-§187): ~107 without atoms. COR and COE passes have addressed the highest-signal concepts (10 COR atoms, 15 COE atoms). Remaining gaps are compliance, finance, governance, and learners application-specific concepts — queued for future passes in `future-passes.md`.
 - **PACT classification semantics** (§25-§39): 41 without atoms. These are detailed governance classification rules that don't surface as engineering craft.
+
+## COE Coverage (37 COE spec concepts)
+
+The COE application pass (2026-04-14) added 15 new atoms (SC-P-035 through SC-P-049) targeting 37 COE spec concepts. The list of 37 is an internal reading of the COE spec and is not published here. Combined with 24 existing atoms already tagged COE, the coverage is:
+
+| COE concept cluster                            | Concepts | Atoms                                                                | Status  |
+| ---------------------------------------------- | -------- | -------------------------------------------------------------------- | ------- |
+| COE Spectrum (Levels 1-4)                      | 5        | SC-P-035, SC-P-036, SC-P-037, SC-P-038, SC-P-039                     | Covered |
+| Assessment agents + model tier                 | 3        | SC-P-040, SC-P-043 + cross-tagged SC-A-013                           | Covered |
+| Instructor assessment workflow + gates         | 3        | SC-P-041, SC-P-042 + cross-tagged SC-P-023                           | Covered |
+| Anti-amnesia injection                         | 1        | SC-P-044                                                             | Covered |
+| Anti-gaming + hash chain integrity             | 2        | SC-P-045, SC-P-046                                                   | Covered |
+| Recursive Dual Plane + deliberation assessment | 2        | SC-P-047, SC-P-048                                                   | Covered |
+| Observation targets + knowledge growth         | 1        | SC-P-049                                                             | Covered |
+| Progressive disclosure in COE                  | 1        | Cross-tagged SC-A-009, SC-P-011                                      | Covered |
+| Hard enforcement / soft enforcement in COE     | 2        | Cross-tagged SC-A-006, SC-P-012                                      | Covered |
+| Validation checklist / human approval          | 2        | Cross-tagged SC-B-005, SC-P-023                                      | Covered |
+| EATP constraint mapping, knowledge hierarchy   | 3        | Cross-tagged SC-B-017, SC-A-012 + strengthened by SC-P-042, SC-P-043 | Partial |
+| Rule classification, convention drift, safety  | 5        | Cross-tagged SC-P-012, SC-P-016, SC-P-024, SC-B-015 + SC-P-035       | Partial |
+| Institutional knowledge, student workflow      | 4        | Cross-tagged SC-A-001, SC-A-014 + strengthened by SC-P-044, SC-P-049 | Partial |
+| Authentic Voice, confidence thresholds         | 3        | SC-P-048, SC-P-049 + cross-tagged SC-P-032, SC-B-017                 | Partial |
+
+**Totals from the table**: 22 of 37 concepts covered (59%), 15 partial, 0 without an atom. Before the COE pass, internal analysis counted 5 covered, 18 partial, and 14 without an atom.
 
 ## Summary
 
-- **57 atoms** covering **~126 of 417 spec concepts** (30%) — same coverage rate as the reverse index (D21)
+- **82 atoms** covering **~141 of 417 spec concepts** (~34%, an internal estimate that may overlap with the COE count) plus **22 of 37 COE spec concepts** (59%), with the other 15 partly covered (internal analysis)
 - **All 5 CO layers** have ≥2 dedicated atoms
 - **All top 15 heavy-cited concepts** have ≥1 dedicated atom
 - **0 unexplained gaps** — every uncovered concept has a documented reason (philosophy, protocol internals, out-of-scope application, classification semantics)
-- **18 atoms cross-tagged** for COR/COE, providing a foundation for future application passes
+- **COE gap closure**: the 14 concepts that had no atom now have dedicated ones; 15 concepts remain partly covered
+- **COR and COE passes complete**; remaining passes: compliance, finance, governance, learners

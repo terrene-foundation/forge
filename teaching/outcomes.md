@@ -2,7 +2,7 @@
 title: Learning outcomes per atom
 date: 2026-04-10
 destination: forge
-count: 67
+count: 82
 ---
 
 # FORGE Learning Outcomes
@@ -147,7 +147,7 @@ After drilling this, the practitioner can decompose a 12-15 requirement feature 
 
 After drilling this, the practitioner can classify each of eight pieces of new institutional knowledge into rule (always-loaded constraint) / skill (on-demand reference) / agent (persona with own context) / command (workflow phase with gate) based on load semantics, state the load trigger for each classification, and identify any pieces currently misplaced in the practitioner's project.
 
-## Practitioner layer (34 atoms)
+## Practitioner layer (49 atoms)
 
 ### SC-P-001 — Identify adjacent-but-disconnected modules as spec conformance gaps
 
@@ -284,3 +284,67 @@ After drilling this, the practitioner can, given a research paper where the auth
 ### SC-P-034 — Qualify every superlative — prevent overclaims in research writing
 
 After drilling this, the practitioner can identify every superlative or novelty claim in a research paragraph ("first", "only", "novel", "unique", "no prior work") and rewrite each with three qualifications: a specific falsifiable scope, cited gap-check evidence for the emptiness of that scope, and a temporal qualifier ("as of [date]") — rejecting generic hedges like "to the best of our knowledge" that lack scope or evidence.
+
+## COE application layer (15 atoms)
+
+**Note on the COE atoms (SC-P-035 to SC-P-049)**: these atoms are `draft`. Numbers in their outcomes, such as weightings, are the atoms' own suggestions unless the atom credits a source.
+
+### SC-P-035 — Configure a full-constraint assessment (Spectrum Level 1)
+
+After drilling this, the practitioner can define all five CO layers for a student assessment where the instructor controls everything and the student operates within constraints, write a rubric whose dimensions grade the student's deliberation quality (questioning strategy, redirections, constraint compliance) rather than the AI's output polish, and articulate why the assessment remains valid regardless of future model capability improvements.
+
+### SC-P-036 — Design a partial-freedom assessment (Spectrum Level 2)
+
+After drilling this, the practitioner can design an assessment where the student defines agent specializations (Layer 1) and knowledge base (Layer 2) while the instructor retains guardrails (Layer 3) and workflow (Layer 4), write rubric criteria that separately assess agent design quality, knowledge base construction quality, and output quality, and verify that the layer split is load-bearing by confirming that different student design choices produce distinguishably different outputs.
+
+### SC-P-037 — Scope a full-freedom assessment (Spectrum Level 3)
+
+After drilling this, the practitioner can design an assessment where the student defines all five CO layers with only minimal instructor safety constraints (academic integrity, resource budget, deadline), construct a rubric where at least 50% of the weight is on CO setup quality rather than output quality, and identify two failure modes specific to Level 3 that do not exist at Level 2.
+
+### SC-P-038 — Design a meta-assessment for knowledge transfer (Spectrum Level 4)
+
+After drilling this, the practitioner can design an assessment where the student creates a complete CO setup for someone else to use, define a blind-trial protocol where a reviewer attempts to use the student's design without the student's help, and weight at least 60% of the grade on whether the blind reviewer succeeded rather than on the elegance of the student's design documentation.
+
+### SC-P-039 — Map meta-competency progression across spectrum levels
+
+After drilling this, the practitioner can design four assessment briefs (one per COE Spectrum level) that form a coherent progression where each level tests a qualitatively different meta-competency (operating within constraints, designing within constraints, designing constraints, designing transferable constraints), verify that the instructor-defines / student-defines split genuinely shifts across levels, and define observable readiness indicators for each level transition.
+
+### SC-P-040 — Design an assessment agent ensemble with model tier selection
+
+After drilling this, the practitioner can configure a five-agent assessment ensemble (Rubric Scorer, Pattern Detector, Anomaly Flagger, Quality Assessor, Summary Generator) with model tier assignments justified by cognitive demand, write routing rules that prevent expensive models from doing cheap work and cheap models from doing reasoning-heavy work, and calculate the cost distribution across the ensemble relative to an all-Opus baseline.
+
+### SC-P-041 — Run the four-phase instructor assessment workflow
+
+After drilling this, the practitioner can design and execute the complete four-phase instructor assessment workflow (Calibration, AI Scoring, Review, Moderation) with defined inputs, outputs, and evidence requirements at each phase, configure the three inter-phase approval gates with specific thresholds and failure-response protocols, and distinguish cohort-level distributional judgment (Moderation) from case-level score confirmation (Review).
+
+### SC-P-042 — Configure approval gates with evidence requirements
+
+After drilling this, the practitioner can configure each of three COE approval gates with a testable criterion (for Gate 1, a named agreement statistic and its cut-off), named evidence artifacts, and an explicit failure-response protocol (not "escalate" but a specific remediation action), distinguish overridable gates from non-overridable ones with documented justification, and estimate the time budget for each phase to identify the assessment workflow bottleneck.
+
+### SC-P-043 — Configure student-facing agents for a discipline
+
+After drilling this, the practitioner can configure a Domain Expert agent and a Methodology Guide agent for a specific academic discipline with distinct specializations, knowledge bases structured as progressive-disclosure hierarchies, and routing rules that separate domain queries from methodology queries, including deliberate knowledge gaps that force students to supply their own judgment.
+
+### SC-P-044 — Design anti-amnesia injection for educational sessions
+
+After drilling this, the practitioner can design a per-turn injection payload covering the three mandatory categories (assignment parameters, rubric dimensions, integrity rules), calculate the token budget to determine the maximum recommended session length, and classify each element of the assignment brief as per-turn (high-drift, needs re-injection) or per-session (remains salient without re-injection) with justification for each classification.
+
+### SC-P-045 — Design anti-gaming mitigations for AI-assisted assessment
+
+After drilling this, the practitioner can design a layered anti-gaming system using structural mitigations (seed randomization, timing thresholds, cross-student anomaly detection, deliberation log similarity analysis) rather than AI text detection, calibrate each mitigation with explicit false-positive analysis, and articulate why AI text detectors are not anti-gaming mechanisms due to false-positive rates and non-native speaker bias.
+
+### SC-P-046 — Implement hash chain integrity for academic assessment
+
+After drilling this, the practitioner can design a hash-chained interaction log for a student assessment session starting from a genesis record (server-side timestamped) through submission (hash chain verification), map the EATP trust lineage chain concepts (genesis record, audit anchor) to the educational context, and explain what the hash chain proves (temporal ordering, completeness of the interaction record) and what it does not prove (that the student was the one typing).
+
+### SC-P-047 — Apply recursive Dual Plane to educational design
+
+After drilling this, the practitioner can map the CARE Dual Plane Model onto the instructor-student relationship (instructor as Trust Plane, student as Execution Plane), identify how the Trust Plane boundary shifts across all four COE Spectrum levels, and design assessment criteria that evaluate the student's Trust Plane contributions (judgment calls, corrections, redirections) rather than the Execution Plane output (the deliverable the AI helped produce).
+
+### SC-P-048 — Assess by deliberation log, not final output
+
+After drilling this, the practitioner can design an assessment where the primary graded artifact is the student's deliberation log (decision points, corrections, redirections, quality improvements) rather than the final polished output, write rubric dimensions that require reading the log to score (making them impossible to assess from the output alone), and connect this to COE's unique positioning on CO Principle 8 (Authentic Voice) where authentic engagement is the thing being measured.
+
+### SC-P-049 — Define observation targets for educational knowledge growth
+
+After drilling this, the practitioner can define all five COE observation targets (student decision patterns, rubric dimension difficulty, anti-gaming triggers, assessment time per student, calibration drift), set confidence thresholds and minimum-evidence requirements for formalizing each observation into a permanent artifact, and implement a semester-cycle curation process that prunes single-cohort anomalies from genuine cross-cohort patterns.

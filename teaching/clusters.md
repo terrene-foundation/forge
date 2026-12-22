@@ -6,6 +6,8 @@ destination: forge
 
 # FORGE Atom Clusters
 
+**Scope**: this file covers the 67 atoms that existed before the COE pass (57 COC + 10 COR). The 15 COE atoms, SC-P-035 to SC-P-049, are not included: they have not been assigned to clusters.
+
 Themed atom bundles that group atoms by shared concern. Unlike the ordered teaching sequences in `catalog/teaching-sequences.md`, clusters are **unordered** — they tell a course designer "if you are covering topic X, these are the atoms you need." Sequencing within the cluster comes from the prerequisite graph in `prereqs.md`.
 
 Clusters are not partitions. An atom can appear in multiple clusters when it serves multiple concerns. The clusters here complement (not duplicate) the 5 teaching sequences already in `catalog/teaching-sequences.md`.
@@ -225,7 +227,7 @@ Atoms about session hygiene — what to do at the start, during, and at the clos
 | 7. Cross-Application      | 24    | Mixed                   | Cross-domain CO courses         |
 | 8. Session Discipline     | 5     | CO §33, CO §29          | Introductory/onboarding courses |
 
-Total unique atoms across all clusters: 57 of 67. The 10 atoms not appearing in any cluster are either standalone atoms or atoms better served by teaching sequences than thematic bundles:
+Total unique atoms across all clusters: 57 of the 67 atoms in scope (the full catalog has 82). The 10 atoms not appearing in any cluster are either standalone atoms or atoms better served by teaching sequences than thematic bundles:
 
 - SC-A-003 (defense-in-depth codification) — part of 5-Layer Architecture sequence
 - SC-A-008 (rule classification) — convergence point in two teaching sequences

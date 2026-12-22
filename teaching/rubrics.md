@@ -2,12 +2,12 @@
 title: Mastery rubrics per atom
 date: 2026-04-10
 destination: forge
-count: 67
+count: 82
 ---
 
 # FORGE Mastery Rubrics
 
-Four-level mastery rubric for each of the 67 skill atoms. Every level describes an observable behavior — what the practitioner does, not what they know. Derived from each atom's "Common failure mode" (novice), "When it fires" (developing), "The move" (proficient), and "Related atoms" (advanced) sections.
+Four-level mastery rubric for each of the 82 skill atoms. Every level describes an observable behavior — what the practitioner does, not what they know. Derived from each atom's "Common failure mode" (novice), "When it fires" (developing), "The move" (proficient), and "Related atoms" (advanced) sections.
 
 Use these rubrics when:
 
@@ -250,7 +250,7 @@ Use these rubrics when:
 **Proficient**: Independently places each piece of institutional knowledge into the correct artifact type based on load semantics — rules for always-loaded behavioral constraints, skills for on-demand domain knowledge, agents for specialist personas, commands for workflow phases with explicit gates — and verifies that the classification matches how CC's discovery mechanism actually loads each type.
 **Advanced**: Composes artifact-type structuring with SC-A-009 (progressive disclosure architecture) for vertical hierarchy within each type, and with SC-A-008 (rule classification) to sub-classify within the rule type as critical (hook-enforced) vs. advisory (loaded in context).
 
-## Practitioner layer (34 atoms)
+## Practitioner layer (49 atoms)
 
 ### SC-P-001 — Identify adjacent-but-disconnected modules as spec conformance gaps
 
@@ -490,7 +490,116 @@ Use these rubrics when:
 **Proficient**: Independently applies a three-step qualification to every superlative in research writing — (1) defines the scope within which the claim holds, (2) cites the evidence that the scope is empty (the gap check, the literature review section), and (3) adds a temporal qualifier ("as of [date]") — producing qualified claims that are stronger because they are falsifiable.
 **Advanced**: Composes overclaim prevention with SC-P-029 (post-publication gap check) to maintain temporal validity of novelty claims, and with SC-P-026 (citation integrity audit) to treat "no prior work" as itself a citation of absence that must be verified against sources.
 
+## COE application layer (15 atoms)
+
+**Note on the COE atoms (SC-P-035 to SC-P-049)**: these atoms are `draft`. Numbers in their rubrics, such as weightings, are the atoms' own suggestions unless the atom credits a source.
+
+### SC-P-035 — Configure a full-constraint assessment (Spectrum Level 1)
+
+**Novice**: Defines all five CO layers but writes rubric dimensions that grade the AI's output quality ("depth of analysis", "accuracy of findings") rather than the student's orchestration quality, producing an assessment that is trivially AI-completable because a better model produces a better grade regardless of the student's contribution.
+**Developing**: Writes rubric dimensions focused on the student's actions when coached but does not independently recognize that all guardrails classified as critical leaves the student no room for judgment, collapsing the assessment to "did the student type good prompts."
+**Proficient**: Independently configures all five CO layers with rubric dimensions that grade deliberation quality (questioning strategy, redirection effectiveness, constraint compliance, insight originality), classifies guardrails as critical or advisory with at least some advisory to require student judgment, and articulates the AI-resilience argument showing why the assessment survives model improvement.
+**Advanced**: Composes Level 1 design with SC-A-008 (rule classification critical vs advisory) for guardrail classification, SC-A-012 (CLAUDE.md as Layer 2) for the assignment brief structure, and SC-P-023 (gate not check) for workflow phase boundaries, producing a coherent five-layer assessment that no single atom could design alone.
+
+### SC-P-036 — Design a partial-freedom assessment (Spectrum Level 2)
+
+**Novice**: Designs a nominally Level 2 assessment where the guardrails and workflow are so detailed that the student's "design" choices in Layer 1 and Layer 2 are trivially determined — the assessment is functionally Level 1 wearing a Level 2 label.
+**Developing**: Gives students design freedom in agent selection and knowledge base construction when prompted but does not independently verify that the rubric separately assesses design choices from output quality, allowing students to copy agent configurations without penalty.
+**Proficient**: Independently designs a Level 2 assessment where the layer split is load-bearing (different student designs produce distinguishably different outputs), the L3/L4 constraints shape without dictating (boundary test applied to every constraint), and the rubric has three separate dimensions for agent design, knowledge base quality, and output quality with domain-specific performance descriptors.
+**Advanced**: Composes Level 2 design with SC-A-013 (agent specialization routing) for the agent design competency being assessed, SC-A-009 (progressive disclosure architecture) for the knowledge hierarchy the student constructs, and SC-P-035 (Level 1) as the prerequisite verification of student readiness.
+
+### SC-P-037 — Scope a full-freedom assessment (Spectrum Level 3)
+
+**Novice**: Retains too many instructor constraints and calls it Level 3 — specifying which tools students must use, which data sources are acceptable, and what format the output must take — producing a Level 2 assessment with a Level 3 label.
+**Developing**: Removes most instructor constraints when prompted but does not independently design a rubric where setup quality outweighs output quality, allowing a brilliant output from an incoherent CO setup to score highest.
+**Proficient**: Independently designs a Level 3 assessment with only three minimal safety constraints (academic integrity, resource budget, deadline), a rubric where at least 50% of weight is on CO setup quality (constraint design, workflow soundness, learning design) rather than output quality, and identifies two failure modes specific to Level 3.
+**Advanced**: Composes Level 3 design with SC-A-014 (milestone decomposition) for the student's self-designed project plan, SC-P-007 (session completion state) for the student's self-defined "done" criteria, and SC-B-005 (spec conformance) for the student's self-imposed constraint discipline.
+
+### SC-P-038 — Design a meta-assessment for knowledge transfer (Spectrum Level 4)
+
+**Novice**: Designs a Level 4 assessment that grades the student's artifact quality rather than the transfer outcome — rubric criteria like "thoroughness of documentation" evaluate the product, not whether someone else can use it without the student's help.
+**Developing**: Includes a blind reviewer trial when coached but allows the student to be present during the trial "in case the reviewer has questions," converting the assessment back to Level 3 where the student compensates for design gaps in real time.
+**Proficient**: Independently designs a Level 4 assessment where the blind reviewer attempts to use the student's design without any assistance from the student, at least 60% of the grade depends on whether the reviewer succeeded, and the student's rubric is itself assessed for quality (behavioral descriptors, distinguishable performance levels, inter-rater reliability).
+**Advanced**: Composes Level 4 design with SC-A-001 (codify with NOT-codified) for the promote-vs-exclude judgment the student must exercise, SC-B-003 (variant classification) for identifying which design elements are universal vs context-specific, and SC-P-032 (margin note) for the design rationale documentation.
+
+### SC-P-039 — Map meta-competency progression across spectrum levels
+
+**Novice**: Designs four assessments that are actually four variants of Level 1 or Level 2 — the task gets harder at each level but the instructor-defines / student-defines split remains identical, meaning no meta-competency progression occurs.
+**Developing**: Correctly assigns different CO layer splits to each level when coached but does not independently define observable readiness indicators or verify that each level tests a qualitatively different meta-competency rather than the same skill at greater difficulty.
+**Proficient**: Independently designs a four-assessment progression where each level shifts the Trust Plane / Execution Plane boundary, writes one rubric criterion per level that captures the specific meta-competency (operating, designing, constraining, teaching), and defines observable readiness indicators for each level transition.
+**Advanced**: Composes the progression design with SC-A-009 (progressive disclosure) as the structural parallel (the spectrum IS progressive disclosure applied to assessment), SC-P-005 (friction gradient) for holding the quality standard constant while the design space widens, and SC-B-017 (verification gradient) for mapping different verification requirements to each level.
+
+### SC-P-040 — Design an assessment agent ensemble with model tier selection
+
+**Novice**: Assigns all five assessment agents to Opus "because accuracy matters most," missing that anomaly flagging and summary generation are bounded computations where a higher-tier model adds cost with little expected gain.
+**Developing**: Assigns different model tiers to different agents when prompted but does not independently justify each assignment from the task's cognitive demand or write routing rules that enforce the tier design.
+**Proficient**: Independently configures five agents with model tiers justified by cognitive demand (reasoning-heavy for rubric scoring, balanced for pattern detection and quality assessment, speed-critical for anomaly flagging and summarization), writes routing rules for at least 5 task types, identifies 2 routing edge cases with tiebreaker rules, and calculates the cost distribution demonstrating ensemble advantage over uniform tier.
+**Advanced**: Composes ensemble design with SC-A-013 (agent routing) for the routing architecture, SC-A-010 (token budget) for the cost analysis, and SC-B-017 (verification gradient) for mapping each agent to a verification zone.
+
+### SC-P-041 — Run the four-phase instructor assessment workflow
+
+**Novice**: Collapses the Review and Moderation phases into one step ("I review the flagged cases and then release the grades"), missing the distributional judgment that Moderation provides and the systematic-effect detection that only becomes visible when the full cohort distribution is examined.
+**Developing**: Designs all four phases separately when coached but does not independently set Gate 1 at a specific inter-rater agreement threshold or define what happens when a gate fails (the failure path, not just the threshold).
+**Proficient**: Independently designs all four phases with defined inputs, outputs, and evidence requirements, configures three approval gates with specific thresholds and failure-response protocols, and distinguishes case-level judgment (Review) from cohort-level distributional judgment (Moderation) in both the workflow design and the evidence artifacts.
+**Advanced**: Composes the assessment workflow with SC-P-040 (assessment agents) for Phase 2 configuration, SC-P-042 (approval gates) for gate design, SC-B-006 (multi-round convergence) for the calibration phase's iterative nature, and SC-P-048 (deliberation log assessment) for the artifact being graded.
+
+### SC-P-042 — Configure approval gates with evidence requirements
+
+**Novice**: Configures gates with vague criteria ("make sure calibration is good") that will always pass because there is no specific threshold to fail against, and uses a generic "escalate to the assessment lead" as the failure response for all three gates.
+**Developing**: Sets a testable criterion for each gate when coached but does not independently name the evidence artifacts each gate requires or design different remediation paths for each gate's failure mode.
+**Proficient**: Independently configures each gate with a testable criterion (for Gate 1, a named agreement statistic and its cut-off), named evidence artifacts that prove it is met, and a distinct failure-response protocol (re-calibrate for Gate 1, revisit scoring for Gate 2, resolve individual flags for Gate 3), and distinguishes overridable from non-overridable gates.
+**Advanced**: Composes gate design with SC-P-023 (gate not check) for the general principle, SC-P-007 (session completion state) for the evidence-based completion pattern, and SC-B-017 (verification gradient) for mapping gate thresholds to verification zones.
+
+### SC-P-043 — Configure student-facing agents for a discipline
+
+**Novice**: Configures a single combined agent ("Nursing AI Assistant") instead of separating Domain Expert from Methodology Guide, losing the ability to diagnose whether a student is struggling with the clinical content or the reflective process by observing which agent they interact with.
+**Developing**: Separates Domain Expert from Methodology Guide when coached but configures the Domain Expert with generic domain knowledge rather than case-specific knowledge, making the assessment trivially AI-completable because the student can ask the agent to generate analysis without reading the case.
+**Proficient**: Independently configures two agents with discipline-specific specializations, knowledge bases structured as progressive-disclosure hierarchies with deliberate gaps requiring student judgment, routing rules that correctly separate domain queries from methodology queries, and tests the configuration with sample queries demonstrating routing correctness and student judgment requirements.
+**Advanced**: Composes student-facing agent configuration with SC-A-013 (agent routing) for routing design, SC-A-012 (CLAUDE.md as Layer 2) for knowledge loading pattern, and SC-P-035 (Level 1 assessment) for the constraint envelope within which these agents operate.
+
+### SC-P-044 — Design anti-amnesia injection for educational sessions
+
+**Novice**: Designs an injection payload that re-states the assignment topic ("You are helping a student develop a marketing strategy for a bakery") but omits the constraints (budget limit, geographic scope, rubric dimensions, integrity markers), wasting tokens on information the student's messages already reinforce while leaving the actual drift vector unaddressed.
+**Developing**: Includes all three mandatory categories (assignment parameters, rubric dimensions, integrity rules) when coached but designs a payload that is too large (2000+ tokens per turn), consuming the majority of the context window over a 40-turn session and crowding out substantive reasoning.
+**Proficient**: Independently designs a per-turn injection payload covering all three categories with appropriate compression (a few hundred tokens), calculates the token budget with a stated maximum turn count, classifies each element as per-turn or per-session with justification, and predicts specific constraint drift at checkpoints in a simulated conversation.
+**Advanced**: Composes anti-amnesia design with SC-A-012 (CLAUDE.md as Layer 2) for the static knowledge complement, SC-A-010 (token budget) for the cost calculus, SC-P-024 (fallback permanence) for recognizing amnesia as fallback to generic behaviour, and SC-P-016 (overcorrection) for calibrating injection strength to prevent rigidity.
+
+### SC-P-045 — Design anti-gaming mitigations for AI-assisted assessment
+
+**Novice**: Relies on AI text detection as the primary integrity mechanism, failing to recognize that detection tools produce false positives against non-native English speakers and false negatives for moderately prompted outputs — building assessment integrity on an unreliable foundation.
+**Developing**: Designs structural mitigations (seed randomization, timing thresholds) when coached but does not independently calibrate each mitigation with false-positive analysis or design the instructor review workflow for flagged cases.
+**Proficient**: Independently designs a layered anti-gaming system using all four structural mitigations (seed randomization, timing thresholds, cross-student anomaly detection, deliberation log similarity analysis), calibrates each with explicit false-positive rates, designs the instructor review workflow for flagged cases, and articulates why AI text detection is not an anti-gaming mechanism.
+**Advanced**: Composes anti-gaming design with SC-B-006 (multi-round red team) for testing whether mitigations survive adversarial student behaviour, SC-P-046 (hash chain integrity) for the tamper-proof audit trail that anchors the anti-gaming system, and SC-P-049 (observation targets) for feeding confirmed anti-gaming triggers into the cross-cohort knowledge base.
+
+### SC-P-046 — Implement hash chain integrity for academic assessment
+
+**Novice**: Treats hash chain integrity as a file-level checksum ("hash the submitted document and compare") rather than as a chain linking every interaction from genesis record through submission, missing that the chain's value is temporal ordering and completeness of the interaction record, not just tamper detection of the final artifact.
+**Developing**: Designs a hash chain from genesis record through submission when prompted but does not independently map EATP trust lineage chain concepts (genesis record, audit anchor) to the educational context or specify what the chain proves and what it does not prove.
+**Proficient**: Independently designs a hash-chained interaction log starting from a server-side-timestamped genesis record, links each interaction turn as a chain block, verifies chain completeness at submission, maps EATP concepts to the educational context (genesis record = assignment session start, audit anchor = each logged interaction), and states explicitly what the chain proves (temporal ordering, completeness) and does not prove (student identity behind the keyboard).
+**Advanced**: Composes hash chain design with SC-P-045 (anti-gaming mitigations) for the broader integrity system, SC-A-005 (encapsulation as security boundary) for protecting chain state from tampering, and SC-P-048 (deliberation log assessment) for the artifact whose integrity the chain protects.
+
+### SC-P-047 — Apply recursive Dual Plane to educational design
+
+**Novice**: Treats the Dual Plane mapping as a metaphor ("the instructor is like the Trust Plane") rather than an architectural insight that changes how assessments are designed — missing that the assessment should evaluate Trust Plane contributions (judgment, corrections, redirections) rather than Execution Plane outputs (the deliverable).
+**Developing**: Maps instructor to Trust Plane and student to Execution Plane when prompted but does not independently identify how the boundary shifts across COE Spectrum levels or design assessment criteria that specifically target Trust Plane contributions.
+**Proficient**: Independently maps the CARE Dual Plane onto the instructor-student relationship, identifies how the Trust Plane boundary shifts at each of the four Spectrum levels (instructor owns all at Level 1, student owns all at Level 4), and designs assessment criteria at each level that evaluate the student's Trust Plane contributions rather than the AI's Execution Plane output.
+**Advanced**: Composes the recursive Dual Plane insight with SC-P-039 (meta-competency progression) for the four-level boundary shift, SC-P-035 (Level 1) for the most constrained Trust Plane configuration, and SC-P-038 (Level 4) for the student-authored Trust Plane.
+
+### SC-P-048 — Assess by deliberation log, not final output
+
+**Novice**: Designs an assessment that nominally uses deliberation logs but grades the logs for "thoroughness" or "length" — metrics that reward quantity of logged interactions rather than quality of decisions, and that are trivially gameable by students who generate verbose but superficial interaction histories.
+**Developing**: Writes rubric dimensions focused on decision quality when coached but does not independently design dimensions that are impossible to score from the final output alone, allowing the log assessment to collapse into output assessment when time-pressured markers skip the logs.
+**Proficient**: Independently designs an assessment where the deliberation log is the primary graded artifact, writes rubric dimensions that require reading the log to score (correction quality, redirection effectiveness, decision-point reasoning), connects the assessment to CO Principle 8 (Authentic Voice) by making authentic engagement the measured property, and ensures the assessment cannot be scored by examining only the final output.
+**Advanced**: Composes deliberation-log assessment with SC-P-041 (instructor assessment workflow) for the grading workflow that processes the logs, SC-P-040 (assessment agents) for the Rubric Scorer that grades against log-specific dimensions, and SC-P-032 (margin note) as the research-writing analogue of the same insight.
+
+### SC-P-049 — Define observation targets for educational knowledge growth
+
+**Novice**: Defines observation targets based on what is easy to measure (submission counts, word counts, time spent) rather than what matters for educational improvement (student decision patterns, rubric dimension difficulty, calibration drift), producing a Learning layer that generates data without generating insight.
+**Developing**: Defines the five COE observation targets when coached but does not independently set confidence thresholds for formalizing observations or design the pruning criteria that prevent single-cohort anomalies from becoming permanent artifacts.
+**Proficient**: Independently defines all five observation targets (student decision patterns, rubric dimension difficulty, anti-gaming triggers, assessment time per student, calibration drift), sets confidence thresholds and minimum-evidence requirements (e.g., rubric calibration update requires confidence 0.7 and 3 cohorts), and implements semester-cycle curation with explicit pruning criteria.
+**Advanced**: Composes observation target design with SC-A-001 (codify with NOT-codified) for the promote-vs-exclude judgment at curation time, SC-P-017 (false-positive learning pipeline) for auditing whether the observation system produces insight or noise, and SC-B-006 (multi-round convergence) for treating cross-cohort confirmation as convergence evidence.
+
 ## Summary statistics
 
-- Atoms where the novice level maps cleanly to the documented failure mode: 67/67
-- Atoms where the advanced level involves cross-atom composition: 67/67
+- Atoms where the novice level maps cleanly to the documented failure mode: 82/82
+- Atoms where the advanced level involves cross-atom composition: 82/82
