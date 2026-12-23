@@ -1,6 +1,6 @@
 # FORGE Skill Catalog — Dual-Destination Routing Manifest
 # Generated: 2026-04-07
-# Source: catalog/ (57 atoms)
+# Source: catalog/ (the 57 COC atoms; the COR and COE atoms are not listed here)
 # Actions: co-codegen (canonical in co-codegen), both (canonical in co-codegen + FORGE reference), forge (FORGE only)
 
 atoms:

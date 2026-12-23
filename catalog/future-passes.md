@@ -7,7 +7,7 @@ destination: forge
 
 # Future Application Passes
 
-The current 57-atom catalog is the **COC layer** — craft evidence mined from the codegen application of CO. Per `rules/forge-scope.md` §2, all seven CO applications are in scope. Build order is usage-weighted: **COC → COR → COE → compliance → finance → governance → learners**. This file queues the next layers.
+The current 82-atom catalog spans three application layers — **COC** (57 atoms), **COR** (10 atoms), and **COE** (15 atoms). Per `rules/forge-scope.md` §2, all seven CO applications are in scope. Build order is usage-weighted: **COC → COR → COE → compliance → finance → governance → learners**. This file queues the next layers.
 
 **This is a planning artifact, not an authoring todo.** It names what's next, not what's being worked on now.
 
@@ -46,7 +46,7 @@ The current 57-atom catalog is the **COC layer** — craft evidence mined from t
 
 ### Pass 2 — COR (CO for Research) ✅ COMPLETE (2026-04-08)
 
-**Status**: Initial pass complete. 10 new atoms authored (SC-P-025 through SC-P-034). Workspace at `.claude/workspaces/forge-cor/`. See `catalog/README.md` Index 5 for the COR atom table.
+**Status**: Initial pass complete. 10 new atoms authored (SC-P-025 through SC-P-034). See `catalog/README.md` Index 5 for the COR atom table.
 
 **Spec source**: `terrene/foundation/docs/02-standards/co/applications/co-for-research.md`
 
@@ -70,17 +70,23 @@ The current 57-atom catalog is the **COC layer** — craft evidence mined from t
 
 **Readiness**: Medium. The CARE thesis workspace is a known source. A COR reverse-index pass analogous to the COC one (232 entries → 417 concepts → 30% coverage) would need to be built from scratch for COR sources.
 
-### Pass 3 — COE (CO for Education) — coordinated from rr-coe
+### Pass 3 — COE (CO for Education) ✅ COMPLETE (2026-04-14)
 
-**Status**: Moved to `lyceum/courses/rr-coe/coe-application-pass.md` as of 2026-04-09. The COE application pass is now coordinated from the RR CoE course repo, where real teaching observations from Cohort 1 will supply first-person craft evidence. New COE atoms discovered during course design are proposed back to forge for authoring per lane isolation.
+**Status**: Initial pass complete. 15 new atoms authored (SC-P-035 through SC-P-049), all with status `draft`. See `catalog/README.md` Index 5 for the COE atom table.
 
 **Spec source**: `terrene/foundation/docs/02-standards/co/applications/co-for-education.md`
 
-**Prep analysis**: `.claude/workspaces/forge-coe/coe-spec-index.md` enumerates 37 COE spec concepts. `.claude/workspaces/forge-coe/coe-coverage-map.md` maps the 24 cross-tagged atoms against those concepts: 5 COVERED, 18 PARTIAL, 14 GAP.
+**Evidence sources used**:
 
-**Known coverage**: 24 atoms already tagged COE (20 cross-tagged `[COC, COR, COE]` + 4 COR atoms also tagged COE). 14 spec concepts have no existing atom. Critical gaps: COE Spectrum (4 levels), assessment workflow, assessment agent design, deliberation-log-as-assessment. See `rr-coe/coe-application-pass.md` for coordination and estimated 14-17 new atoms needed.
+- COE spec (37 concepts, by internal analysis)
+- COE instructor and learner agents from `atelier/co-education/.claude/agents/`
+- COE rules from `atelier/co-education/.claude/rules/`
+- EATP trust lineage chain spec for hash chain and audit anchor concepts
+- CARE Dual Plane spec for the recursive Dual Plane concept
 
-**Readiness**: Medium. Cohort 1 instruction (starting soon) will produce the craft journal evidence. Prep analysis identifies exactly which gaps need evidence — Cohort 1 journals should target the 7 gap clusters listed in the coverage map.
+**Coverage achieved**: 22 of 37 COE concepts covered and 15 partly covered (internal analysis). See `catalog/spec-coverage.md` § COE Coverage for the full breakdown.
+
+**What still needs field evidence**: None of the 15 COE atoms has published field evidence yet, and each says so in its `evidence_note` field. The gaps to close are: COE Spectrum configuration at each level (what worked, what failed), assessment workflow execution (calibration struggles, AI scoring surprises), hash chain and anti-gaming deployment (integrity enforcement in practice, student adaptation), and recursive Dual Plane observations (whether the framing changed instruction design). Until an atom cites at least one such entry, it stays `draft`.
 
 ### Pass 4 — Compliance
 

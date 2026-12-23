@@ -6,6 +6,8 @@ destination: forge
 
 # FORGE Atom Prerequisite Graph
 
+**Scope**: this file covers the 67 atoms that existed before the COE pass (57 COC + 10 COR). The 15 COE atoms, SC-P-035 to SC-P-049, are not included: their prerequisites have not been mapped.
+
 Explicit dependency edges between atoms. Downstream courses can topologically sort this graph to produce any sequence consistent with atom dependencies. Two edge types:
 
 - **hard** — the source atom must come before the target atom because the target uses the source's output or depends on skills the source teaches
@@ -597,7 +599,7 @@ Each entry lists the atom's hard and soft prereqs (what the atom requires or is 
 **Hard prereqs:** SC-A-001
 **Soft prereqs:** SC-A-009, SC-A-012, SC-A-008
 
-### Practitioner atoms (34)
+### Practitioner atoms (34 of 49; the 15 COE atoms are not mapped)
 
 #### SC-P-001 — Adjacent-disconnected modules
 
@@ -782,6 +784,8 @@ For reference, the 5 curated sequences that informed the hard edges above:
 Note that SC-A-008 appears in two sequences (seq 1 via SC-P-016, seq 4 via SC-A-012), so it carries two independent hard-prereq chains. This is the only atom that participates in two sequences.
 
 ## Verification checks
+
+These counts cover the 67 atoms in scope, not the full catalog of 82.
 
 - **Total hard edges:** 32
 - **Total soft edges:** ~190 (counted from the soft prereq table; some atoms appear in each other's soft lists, producing undirected pairs)

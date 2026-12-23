@@ -23,7 +23,7 @@ Audience-specific material (session plans, slide decks, cohort rubrics, facilita
 ```
 teaching/
   README.md           This file — what the scaffolding layer is and is not
-  outcomes.md         Learning outcome statement for each of the 67 atoms
+  outcomes.md         Learning outcome statement for each of the 82 atoms
   prereqs.md          Atom-to-atom prerequisite graph (hard + soft edges)
   rubrics.md          Mastery rubric per atom (novice → advanced)
   clusters.md         8 themed atom bundles for course selection
