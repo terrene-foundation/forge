@@ -29,7 +29,7 @@ Whenever a bug discovered during application development traces back to an SDK-l
 
 ## What it serves
 
-CO §17 (Single Source of Truth) requires that institutional knowledge — including bug fixes — live in exactly one place. A local workaround creates a second source of truth for the bug's resolution, one that drifts from the SDK's eventual fix. PACT §10 (Monotonic Tightening Invariant) applies at the cross-repo level: the SDK's constraints should only tighten over time, and a local workaround that disables a feature (e.g., `enable_durability=False`) loosens the constraint for that consumer without signalling the loosening to the SDK. The `rules/zero-tolerance.md` Rule 4 (no workarounds for core SDK issues) is the enforcement rule: file the issue, do not work around it.
+CO §17 (Single Source of Truth) requires that institutional knowledge — including bug fixes — live in exactly one place. A local workaround creates a second source of truth for the bug's resolution, one that drifts from the SDK's eventual fix. PACT §10 (Monotonic Tightening Invariant) is a useful analogy at the cross-repo level: no level may have wider limits than the level above it, and a local workaround that disables a feature (e.g., `enable_durability=False`) loosens the constraint for that consumer without signalling the loosening to the SDK. The `rules/zero-tolerance.md` Rule 4 (no workarounds for core SDK issues) is the enforcement rule: file the issue, do not work around it.
 
 ## Evidence walkthrough
 

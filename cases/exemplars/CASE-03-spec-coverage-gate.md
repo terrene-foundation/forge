@@ -2,7 +2,8 @@
 case_id: CASE-03
 source_path: loom/journal/0047-DECISION-spec-coverage-gate.md
 title: "Shipped Mock Data After 11 Red Team Rounds"
-atoms_served: [frontend-mock-detection, spec-coverage-audit, evidence-based-completion]
+atoms_served:
+  [frontend-mock-detection, spec-coverage-audit, evidence-based-completion]
 spec_concepts: [CO §29, CO §3.3, CO §49, CO §19]
 craft_layer: artifact
 recommended_use: assessment
@@ -48,7 +49,7 @@ The deeper lesson: a quality system that measures only defect density (are there
 
 **CO §49 (Enforcement Reliability)** states that enforcement mechanisms must actually enforce. The `validate-workflow.js` hook detected Python stubs but not JavaScript mock data. The enforcement had a gap in its coverage model. §49 says: if you have a guardrail, verify that it guards the actual attack surface, not just the attack surface you happened to build it for.
 
-**CO §19 (Layer 3 -- Guardrails)** is the architectural layer where deterministic enforcement lives. The five fixes are all Layer 3 changes: adding hook logic, adding phase-gate requirements, adding convergence criteria. This case is a study in Layer 3 incompleteness -- the guardrails existed but had holes that only became visible when a project was sophisticated enough to pass through them.
+**CO §19 (Layer 3 -- Guardrails)** is the architectural layer where deterministic enforcement lives. Only fix 4, the hook, is deterministic: it blocks mock data even if the agent forgets the rule. The other four fixes change commands and plans. They are instructions to the agent (Layer 4), so they help only when the agent follows them. This case is a study in Layer 3 incompleteness -- the guardrails existed but had holes that only became visible when a project was sophisticated enough to pass through them.
 
 ## 6. Discussion Questions
 

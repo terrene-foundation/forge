@@ -32,11 +32,11 @@ The non-obvious aspect is the security implication. In a production governance s
 
 ## 4. The Outcome
 
-The audit pinpointed the exact fix location (`engine.rs:192`) and the exact fix: add a vacancy check before `compute_envelope`. The entry classifies this as a security gap -- actions taken under a vacant role's authority in a production governance scenario. The asymmetry existed because `check_access` was written with vacancy awareness from the start, while `verify_action` was written later without inheriting the same guard.
+The audit pinpointed the exact fix location (`engine.rs:192`) and the exact fix: add a vacancy check before `compute_envelope`. The entry classifies this as a security gap -- actions taken under a vacant role's authority in a production governance scenario. The asymmetry existed because `check_access` was written with vacancy awareness from the start, while `verify_action` was written later without inheriting the same guard. A later work item (#107) added the check to `verify_action()`. CASE-09 shows a third path that was still open after that.
 
 ## 5. The Spec Connection
 
-**PACT §51 (Vacant Roles)** defines the semantics of role vacancy: a role with no occupant should not exercise authority. The case directly violates this -- the action path allowed a vacant role to exercise its envelope authority. The spec does not distinguish between knowledge access and action execution when it comes to vacancy; both are exercises of role authority.
+**PACT §51 (Vacant Roles)** defines the semantics of role vacancy: a role with no occupant should not exercise authority. The case directly violates this -- the action path allowed a vacant role to exercise its envelope authority. The spec does not distinguish between knowledge access and action execution when it comes to vacancy; both are exercises of role authority. One exception exists: for a limited time after a role becomes vacant, the spec lets work continue under a tighter interim envelope (see CASE-11). A path that never looks at vacancy cannot apply this exception either.
 
 **PACT §13 (Effective Envelope)** defines the computed envelope that constrains what a role can do. The `verify_action()` path correctly computed the effective envelope but then applied it to a role that should never have reached envelope computation. The envelope was effective but applied to a non-entity -- the spec's envelope semantics presuppose a non-vacant occupant.
 

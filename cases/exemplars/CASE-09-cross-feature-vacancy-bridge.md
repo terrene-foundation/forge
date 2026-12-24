@@ -2,7 +2,8 @@
 case_id: CASE-09
 source_path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0008-RISK-cross-feature-vacancy-bridge.md
 title: "The Vacant Approver Who Could Approve Bridges"
-atoms_served: [cross-feature-interaction-redteam, governance-primitive-integrity]
+atoms_served:
+  [cross-feature-interaction-redteam, governance-primitive-integrity]
 spec_concepts: [PACT §51, PACT §35, CO §3.3, CO §49]
 craft_layer: brokerage
 recommended_use: teaching
@@ -18,7 +19,7 @@ The Kailash Rust SDK governance engine implemented two features that had been de
 
 **Feature #106 (Bridge LCA Approval)**: Cross-boundary access bridges require approval from the lowest common ancestor (LCA) in the organizational hierarchy. The `approve_bridge()` and `reject_bridge()` functions enforce this approval gate.
 
-**Feature #107 (Vacancy Enforcement)**: When an organizational role is vacant (no occupant), that role cannot perform governance actions. The `verify_action()` function checks vacancy status before allowing any action to proceed.
+**Feature #107 (Vacancy Enforcement)**: When an organizational role is vacant (no occupant), that role cannot perform governance actions. The `verify_action()` function checks vacancy status before allowing any action to proceed. (Before #107 it had no such check. CASE-18 tells that earlier part of the story.)
 
 Both features worked correctly in isolation. Both had passing test suites. Both had been reviewed and merged independently.
 
@@ -46,7 +47,7 @@ This is a process recommendation, not just a bug fix. The features were develope
 
 ## 5. The Spec Connection
 
-**PACT §51 (Vacant Roles)** defines the governance behavior of vacant roles: a vacant role cannot perform actions that require an occupant. The spec is unambiguous -- vacancy is a constraint on all governance actions. The implementation applied this constraint to `verify_action()` but not to `approve_bridge()`, creating a gap between spec and code that existed because the features were implemented as separate work items rather than as aspects of a single constraint.
+**PACT §51 (Vacant Roles)** defines the governance behavior of vacant roles: a vacant role cannot perform actions that require an occupant. Vacancy is a constraint on all governance actions. One exception exists: for a limited time after a role becomes vacant, the spec lets work continue under a tighter interim envelope (see CASE-11). That exception does not help here: `approve_bridge()` did not look at vacancy at all. The implementation applied this constraint to `verify_action()` but not to `approve_bridge()`, creating a gap between spec and code that existed because the features were implemented as separate work items rather than as aspects of a single constraint.
 
 **PACT §35 (Bridges)** defines cross-boundary access bridges and their approval requirements. §35 says bridges require approval from the LCA. It does not explicitly say "and the approver must not be vacant" because that constraint comes from §51, not from §35. The interaction between §35 and §51 is the source of the bug: each spec section was implemented faithfully in isolation, but the interaction between sections was not implemented.
 

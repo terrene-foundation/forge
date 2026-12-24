@@ -19,6 +19,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - SC-P-043: a fall, a new anticoagulant and new confusion are now treated as an emergency. The drill says
   that no clinician has checked its text yet
 - SC-P-046: the log design now detects changed and cut-off logs
+- 15 case studies and the instructor notes of 9 cases: wrong names of standards sections, contradictions
+  between cases, and false claims about Claude Code hooks and skills
+- SC-A-004: the example attack no longer contains a complete payload
 - SC-P-025, SC-P-026 and SC-P-029: invented papers no longer carry the names of real researchers
 
 ## [0.8.0] - 2026-12-24

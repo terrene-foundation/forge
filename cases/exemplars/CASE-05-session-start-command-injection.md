@@ -22,7 +22,7 @@ The hooks were part of the security infrastructure. They ran with full shell acc
 
 A red team security review examined the hook files themselves -- not the code the hooks were designed to protect, but the enforcement code. Two command injection vulnerabilities were found:
 
-**CRITICAL**: `scripts/hooks/lib/version-utils.js` at line 44 used `execSync` with a URL read from the `.claude/VERSION` file. A crafted `version_url` containing `$(...)` shell syntax would execute arbitrary commands when the hook ran on session start. Any repository with a malicious `.claude/VERSION` file -- for example, a cloned repository from an untrusted source -- could execute arbitrary code on the developer's machine the moment they opened a Claude Code session.
+**CRITICAL**: `scripts/hooks/lib/version-utils.js` at line 44 used `execSync` with a URL read from the `.claude/VERSION` file. A crafted `version_url` containing `$(...)` shell syntax would execute arbitrary commands when the hook ran on session start. Any repository with a malicious `.claude/VERSION` file -- for example, a cloned repository from an untrusted source -- could execute arbitrary code on the developer's machine as soon as they started a Claude Code session there and trusted the folder. (Claude Code runs the hooks of a project only after you accept its [workspace trust dialog](https://code.claude.com/docs/en/hooks#workspace-trust). With `claude -p` there is no dialog, and the hooks run.)
 
 **HIGH**: `scripts/hooks/session-start.js` used `execSync` with a constructed Python path in a new `checkSdkPinFreshness()` function. Shell metacharacters in directory names could inject commands.
 
@@ -44,7 +44,7 @@ The deeper outcome is a principle: enforcement code must be held to a stricter s
 
 **CO §3.3 (Safety Blindness)** is the central concept. The hooks were written to prevent safety failures in user code. The authors focused on what the hooks enforced and did not scrutinize the hooks' own implementation. §3.3 names this exact pattern: the most direct path to "enforcement exists" did not include "enforcement is itself safe." The safety blindness was meta-level -- blindness about the safety of the safety system.
 
-**CO §19 (Layer 3 -- Guardrails)** defines the architectural layer where hooks live. Layer 3 is deterministic enforcement: hooks, rules, validation scripts. This case reveals that Layer 3 components are themselves subject to the same vulnerabilities they guard against. §19 establishes guardrails as a layer; this case establishes that the layer must be self-referentially secure.
+**CO §19 (Layer 3 -- Guardrails)** defines the architectural layer where hooks live. Hooks and validation scripts in this layer are deterministic: they run outside the model. (A rule file is only text that the model reads.) This case reveals that Layer 3 components are themselves subject to the same vulnerabilities they guard against. §19 establishes guardrails as a layer; this case establishes that the layer must be self-referentially secure.
 
 **CO §5 (Deterministic Enforcement)** requires that critical behaviors be enforced by mechanisms that cannot be bypassed by agent intention. The command injection vulnerability bypassed deterministic enforcement not by subverting the agent but by subverting the enforcement mechanism itself. §5's guarantee holds only if the enforcement mechanism is itself sound.
 

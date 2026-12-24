@@ -38,13 +38,13 @@ The classification as CRITICAL was warranted because the vulnerability was silen
 
 ## 5. The Spec Connection
 
-**CO §49 (Red Team Validation)** requires that artifacts be validated adversarially. This case demonstrates why: the middleware passed all its functional tests. Only a red team review that asked "what if the security flag is on and the route is missing from the map?" found the bypass. Functional testing validated that the code worked; red team validation revealed that the security guarantee was hollow.
+**CO §49 (Enforcement Reliability)** requires that you try to violate critical rules on purpose and check that the enforcement catches it. This case demonstrates why: the middleware passed all its functional tests. Only a red team review that asked "what if the security flag is on and the route is missing from the map?" found the bypass. Functional testing validated that the code worked; red team validation revealed that the security guarantee was hollow.
 
-**CO §5 (Guardrails)** states that constraints must be enforced automatically. The `deny_by_default` flag was supposed to be a guardrail -- it should have automatically blocked unmapped routes without requiring the developer to remember to add every route to the permission map. The implementation reduced the guardrail to a label: the flag existed, it was set to `true`, but the enforcement was identical to `false`. A guardrail that does not change behavior is not a guardrail.
+**CO §5 (Deterministic Enforcement)** states that critical constraints must be enforced automatically. The `deny_by_default` flag was supposed to be a guardrail -- it should have automatically blocked unmapped routes without requiring the developer to remember to add every route to the permission map. The implementation reduced the guardrail to a label: the flag existed, it was set to `true`, but the enforcement was identical to `false`. A guardrail that does not change behavior is not a guardrail.
 
-**PACT §23 (Verification Gradient)** defines different levels of verification rigor for different trust levels. Authorization middleware sits at the highest trust level -- it is the boundary between authenticated and authorized access. The verification gradient principle says that higher-trust boundaries require more rigorous verification. The test suite applied standard functional verification (positive tests only) to a boundary that required adversarial verification (positive and negative tests). The verification was under-calibrated for the trust level.
+**PACT §23 (Blocked Zone)** defines what must happen to an action that is not allowed: it cannot proceed, it is denied, and the explanation is logged. With `deny_by_default = true`, a request to an unmapped route belongs in this zone. The code let it proceed and logged nothing, so both parts of the definition failed. The fix covers both: a 403 response and a debug log. A negative test should check both as well.
 
-**EATP §36 (Default Deny Posture)** specifies that the default security posture should deny access unless explicitly granted. The implementation violated this principle at the most literal level: the code path labeled "deny by default" did not deny. The spec principle exists precisely because this class of bug is common -- developers frequently implement allow-by-default behavior while believing they have implemented deny-by-default, and only negative tests can catch the discrepancy.
+**EATP §36 (Graceful Degradation)** addresses how a system behaves when something it needs is missing. Here the missing part was the permission entry for a route. A safe system then falls back to less access, never to more. The implementation did the opposite: when it did not know the answer, it allowed the request. Developers often believe that they have built a safe fallback, and only a negative test shows whether this is true.
 
 ## 6. Discussion Questions
 
@@ -52,6 +52,6 @@ The classification as CRITICAL was warranted because the vulnerability was silen
 
 2. The test suite had zero negative tests for the deny-by-default flag. Write the test case (in pseudocode) that would have caught this bug. What is the minimum set of negative tests that any deny-by-default authorization system should have?
 
-3. The fix was a one-line change (return `forbidden_response()` instead of passing through). The discovery was a multi-hour red team review. What does the asymmetry between discovery cost and fix cost tell you about where to invest in security -- in code review, in testing, or in red team exercises?
+3. The fix was a one-line change (return `forbidden_response()` instead of passing through). The discovery needed a complete red team review. What does the asymmetry between discovery cost and fix cost tell you about where to invest in security -- in code review, in testing, or in red team exercises?
 
 4. The vulnerability was silent -- no errors, no logs, no warnings. If you were designing an authorization middleware from scratch, how would you make deny-by-default failures visible during development without creating noise in production?

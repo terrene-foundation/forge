@@ -22,7 +22,7 @@ The CO architecture defines Layer 5 as the Learning layer. Its pipeline is: obse
 - Observation capture in multiple hooks
 - Instinct files that the system reads on startup
 
-Every component existed. Every file was wired. The infrastructure had been built, tested, and deployed to all four repositories.
+Every component existed. The infrastructure had been built, tested, and deployed to all four repositories.
 
 ## 2. The Trigger
 
@@ -40,26 +40,26 @@ The attentional pattern is **structural-versus-functional audit**: checking whet
 The move is **learning-pipeline-diagnosis** combined with **observation-signal-filtering**. The practitioner traced the pipeline from end to beginning:
 
 1. **Evolved artifacts empty** -- the evolve step was never triggered or never produced output.
-2. **Instincts are duplicates** -- the distill step was not extracting varied patterns because the input observations were monotonic.
+2. **Instincts are duplicates** -- the input had almost no variety, and the distill step gave every instinct the same hardcoded 0.9 score.
 3. **Observations are noise** -- the capture hooks were recording infrastructure events (session lifecycle) rather than decision events (framework selection, error-fix pairs, node combinations).
 
-The root cause was at the input layer: the observation hooks captured the wrong things. The infrastructure for observation, distillation, evolution, and compounding all worked -- but "garbage in, garbage out" applied. Infrastructure noise went in; meaningless instincts came out; no evolution was triggered because the instincts were not actionable.
+The first fault was at the input layer: the observation hooks captured the wrong things. "Garbage in, garbage out" applied. But better input alone would not repair this pipeline. A processor with a hardcoded score cannot tell a strong pattern from a weak one, and `/codify` never read the results. CASE-17 shows the decision that followed: it changes the hooks, the processor, and `/codify`.
 
 The diagnosis identified three mitigation options: fix the observation inputs (retarget hooks to log decision points), simplify the system (keep manual `/learn`, remove auto-processing), or remove the system entirely (accept learning as aspirational). The decision to fix rather than remove was documented in journal entry 0006.
 
 ## 4. The Outcome
 
-The audit became the motivating evidence for a decision (journal/0006) that Layer 5 must be functional, not decorative. The observation hooks were identified as the primary fix target: retarget `session-end.js`, `pre-compact.js`, and `validate-workflow.js` to capture decision events rather than infrastructure events.
+The audit became the motivating evidence for a decision (journal/0006) that Layer 5 must be functional, not decorative. The observation hooks were identified as the first fix target: retarget `session-end.js`, `pre-compact.js`, and `validate-workflow.js` to capture decision events rather than infrastructure events.
 
-The deeper outcome is a diagnostic principle: when a system has complete infrastructure but no useful output, trace backward from the output through each pipeline stage. The failure point is usually at the input -- the system is processing correctly but processing the wrong inputs. This is different from the common assumption that the processing itself is broken.
+The deeper outcome is a diagnostic principle: when a system has complete infrastructure but no useful output, trace backward from the output through each pipeline stage. Check every stage, and do not stop at the first fault. Here the input was noise, the processing used a hardcoded score, and the last step was not connected.
 
 The audit also revealed a secondary issue: `pre-compact.js` violated `cc-artifacts` Rule 4 by performing semantic analysis via regex, which is structurally incapable of extracting the kind of decision-level information the learning system needs.
 
 ## 5. The Spec Connection
 
-**CO §39 (Layer 5 -- Learning)** defines the learning layer as the system that observes agent behavior, extracts patterns, and evolves artifacts. §39 describes a pipeline, not a set of files. The Kailash implementation built the files but did not achieve the pipeline: observations existed, but they did not carry signal; instincts existed, but they were not derived from real patterns; evolution infrastructure existed, but it never ran. §39 says the learning layer must compound knowledge; this system compounded noise.
+**CO §39 (Layer 5 -- Learning)** defines the learning layer as the system that observes agent behavior, extracts patterns, and evolves artifacts. §39 describes a pipeline, not a set of files. The Kailash implementation built the files but did not achieve the pipeline: observations existed, but they did not carry signal; instincts existed, but they were not derived from real patterns; evolution infrastructure existed, but it never produced an artifact. §39 says the learning layer must compound knowledge; this system compounded noise.
 
-**CO §40 (Observe-Capture-Evolve)** names the three-step cycle. The audit found that step 1 (observe) was capturing the wrong events, step 2 (capture/distill) was faithfully producing instincts from those wrong events, and step 3 (evolve) was correctly refusing to evolve artifacts based on meaningless instincts. The pipeline was honest -- it did not hallucinate useful patterns from noise. But it also did not produce value.
+**CO §40 (Observe-Capture-Evolve)** names the three-step cycle. The audit found that step 1 (observe) was capturing the wrong events, step 2 (capture/distill) turned them into eight copies of one instinct with a hardcoded score, and step 3 (evolve) produced nothing. The empty directory does not show why: perhaps step 3 rejected the instincts, perhaps it never ran. Each step needs its own check.
 
 **CO §7 (Knowledge Compounds)** is the principle that institutional knowledge should accumulate over time. After 4,579 observations across hundreds of sessions, the institutional knowledge was: "use workflow_builder pattern" (which the model already does natively). §7 was not merely unachieved -- it was inverted. The learning system consumed tokens and storage on every session while producing no compounding knowledge.
 

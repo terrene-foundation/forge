@@ -52,7 +52,7 @@ Every exemplar case has six sections:
 3. **The Move** -- what was done or should have been done (names the skill atom)
 4. **The Outcome** -- what happened as a result
 5. **The Spec Connection** -- which CARE/EATP/CO/PACT concepts, with concrete enumeration
-6. **Discussion Questions** -- 2-3 probing questions (at least one counterfactual)
+6. **Discussion Questions** -- 2-4 probing questions (at least one counterfactual)
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use`.
 
@@ -171,7 +171,7 @@ Cases teaching authority-chain enforcement, variant management, and cross-system
 | PACT §40 (EATP Integration)               | CASE-11, CASE-20          |
 | PACT §42 (Delegation Record EATP Backing) | CASE-20                   |
 | PACT §44 (Organizational Compilation)     | CASE-11                   |
-| PACT §51 (Vacant Roles)                   | CASE-09, CASE-18          |
+| PACT §51 (Vacant Roles)                   | CASE-09, CASE-11, CASE-18 |
 
 ## Index by Recommended Use
 
@@ -185,7 +185,7 @@ Cases teaching authority-chain enforcement, variant management, and cross-system
 
 The 25 exemplar cases cover:
 
-- **28 distinct CO concepts** out of 187 total (15%), concentrated on the heavy-cited load-bearing concepts (CO §17, §5, §49, §15, §29, §19)
+- **27 distinct CO concepts** out of 187 total (14%), concentrated on the heavy-cited load-bearing concepts (CO §17, §5, §49, §15, §29, §19)
 - **4 CARE concepts** (§4, §6, §42, §44) -- expected low coverage since CARE is philosophical, not engineering craft
 - **4 EATP concepts** (§14, §16, §33, §36) -- engineering evidence for EATP is sparse in the COC-layer corpus
 - **10 PACT concepts** (§10, §13, §19, §23, §33, §35, §40, §42, §44, §51) -- strong governance coverage from Rust SDK cross-sdk-governance work

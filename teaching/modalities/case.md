@@ -18,7 +18,7 @@ Every exemplar case in `cases/exemplars/` has six sections:
 3. **The Move** — what was done or should have been done
 4. **The Outcome** — what happened as a result
 5. **The Spec Connection** — which CARE / EATP / CO / PACT concepts connect, with concrete enumeration
-6. **Discussion Questions** — 2-3 probing questions, at least one counterfactual
+6. **Discussion Questions** — 2-4 probing questions, at least one counterfactual
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use` (teaching / discussion / assessment).
 
