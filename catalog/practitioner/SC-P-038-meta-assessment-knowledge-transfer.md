@@ -39,7 +39,7 @@ COE § Step 1 Domain Analysis defines Level 4 (Meta): the instructor defines "No
 
 CO § Principle 8 (Authentic Voice) can be read one step further at Level 4. The spec does not spell this out; the reading is this atom's. The student's design must enable authentic voice in the USERS of their design, not just in their own work. A Level 4 artifact that constrains its users into producing formulaic output fails Principle 8 even if the student's design process was genuinely creative. The student must solve the authentic-voice problem at one remove: "how do I design constraints that leave room for my users' genuine intellectual direction?"
 
-PACT (spec) § Operating Envelopes defines four envelope dimensions (Financial, Operational, Temporal, Data Access) that constrain agent action. At Level 4, the student defines operating envelopes for others — they set the boundaries within which another person's agents will operate. This is governance authoring: the student becomes the authority that defines what another practitioner's system can and cannot do.
+PACT (spec) § Operating Envelopes defines envelope dimensions (Financial, Operational, Temporal, Data Access, Communication) that constrain agent action. At Level 4, the student defines operating envelopes for others — they set the boundaries within which another person's agents will operate. This is governance authoring: the student becomes the authority that defines what another practitioner's system can and cannot do.
 
 ## Evidence walkthrough
 

@@ -17,4 +17,4 @@ Give the practitioner a module with two features that share state (use a simplif
 3. Write one test that constructs a scenario crossing the two features: Feature A's output becomes Feature B's input, and the combined safety property must hold.
 4. Run the test against the module. If it passes, explain why. If it fails, identify the missing guard and write the fix.
 
-Score on whether the practitioner identifies the interaction test BEFORE being prompted, and on whether the test targets the seam (the point where Feature A's output enters Feature B's logic) rather than testing each feature in isolation with shared setup.
+Score on whether the practitioner writes the interaction test before the fix, and on whether the test targets the seam (the point where Feature A's output enters Feature B's logic) rather than testing each feature in isolation with shared setup.

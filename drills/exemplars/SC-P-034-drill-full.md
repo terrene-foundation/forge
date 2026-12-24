@@ -15,9 +15,18 @@ Dr. Tomasz Wierzbicki has drafted an abstract and introduction for a paper on **
 
 The draft is well-argued, but the abstract and opening paragraph contain six superlative or novelty claims that are unqualified. Each one is a reviewer magnet — an invitation for the reviewer to find the counterexample that destroys the claim's credibility and, by extension, the paper's.
 
+**What Dr. Wierzbicki has** (all invented for this drill):
+
+- A literature search, run in March 2026 over papers from 2015 to March 2026 in Web of Science, Scopus, Google Scholar, ACM Digital Library, SSRN and arXiv. It found no paper that types delegation, trust and responsibility together for organizations with AI agents. It did find formal models of single parts, for example a logic of delegation and responsibility between agents (Norman & Reed, 2010, found through citations).
+- A comparison with RACI, COBIT and ISO/IEC 38500. None of the three types all three relationships.
+- A proof (Proposition 1) that D/T/R structures are optimal when the principal does not know the agents' objectives.
+- Four deployments. Governance overhead (governance cost divided by operational output) was 23%, 29%, 35% and 41% lower in the year after the change than in the year before. There was no control group.
+
+In this drill D/T/R means Delegation, Trust, Responsibility. In the PACT standard the same letters mean Department, Team, Role.
+
 ---
 
-**Draft abstract (180 words):**
+**Draft abstract (about 160 words):**
 
 This paper presents the first formal accountability grammar for AI agent governance. While prior work has addressed AI ethics guidelines and regulatory frameworks, no existing research provides a rigorous mathematical treatment of how governance authority flows in organizations that deploy autonomous AI agents. We introduce a novel typing system — Delegation, Trust, and Responsibility (D/T/R) — that uniquely captures the three fundamental modes of authority transfer between human principals and AI agents. Our framework is the only one that simultaneously models delegation scope, trust verification, and responsibility attribution within a unified formal system. We demonstrate that our D/T/R grammar produces optimal governance structures under incomplete information, a result that has never been shown in the organizational governance literature. Through application to four real-world deployments spanning financial services, logistics, healthcare, and government, we show that organizations using our grammar achieve unprecedented improvements in governance efficiency while maintaining accountability. Our contribution fundamentally transforms how organizations can design, implement, and audit AI governance structures.
 
@@ -40,15 +49,15 @@ The deployment of autonomous AI agents in organizational settings has created an
 | 5   | "has never been shown in the organizational governance literature" | Abstract, sentence 5 | "never"         |
 | 6   | "unprecedented improvements in governance efficiency"              | Abstract, sentence 6 | "unprecedented" |
 
-**Additional unqualified superlatives in the introduction** (the practitioner must find these):
+**More unqualified claims** (you must find these):
 
-The introduction contains at least 4 more superlatives that need qualification: "entirely new", "exclusively", "no formal framework", "fundamentally different", "for the first time", "transformative." The practitioner should identify and qualify all of them.
+The introduction contains at least 6 more superlatives or novelty claims. The last sentence of the abstract contains one more. Find them in Task 2.
 
 ## Task
 
-1. **Qualify the six abstract superlatives**: For each of the six identified claims, apply the three-step qualification: (a) define the scope within which the claim holds, (b) describe what evidence would support the scope being empty (the gap check), and (c) add a temporal qualifier. Then rewrite the claim with all three qualifications incorporated.
+1. **Qualify the six abstract superlatives**: For each of the six identified claims, apply the three-step qualification: (a) define the scope within which the claim holds, (b) describe what evidence would support the scope being empty (the gap check; use what Dr. Wierzbicki has, and invent no results), and (c) add a temporal qualifier. Then rewrite the claim with all three qualifications incorporated.
 
-2. **Find and qualify the introduction superlatives**: Identify every remaining unqualified superlative or novelty claim in the introduction paragraph. For each, apply the same three-step qualification and rewrite.
+2. **Find and qualify the introduction superlatives**: Identify every remaining unqualified superlative or novelty claim in the introduction paragraph and in the last sentence of the abstract. For each, apply the same three-step qualification and rewrite.
 
 3. **Rewrite the abstract**: Produce a revised 160-200 word abstract where every superlative is either qualified (with scope + evidence + temporal qualifier) or replaced with a specific, falsifiable statement of contribution. The revised abstract should be STRONGER than the original, not weaker — qualification done well increases credibility.
 
@@ -63,16 +72,16 @@ The introduction contains at least 4 more superlatives that need qualification: 
 **Claim 1: "the first formal accountability grammar for AI agent governance"**
 
 - Scope: "first formal accountability grammar" within what boundary? Formal = mathematical typing system with provable properties. Accountability grammar = a system that types governance relationships, not just classifies them. AI agent governance = governance of autonomous AI decision-makers in organizational settings (excluding robotics control, autonomous vehicles, military AI).
-- Gap check evidence: Systematic search of MIS Quarterly, Management Science, Organization Science, AAAI, NeurIPS, FAccT, and AIES proceedings (2015-2026) plus Google Scholar for ("accountability" OR "governance") AND ("formal" OR "mathematical" OR "typing system") AND ("AI agent" OR "autonomous agent"). No paper found that proposes a typed accountability grammar with provable properties for organizational AI governance.
+- Gap check evidence: The search of March 2026 (protocol in Section 4 below). It found no typed accountability grammar for organizations with AI agents, but it found formal logics of delegation and responsibility between agents (Norman & Reed, 2010). So "first formal treatment" is false, and the scope must name what is new: the three types together, for organizations.
 - Temporal qualifier: "as of March 2026."
-- Rewrite: "To our knowledge, no prior work has proposed a formal typing system for accountability relationships in organizational AI agent governance. We introduce such a grammar — Delegation, Trust, and Responsibility (D/T/R) — grounded in a systematic review of governance and AI agent literature through March 2026 (see Section 2)."
+- Rewrite: "Formal logics of delegation between agents exist (Norman & Reed, 2010). To our knowledge, no prior work types delegation, trust, and responsibility together for organizations that deploy AI agents. We introduce such a grammar (D/T/R). Section 2 reports the literature search, current through March 2026."
 
 **Claim 2: "no existing research provides a rigorous mathematical treatment"**
 
 - Scope: "rigorous mathematical treatment" of what, specifically? Authority flow in organizations with AI agents — not AI ethics, not algorithmic fairness, not robotic control.
-- Gap check evidence: Same literature search as above, narrowed to papers with formal models of authority delegation in human-AI organizational contexts. Several papers model trust in human-AI interaction (Lee & See 2004, Glikson & Woolley 2020) but none model authority FLOW (delegation, trust transfer, responsibility attribution) as a formal system.
+- Gap check evidence: Same literature search as above, narrowed to papers with formal models of authority delegation in human-AI organizational contexts. Reviews of trust in automation and AI exist (Lee & See 2004, Glikson & Woolley 2020), but they are not formal. Norman & Reed (2010) are formal, but they model delegation and responsibility between agents, not trust and not the organization. The claim "no existing research" is therefore too strong.
 - Temporal qualifier: "in the organizational governance literature through March 2026."
-- Rewrite: "Prior work has modeled trust in human-AI interaction and proposed ethical frameworks for AI governance, but we find no formal treatment of how governance authority flows — through delegation, trust, and responsibility — in organizations deploying AI agents (literature review current through March 2026)."
+- Rewrite: "Prior work has studied trust in human-AI interaction, proposed ethical frameworks for AI governance, and formalized delegation between agents. We find no formal treatment that combines delegation, trust, and responsibility in organizations deploying AI agents (literature review current through March 2026)."
 
 **Claim 3: "uniquely captures the three fundamental modes"**
 
@@ -100,42 +109,45 @@ The introduction contains at least 4 more superlatives that need qualification: 
 - Scope: "unprecedented" compared to what baseline? What metric defines "governance efficiency"?
 - Gap check evidence: This claim requires a benchmark: what governance efficiency levels have been reported in prior empirical studies? Without a benchmark, "unprecedented" is unmeasurable.
 - Temporal qualifier: Not meaningful without a baseline.
-- Rewrite: "In four organizational deployments, D/T/R-governed agent teams reduced governance overhead (defined as the ratio of governance cost to operational output) by 23-41% relative to the organizations' pre-deployment governance structures, while maintaining full accountability traceability."
+- Rewrite: "In four organizational deployments, governance overhead (defined as the ratio of governance cost to operational output) was 23-41% lower in the year after the introduction of D/T/R than in the year before." Without a control group, do not write that D/T/R "reduced" the overhead: other changes in the same year may explain it. "While maintaining accountability" goes too, because nothing in the results measures it.
 
 **2. Introduction superlatives — identification and qualification:**
 
-| #   | Claim                                                              | Superlative              | Qualification                                                                                                                                                                                                                                                            |
-| --- | ------------------------------------------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 7   | "entirely new class of governance problems"                        | "entirely new"           | Rewrite: "governance problems that differ from those addressed by traditional principal-agent theory in three specific ways: continuous operation, absence of career incentives, and computational decision speed" — name the differences instead of asserting novelty   |
-| 8   | "developed exclusively for human agents"                           | "exclusively"            | Rewrite: "developed under the assumption that agents are human" — the assumption is specific and verifiable; "exclusively" overstates (some organizational theory addresses inter-firm agents, technology as actor in Actor-Network Theory)                              |
-| 9   | "no formal framework capable of modeling the full complexity"      | "no" + "full complexity" | Rewrite: "no formal framework that simultaneously models delegation, trust, and responsibility in human-AI governance relationships (see Section 2 for systematic review, current through March 2026)" — scope the absence; drop "full complexity" which is unmeasurable |
-| 10  | "for the first time"                                               | "first"                  | Redundant with Claim 1 in the abstract; drop entirely — the abstract already establishes priority                                                                                                                                                                        |
-| 11  | "fundamentally different from prior work"                          | "fundamentally"          | Rewrite: "differs from prior work in a specific way: it treats governance as a formal typing system with provable properties rather than as a set of normative guidelines" — name the difference instead of asserting degree                                             |
-| 12  | "transformative for any organization deploying AI agents at scale" | "transformative" + "any" | Drop entirely — "transformative" is unfalsifiable self-promotion; let the empirical results in the abstract speak for themselves                                                                                                                                         |
+| #   | Claim                                                                                                   | Superlative                | Qualification                                                                                                                                                                                                                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7   | "entirely new class of governance problems"                                                             | "entirely new"             | Rewrite: "governance problems that differ from those addressed by traditional principal-agent theory in three specific ways: continuous operation, absence of career incentives, and computational decision speed" — name the differences instead of asserting novelty                |
+| 8   | "developed exclusively for human agents"                                                                | "exclusively"              | Rewrite: "developed under the assumption that agents are human" — the assumption is specific and verifiable; "exclusively" overstates (some organizational theory addresses inter-firm agents, technology as actor in Actor-Network Theory)                                           |
+| 9   | "no formal framework capable of modeling the full complexity"                                           | "no" + "full complexity"   | Rewrite: "we found no formal framework that simultaneously models delegation, trust, and responsibility in human-AI governance relationships (see Section 2 for the literature search, current through March 2026)" — scope the absence; drop "full complexity" which is unmeasurable |
+| 10  | "for the first time"                                                                                    | "first"                    | Redundant with Claim 1 in the abstract; drop entirely — the abstract already establishes priority                                                                                                                                                                                     |
+| 11  | "fundamentally different from prior work"                                                               | "fundamentally"            | Rewrite: "differs from prior work in a specific way: it treats governance as a formal typing system with provable properties rather than as a set of normative guidelines" — name the difference instead of asserting degree                                                          |
+| 12  | "transformative for any organization deploying AI agents at scale"                                      | "transformative" + "any"   | Drop entirely — "transformative" is unfalsifiable self-promotion; let the results in the abstract speak for themselves                                                                                                                                                                |
+| 13  | "cannot address the unique challenges posed by AI systems"                                              | "cannot" + "unique"        | Rewrite: "does not model agents that operate continuously, lack career incentives, and decide at computational speed" — the list already says what is different                                                                                                                       |
+| 14  | "fundamentally transforms how organizations can design, implement, and audit" (abstract, last sentence) | "fundamentally transforms" | Drop entirely, for the same reason as claim 12                                                                                                                                                                                                                                        |
 
-**3. Revised abstract (192 words):**
+**3. Revised abstract (about 170 words):**
 
-This paper introduces a formal accountability grammar for organizational AI agent governance: Delegation, Trust, and Responsibility (D/T/R). Each type captures a distinct mode of authority transfer between human principals and AI agents — delegation defines scope, trust defines verification commitments, and responsibility defines accountability attribution. We argue these three types are jointly necessary and individually insufficient for modeling governance in human-AI organizations (Section 3 provides the formal argument).
+This paper introduces a formal accountability grammar for organizational AI agent governance: Delegation, Trust, and Responsibility (D/T/R). Each type captures a distinct mode of authority transfer between human principals and AI agents: delegation defines scope, trust defines verification commitments, and responsibility defines accountability attribution. We argue that these three types are jointly necessary and individually insufficient for modeling governance in human-AI organizations.
 
-Prior work has modeled trust in human-AI interaction and proposed ethical guidelines for AI deployment, but we find no formal typing system for governance authority flow in organizational settings (systematic review of Management Science, Organization Science, AAAI, and FAccT proceedings through March 2026; see Section 2). Among frameworks reviewed — including RACI, COBIT, and ISO 38500 — none simultaneously model delegation scope, trust verification, and responsibility attribution within a unified formal system.
+Prior work has studied trust in human-AI interaction, proposed ethical guidelines for AI deployment, and formalized delegation between agents. In a literature search current through March 2026 (Section 2), we find no formal system that types delegation, trust, and responsibility together for organizations. RACI, COBIT, and ISO/IEC 38500 do not do so either.
 
-We prove that D/T/R-typed governance structures are optimal under incomplete information about agent objectives (Proposition 1). In four organizational deployments across financial services, logistics, healthcare, and government, D/T/R-governed agent teams reduced governance overhead by 23-41% relative to pre-deployment structures while maintaining full accountability traceability.
+We prove that D/T/R-typed governance structures are optimal when the principal does not know the agents' objectives (Proposition 1). In four organizational deployments across financial services, logistics, healthcare, and government, governance overhead was 23-41% lower in the year after the introduction of D/T/R than in the year before. The design has no control group, so we report this difference as descriptive evidence, not as a causal effect.
 
 **4. Gap-check protocol for Claim 1:**
 
 **Databases**: Web of Science, Scopus, Google Scholar, ACM Digital Library, SSRN, arXiv (cs.AI, cs.MA, econ.GN)
 
-**Search terms** (three queries, combined with OR):
+**Search terms** (four queries, combined with OR):
 
 - Q1: ("accountability grammar" OR "accountability typing" OR "formal accountability") AND ("AI agent" OR "autonomous agent" OR "AI governance")
 - Q2: ("delegation" AND "trust" AND "responsibility") AND ("formal model" OR "typing system" OR "formal framework") AND ("AI" OR "autonomous" OR "agent")
 - Q3: ("governance framework" OR "governance model") AND ("formal" OR "mathematical" OR "provable") AND ("AI agent" OR "multi-agent" OR "autonomous agent") AND ("organization" OR "organizational" OR "enterprise")
+- Q4: ("logic of delegation" OR "normative multi-agent system" OR "organizational model" OR "deontic logic") AND ("responsibility" OR "authority" OR "accountability") — words that other fields use for the same idea. A search with only your own terms always finds nothing.
 
 **Inclusion criteria**: Paper proposes a formal (mathematical, typed, or logic-based) system for modeling accountability or governance relationships in contexts where at least one agent is an AI system operating within a human-governed organization.
 
-**Exclusion criteria**: Papers on AI ethics guidelines without formal models; papers on autonomous vehicle governance (different domain); papers on multi-agent systems without organizational governance framing; papers on algorithmic fairness (different concern); papers on robotic control systems (different domain).
+**Exclusion criteria**: Papers on AI ethics guidelines without formal models; papers on autonomous vehicle governance (different domain); papers on multi-agent systems that model neither authority nor responsibility; papers on algorithmic fairness (different concern); papers on robotic control systems (different domain).
 
-**Date range**: 2015-01-01 through 2026-03-31.
+**Date range**: 2015-01-01 through 2026-03-31, plus older papers that the hits cite (this is how Norman & Reed, 2010, was found).
 
 **Date conducted**: March 2026.
 
@@ -145,16 +157,18 @@ We prove that D/T/R-typed governance structures are optimal under incomplete inf
 
 **Claim 6 ("unprecedented improvements")** should be dropped — not qualified, dropped.
 
-Reason: "unprecedented" requires comparison against every prior reported governance improvement in the literature. Even with qualification ("23-41% reduction"), calling it "unprecedented" means asserting that no prior governance intervention has achieved a 23% reduction, which is (a) almost certainly false (process improvement literature routinely reports larger gains), (b) irrelevant (the paper's contribution is the formal grammar, not the magnitude of efficiency gains), and (c) a distraction (a reviewer who finds a single prior study showing 50% governance improvement would use it to discredit the paper's empirical section, even though the empirical section is supporting evidence, not the main contribution).
+Reason: "unprecedented" requires comparison against every prior reported governance improvement in the literature. Even with qualification ("23-41% lower"), calling it "unprecedented" means asserting that no prior governance intervention has achieved a 23% improvement, which is (a) almost certainly false (process improvement literature routinely reports larger gains), (b) irrelevant (the paper's contribution is the formal grammar, not the magnitude of efficiency gains), and (c) a distraction (a reviewer who finds a single prior study showing 50% governance improvement would use it to discredit the paper's empirical section, even though the empirical section is supporting evidence, not the main contribution).
 
-Replacing it with the specific numbers ("23-41% reduction relative to pre-deployment baselines") is stronger because it is falsifiable and meaningful without requiring a claim of historical uniqueness. The numbers stand on their own; calling them "unprecedented" adds risk without adding information.
+Replacing it with the specific numbers ("23-41% lower than in the year before") is stronger because it is falsifiable and meaningful without requiring a claim of historical uniqueness. The numbers stand on their own; calling them "unprecedented" adds risk without adding information.
+
+**Claim 3 ("uniquely")** is also a correct answer, if the reason is that nobody can check it: another system can capture the same modes under other names.
 
 ## Scoring
 
 | Criterion                                                                                                             | Points |
 | --------------------------------------------------------------------------------------------------------------------- | ------ |
 | All six abstract superlatives qualified with specific scope (not generic hedging like "to the best of our knowledge") | 2      |
-| At least 4 introduction superlatives identified and qualified                                                         | 1      |
+| At least 4 more superlatives identified and qualified (introduction and last sentence of the abstract)                | 1      |
 | Revised abstract is more credible than the original — qualifications add falsifiability, not just hedging             | 2      |
 | Gap-check protocol is specific enough to execute (databases, queries, inclusion/exclusion criteria, date)             | 2      |
 | Correctly identifies which claim should be dropped entirely and explains why dropping strengthens the paper           | 2      |

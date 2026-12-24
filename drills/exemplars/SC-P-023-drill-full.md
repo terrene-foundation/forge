@@ -29,7 +29,9 @@ Status: COMPLETE
 Deliverable: Three connector modules (UserService, ProjectService, ActivityService)
   that fetch data from internal APIs and return populated entity instances.
   Each connector accepts a config dict and returns a list of the corresponding entity type.
-Tests: Unit tests validate each connector against mock API responses.
+Tests: Unit tests validate each connector against mock API responses. The mocks
+  and the expected values are plain dicts written by hand. WS-B's code has its own copies of the entity
+  classes and does not import WS-A.
   All 15 tests pass (mocked -- no live service calls).
 Status: COMPLETE
 ```
@@ -41,7 +43,8 @@ Deliverable: A report generator that accepts lists of User, Project, and Activit
   entities and produces a Report entity with aggregated metrics.
   The generator exposes a single function: generate_report(users, projects, activities) -> Report.
 Tests: Unit tests validate report generation with hardcoded entity instances
-  constructed directly in the test file. All 12 tests pass.
+  constructed directly in the test file (simple stand-in objects; the tests do
+  not import WS-A). All 12 tests pass.
 Status: COMPLETE
 ```
 
@@ -99,7 +102,8 @@ Insert **WS-ABC (Integration Gate)** between the three completed workspaces and 
 
 ```
 Test 1 (S1): Import WS-A entity types. Import WS-B connectors.
-  Call each connector with test config. Verify returned objects are
+  Call each connector against a test service or against recorded real
+  responses, not against hand-written mocks. Verify returned objects are
   instances of WS-A entity types, with all required fields populated.
 
 Test 2 (S2): Import WS-A entity types. Import WS-C generate_report.
@@ -115,6 +119,8 @@ Test 4 (S5): Define the config dict that WS-D will produce.
   Pass it to each connector. Verify no KeyError, no silent default
   substitution.
 ```
+
+S4 (Report Engine -> CLI) cannot be tested before WS-D exists. The gate prepares it: Test 3 saves its Report as a sample file, and WS-D must use this file in its own tests instead of a hand-written Report.
 
 **When it runs:** After WS-A, WS-B, and WS-C are marked COMPLETE. The gate must pass before WS-D starts implementation.
 

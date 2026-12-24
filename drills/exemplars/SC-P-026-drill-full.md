@@ -21,11 +21,11 @@ The practitioner receives a draft section from a working paper titled _"Constrai
 >
 > The constraint envelope concept draws on Simon's (1996) bounded rationality framework, which argues that decision-makers satisfice rather than optimize because they lack the cognitive capacity to evaluate all alternatives (p. 28). We extend this to autonomous systems: an AI agent satisfices within a constraint envelope not because of cognitive limits but because of governance limits — the envelope defines what the agent is permitted to consider, not what it is capable of considering.
 >
-> Floridi and Morley (2023) argue that AI governance must be "translational" — moving from abstract ethical principles to concrete operational requirements through a structured pipeline (p. 501). Our constraint envelope is one such translational mechanism: it converts organizational policy (abstract) into agent-level operating parameters (concrete).
+> Fennimoor and Myrland (2023) argue that AI governance must be "translational" — moving from abstract ethical principles to concrete operational requirements through a structured pipeline (p. 501). Our constraint envelope is one such translational mechanism: it converts organizational policy (abstract) into agent-level operating parameters (concrete).
 >
 > Finally, our approach is informed by Leveson's (2012) systems-theoretic accident model (STAMP), which shows that safety constraints must be enforced at the system level, not delegated to individual components. Leveson demonstrates that "accidents occur when component interactions violate the safety constraints of the system design" (p. 75), which is precisely the failure mode our governance architecture prevents.
 
-**Source materials provided to the practitioner** (simulating access to the actual papers):
+**Source materials provided to the practitioner.** _These extracts were written for this drill. The books and papers of Sources 1, 2, 3 and 5 are real, but the wording and the page numbers below are not checked against them. Source 4 is invented for this drill; in the task, treat all five sources as existing. Use the extracts only to answer the task, and never cite from this page:_
 
 **Source 1 — Ostrom (1990), "Governing the Commons," Cambridge University Press:**
 Chapter 3, pp. 88-102, discusses 8 design principles for long-enduring common-pool resource institutions. Principle 3 (pp. 93-94) states: "Most individuals affected by the operational rules can participate in modifying the operational rules." The book does NOT use the phrase "participants design their own constraint systems" — Ostrom's language is about participation in rule modification, not constraint system design. The concept of "constraints" appears in the context of monitoring and sanctioning (Principles 4-5), not self-design.
@@ -36,7 +36,7 @@ The paper maps six types of ethical concerns about algorithms: inconclusive evid
 **Source 3 — Simon (1996), "The Sciences of the Artificial," 3rd ed., MIT Press:**
 Chapter 2 discusses bounded rationality. The satisficing argument appears on pp. 27-29. The specific quote "decision-makers satisfice rather than optimize because they lack the cognitive capacity to evaluate all alternatives" is a reasonable paraphrase of Simon's argument, though the exact wording is the draft author's, not Simon's. Simon's actual phrasing (p. 28): "A decision maker who satisfices — looks for a course of action that is 'good enough' — often can make a choice without first examining all possible courses of action."
 
-**Source 4 — Floridi and Morley (2023), "An Environment for AI Ethics and Governance: From Principles to Practice," in _The Oxford Handbook of AI Governance_:**
+**Source 4 — Fennimoor and Myrland (2023), "An Environment for AI Ethics and Governance: From Principles to Practice," a handbook chapter:**
 This is a handbook chapter, not a journal article. On pp. 498-512, the authors discuss the "translational" approach to AI ethics. The quoted phrase "translational" does appear (p. 501), and the concept of moving from abstract principles to concrete requirements through a structured pipeline is accurately represented. However, the authors list the pipeline stages as: principles, guidelines, codes, standards, and operational procedures. The draft correctly captures the directional argument.
 
 **Source 5 — Leveson (2012), "Engineering a Safer World," MIT Press:**
@@ -46,9 +46,11 @@ Chapter 4 presents the STAMP model. On p. 75, Leveson writes: "Accidents result 
 
 1. **Audit each citation.** For each of the 5 citations in the draft, compare the attributed claim against the source material provided. Classify each as:
    - **VERIFIED** — the attribution accurately represents the source
-   - **MISQUOTATION** — a specific claim is attributed that the source does not make
-   - **FABRICATION** — a definition or quote is attributed that does not exist in the source
+   - **MISQUOTATION** — the source speaks about this point, but the words in quotation marks are not its words
+   - **FABRICATION** — the source does not exist, or it contains nothing that corresponds to the attributed definition or quote
    - **DRIFT** — the citation captures the general direction but shifts emphasis or framing in a way that changes the meaning
+
+   If two classes fit, name both.
 
 2. **Diagnose the error.** For each non-VERIFIED citation, explain: what does the draft say the source claims? What does the source actually say? Why does the difference matter for the paper's argument?
 
@@ -75,7 +77,7 @@ Chapter 4 presents the STAMP model. On p. 75, Leveson writes: "Accidents result 
 - **Source actually says:** The paper is a review article that maps the ethical debate into six concern categories. It does not define algorithmic accountability. The quoted definition does not appear in the paper. The closest concept is traceability — "the difficulty of tracing the path from a particular input to a particular output" — which is about technical difficulty, not designer obligation.
 - **Why it matters:** The fabricated definition is the load-bearing citation for the claim that "constraint design is inseparable from explanation design." If the definition does not exist, the inference collapses. A reviewer who checks this citation will find no such definition, which triggers the fabricated-reference guardrail (COR Layer 3: FATAL, blocks submission).
 - **Severity:** FATAL — a fabricated definition attributed to a specific page in a specific paper. This is the highest-severity citation error.
-- **Correction:** The sentence must be rewritten with a different source. Doshi-Velez & Kim (2017) or Selbst & Barocas (2018) provide actual definitions of algorithmic accountability. Alternatively, drop the attributed definition and present the accountability-requires-explanation claim as the draft's own contribution: "We argue that constraint design is inseparable from explanation design: a constraint that cannot be explained cannot be audited."
+- **Correction:** The sentence must be rewritten with a different source. Bovens (2007, "Analysing and Assessing Accountability: A Conceptual Framework", _European Law Journal_ 13(4), 447–468) defines accountability as "a relationship between an actor and a forum, in which the actor has an obligation to explain and to justify his or her conduct". This is a general definition, not one for algorithms, so the draft must say that it applies it to algorithms. Open the article and check the wording before you use it. Alternatively, drop the attributed definition and present the accountability-requires-explanation claim as the draft's own contribution: "We argue that constraint design is inseparable from explanation design: a constraint that cannot be explained cannot be audited."
 
 **Citation 3 — Simon (1996): VERIFIED**
 
@@ -84,11 +86,11 @@ Chapter 4 presents the STAMP model. On p. 75, Leveson writes: "Accidents result 
 - **Why it matters:** The extension from bounded rationality to governance-bounded AI is the draft's own contribution and is clearly marked as such. No misattribution.
 - **Severity:** N/A — VERIFIED.
 
-**Citation 4 — Floridi and Morley (2023): VERIFIED**
+**Citation 4 — Fennimoor and Myrland (2023): VERIFIED**
 
-- **Draft claims:** Floridi and Morley argue that AI governance must be "translational" — moving from abstract ethical principles to concrete operational requirements through a structured pipeline.
+- **Draft claims:** Fennimoor and Myrland argue that AI governance must be "translational" — moving from abstract ethical principles to concrete operational requirements through a structured pipeline.
 - **Source actually says:** The handbook chapter does use "translational" (p. 501) and does describe a pipeline from principles to operational procedures. The attribution is accurate.
-- **Why it matters:** The draft correctly represents the source and clearly identifies the constraint envelope as an extension of the translational approach, not as something Floridi and Morley proposed.
+- **Why it matters:** The draft correctly represents the source and clearly identifies the constraint envelope as an extension of the translational approach, not as something Fennimoor and Myrland proposed.
 - **Severity:** N/A — VERIFIED.
 
 **Citation 5 — Leveson (2012): DRIFT (with misquotation)**
@@ -101,15 +103,17 @@ Chapter 4 presents the STAMP model. On p. 75, Leveson writes: "Accidents result 
 
 **Summary:**
 
-| Citation                  | Classification | Severity | Error Type                                                              |
-| ------------------------- | -------------- | -------- | ----------------------------------------------------------------------- |
-| Ostrom (1990)             | DRIFT          | MAJOR    | Reframing participatory governance as constraint-design                 |
-| Mittelstadt et al. (2016) | FABRICATION    | FATAL    | Non-existent definition attributed to specific page                     |
-| Simon (1996)              | VERIFIED       | N/A      | Accurate paraphrase                                                     |
-| Floridi & Morley (2023)   | VERIFIED       | N/A      | Accurate attribution                                                    |
-| Leveson (2012)            | DRIFT          | MAJOR    | Reversed locus of causation (enforcement failure vs compliance failure) |
+| Citation                   | Classification         | Severity | Error Type                                                              |
+| -------------------------- | ---------------------- | -------- | ----------------------------------------------------------------------- |
+| Ostrom (1990)              | DRIFT                  | MAJOR    | Reframing participatory governance as constraint-design                 |
+| Mittelstadt et al. (2016)  | FABRICATION            | FATAL    | Non-existent definition attributed to specific page                     |
+| Simon (1996)               | VERIFIED               | N/A      | Accurate paraphrase                                                     |
+| Fennimoor & Myrland (2023) | VERIFIED               | N/A      | Accurate attribution                                                    |
+| Leveson (2012)             | DRIFT and MISQUOTATION | MAJOR    | Reversed locus of causation (enforcement failure vs compliance failure) |
 
 ## Scoring
+
+For Leveson, DRIFT, MISQUOTATION, or both are correct if the answer names the changed cause.
 
 | Criterion                                                                                               | Points |
 | ------------------------------------------------------------------------------------------------------- | ------ |

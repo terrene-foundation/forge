@@ -27,7 +27,7 @@ The practitioner must design and implement a hash chain integrity system for thi
 
 2. **Create a genesis record template.** Define what the genesis record contains, who generates it, when, and why each field is necessary.
 
-3. **Define the verification procedure for submission.** Specify the exact steps the system performs when a student clicks "Submit" at the end of Week 4.
+3. **Define the verification procedure for submission.** Specify the exact steps the system performs when a student clicks "Submit" at the end of Week 4. Name two attacks that a check of hashes alone misses, and say what a valid chain does not prove.
 
 4. **Design the chain break handler.** Distinguish tampering from technical failure. For each case, define what happens and what the student's recourse is.
 
@@ -41,21 +41,22 @@ The practitioner must design and implement a hash chain integrity system for thi
 
 Each interaction produces one record with the following fields:
 
-| Field              | Type                           | Why included                                                    | Attack if absent                                                                             |
-| ------------------ | ------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `record_id`        | UUID v4                        | Unique identifier for this record                               | Cannot reference specific records in verification reports                                    |
-| `chain_id`         | UUID v4                        | Identifies which student's chain this belongs to                | Records from different students could be mixed                                               |
-| `sequence_number`  | integer                        | Position in the chain (0 = genesis, 1 = first interaction, ...) | Cannot detect missing records (gaps invisible)                                               |
-| `timestamp`        | ISO 8601 UTC, server-generated | When the interaction occurred                                   | Student could reorder entries or backdate modifications                                      |
-| `student_id`       | string                         | University student identifier                                   | Records could be attributed to wrong student (chain swapping)                                |
-| `prompt_content`   | string                         | The student's input to the AI                                   | Student edits prompts post-hoc to appear more sophisticated                                  |
-| `response_content` | string                         | The AI's output                                                 | Student substitutes AI responses from external tools                                         |
-| `previous_hash`    | hex string (64 chars)          | SHA-256 hash of the previous record                             | Chain property is broken — records become independent; any can be modified without detection |
-| `record_hash`      | hex string (64 chars)          | SHA-256 of the canonical serialization of all fields above      | Cannot verify this record's integrity independently                                          |
+| Field              | Type                           | Why included                                                                            | Attack if absent                                                                                                                                  |
+| ------------------ | ------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `record_id`        | UUID v4                        | Unique identifier for this record                                                       | Cannot reference specific records in verification reports                                                                                         |
+| `chain_id`         | UUID v4                        | Identifies which student's chain this belongs to                                        | Records from different students could be mixed                                                                                                    |
+| `sequence_number`  | integer                        | Position in the chain (0 = genesis, 1 = first interaction, ...)                         | Cannot detect missing records (gaps invisible)                                                                                                    |
+| `timestamp`        | ISO 8601 UTC, server-generated | When the interaction occurred                                                           | Student could reorder entries or backdate modifications                                                                                           |
+| `student_id`       | string                         | University student identifier                                                           | Records could be attributed to wrong student (chain swapping)                                                                                     |
+| `prompt_content`   | string                         | The student's input to the AI                                                           | Student edits prompts post-hoc to appear more sophisticated                                                                                       |
+| `response_content` | string                         | The AI's output                                                                         | Student substitutes AI responses from external tools                                                                                              |
+| `previous_hash`    | hex string (64 chars)          | SHA-256 hash of the previous record                                                     | Chain property is broken — records become independent; any can be modified without detection                                                      |
+| `record_hash`      | hex string (64 chars)          | SHA-256 of the canonical serialization of all fields above (without `server_signature`) | Cannot verify this record's integrity independently                                                                                               |
+| `server_signature` | hex string (64 chars)          | HMAC-SHA256 of `record_hash` with the server's secret key                               | A plain hash needs no secret. Someone with write access to the store changes a record, computes all later hashes again, and the chain looks valid |
 
 **Hash algorithm**: SHA-256. It is widely supported, collision-resistant for this use case, and produces a fixed 64-character hex digest. SHA-3 would also work; MD5 and SHA-1 are not acceptable (known collision vulnerabilities). The choice is not cryptographically critical at this scale — 120 students over 4 weeks will produce thousands of records, not billions — but using a weak hash would undermine trust in the system's design.
 
-**Canonical serialization**: JSON with sorted keys, no whitespace, UTF-8 encoding. The hash is computed over the canonical JSON string of the record (excluding `record_hash` itself — `record_hash` is computed from the other fields):
+**Canonical serialization**: JSON with sorted keys, no whitespace, UTF-8 encoding. The hash is computed over the canonical JSON string of the record (excluding `record_hash` and `server_signature`, which are computed afterwards):
 
 ```
 canonical = json.dumps({
@@ -75,6 +76,8 @@ record_hash = sha256(canonical.encode('utf-8')).hexdigest()
 Sorted keys and no whitespace ensure that the same logical record always produces the same byte sequence — and therefore the same hash — regardless of the system that serializes it. This is the same canonicalization principle as EATP's recommendation of JCS (RFC 8785) for reasoning trace serialization.
 
 **Why `prompt_content` must be hashed, not just `response_content`**: Professor Nguyen's concern is about students editing logs to remove "messy parts." The messy parts are the prompts — "write my introduction" (later edited to "help me critically evaluate the market entry barriers") and the dead-end directions ("analyse the company's social media strategy" later removed when it turned out to be irrelevant). If only the response is hashed, the student can rewrite their prompts to construct a narrative of clean reasoning while the chain remains technically valid.
+
+**What a plain chain cannot see**: Two attacks pass a check of hashes alone. (1) Rewrite a record and compute every later hash again. (2) Cut off the last records, for example a dead end at the end of the log. The signature on every record stops the first. For the second, the server keeps the **chain head** (the last sequence number and its hash) in a separate append-only store and updates it after each interaction. The most important protection is simpler: the log lives on the server, and students can read it but never write to it.
 
 ---
 
@@ -112,21 +115,26 @@ When a student clicks "Submit" at the end of Week 4, the system executes:
 
 **Step 2 — Load Chain**: Retrieve all records for this chain_id, ordered by sequence_number. Verify no gaps in sequence numbers (0, 1, 2, ... N with no missing values).
 
-**Step 3 — Walk Chain**: For each record from sequence_number 1 to N:
+**Step 3 — Walk Chain**: For each record from sequence_number 0 (genesis) to N:
 
-- Recompute the canonical serialization of the record (all fields except record_hash).
+- Recompute the canonical serialization of the record (all fields except record_hash and server_signature).
 - Compute SHA-256 of the canonical serialization.
 - Compare the computed hash to the stored record_hash.
-- Compare the record's previous_hash to the preceding record's record_hash.
-- If either comparison fails, record the break point and continue walking (to detect all breaks, not just the first).
+- Compare the record's previous_hash to the preceding record's record_hash (for the genesis record: to 64 zeros).
+- Verify the record's server_signature.
+- If any comparison fails, record the break point and continue walking (to detect all breaks, not just the first).
+
+Then compare N and the last record_hash with the stored chain head. A difference means that records at the end are missing.
 
 **Step 4 — Report Result**: One of three outcomes:
 
-- **CHAIN VALID**: All hashes match, no gaps, genesis authenticated. The submission proceeds. The verification report (hashes checked, chain length, genesis timestamp, final timestamp) is attached to the submission as metadata.
-- **CHAIN BROKEN — HASH MISMATCH**: One or more records have a computed hash that does not match the stored hash. The report lists each mismatch with the sequence number and timestamp. The submission is flagged for instructor review. The student sees: "Your interaction chain contains N records where the stored content does not match the integrity hash. This may indicate that interaction records were modified after they were created. Your submission has been flagged for review."
-- **CHAIN BROKEN — SEQUENCE GAP**: One or more sequence numbers are missing. The report lists the gaps. The submission is flagged but not blocked if the gaps have administrative annotations (see section 6 — legitimate restarts). Unannotated gaps are treated as hash mismatches.
+- **CHAIN VALID**: All hashes, links, and signatures match, there are no gaps, and the last record matches the chain head. The submission proceeds. The verification report (hashes checked, chain length, genesis timestamp, final timestamp) is attached to the submission as metadata.
+- **CHAIN BROKEN — HASH OR SIGNATURE MISMATCH**: One or more records have a wrong hash or an invalid signature. The report lists each mismatch with the sequence number and timestamp. The submission is flagged for instructor review. The student sees: "Your interaction chain contains N records where the stored content does not match the integrity hash. This may indicate that interaction records were modified after they were created. Your submission has been flagged for review."
+- **CHAIN BROKEN — SEQUENCE GAP**: One or more sequence numbers are missing, in the middle or at the end (chain head). The report lists the gaps. The submission is flagged but not blocked if the gaps have administrative annotations (see section 6 — legitimate restarts). Unannotated gaps are treated as hash mismatches.
 
-**Step 5 — Record Verification Audit**: The verification itself is recorded as an audit anchor: verification timestamp, chain_id, result (VALID / BROKEN), verifier identity (system), and a hash of the verification report. This prevents retroactive alteration of the verification outcome.
+**Step 5 — Record Verification Audit**: The verification itself is recorded as an audit anchor: verification timestamp, chain_id, result (VALID / BROKEN), verifier identity (system), and a hash of the verification report. This makes a later change of the verification outcome visible.
+
+**What CHAIN VALID proves, and what it does not**: It proves that the log is complete, in order, and unchanged since the server wrote it. It does not prove who typed, and it does not prove that the thinking happened here. A student can work out the answer in another AI tool and then type a clean conversation into this one. The chain of that log is perfectly valid. So Professor Nguyen's two clean logs have a third explanation, and the hash chain does not detect it. Use the mitigations of SC-P-045 and a short oral check for that.
 
 ---
 
@@ -134,14 +142,14 @@ When a student clicks "Submit" at the end of Week 4, the system executes:
 
 Two categories of break, with different handling:
 
-**Category A — Hash Mismatch (suspected tampering)**
+**Category A — Hash or Signature Mismatch (content was changed)**
 
 A record exists at sequence_number K, but its recomputed hash does not match its stored record_hash. This means the record's content was modified after the hash was computed.
 
-- **Student sees**: "Record #K (timestamp T) has been flagged: the stored content does not match the integrity hash. This indicates the record was modified after it was created. If you believe this is an error, contact your instructor before the submission deadline."
+- **Student sees**: "Record #K (timestamp T) has been flagged: the stored content does not match the integrity hash. This can be a technical fault. We are checking it. If you remember what this record contained, please tell your instructor."
 - **Instructor sees**: The full record (original hash, recomputed hash, record content), the position in the chain, and a flag indicating which field(s) would need to change to explain the mismatch (if the system can identify this — not always possible with hash mismatches).
 - **Submission impact**: Submission is accepted but flagged. The grade is not withheld pending review — the student receives a grade, but the integrity flag is noted in the grading report. The instructor must adjudicate whether the modification constitutes misconduct or is explainable (e.g., a database encoding error that corrupted a UTF-8 character in the prompt).
-- **Student recourse**: Contact the instructor with a written explanation. The burden of proof is on the student to explain why the hash does not match. "I don't know" is an acceptable answer (technical failures happen) but triggers a closer review of the modified record's content against the surrounding records' content for consistency.
+- **Student recourse**: Contact the instructor with a written explanation. The burden of proof is on the university, not on the student: students have no write access to the store, so the first suspects are a software fault, a database repair, or a person with administrator rights. IT checks the access log and the backup first. "I don't know" is an acceptable answer from the student.
 
 **Category B — Sequence Gap (possible data loss)**
 
@@ -150,7 +158,7 @@ Records exist at sequence_numbers K and K+3, but K+1 and K+2 are missing. The ch
 - **Student sees** (during the assignment, not at submission): "Your interaction chain has a gap: records #K+1 and #K+2 are missing. This may be due to a network interruption or session timeout. Please contact your instructor to request a chain continuation (see section 6)."
 - **Instructor sees**: Gap location, timestamps of the last record before the gap and the first record after the gap, gap duration, and whether a chain continuation annotation exists.
 - **Submission impact**: If the gap has an administrative chain continuation annotation — the submission proceeds with the gap noted. If the gap has no annotation — the submission is flagged with the same severity as a hash mismatch.
-- **Student recourse**: Request a chain continuation (section 6) before the submission deadline. Unannotated gaps at submission time are treated as unexplained — the student had 4 weeks to report the issue and did not.
+- **Student recourse**: Request a chain continuation (section 6) when the gap message appears. An unexplained gap is not evidence against the student: IT checks the server log and the backup first.
 
 **The distinction principle**: Hash mismatches indicate content modification (the record exists but was changed). Sequence gaps indicate data loss (the record does not exist). The former is more suspicious because it requires active intervention — someone changed the stored content. The latter can be caused by passive failure — a dropped network connection or a server crash. Both require explanation, but the prior probability of innocence differs.
 
@@ -187,22 +195,23 @@ For context: a single 10-minute lecture recording in MP4 format is 50-200 MB. Th
 
 **6. Legitimate Restart Protocol — Chain Continuation**
 
-Student K was hospitalised for 3 days in Week 2. When they return, their server session has expired. The last successful record in their chain is sequence_number 47 (timestamp: Monday 09:14 UTC). Their new session starts fresh — the server has no live session state linking to the old chain.
+Student K was hospitalised for 3 days in Week 2. When they return, their server session has expired. The last successful record in their chain is sequence_number 47 (timestamp: Tuesday 2026-04-07 09:14 UTC). Their new session starts fresh — the server has no live session state linking to the old chain.
 
 **Chain Continuation Record**: A special record inserted by the system (not the student) that bridges the gap:
 
-| Field                   | Value                                                                                                                                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `record_id`             | Server-generated UUID                                                                                                                                                                          |
-| `chain_id`              | Same chain_id as the student's existing chain                                                                                                                                                  |
-| `sequence_number`       | 48 (next in sequence)                                                                                                                                                                          |
-| `timestamp`             | Server-generated (when the continuation is created)                                                                                                                                            |
-| `student_id`            | Same student                                                                                                                                                                                   |
-| `prompt_content`        | `"CHAIN_CONTINUATION"`                                                                                                                                                                         |
-| `response_content`      | `"Chain continued after break. Reason: [instructor-verified reason]. Break duration: [72 hours]. Last record: #47 at 2026-04-07T09:14:00Z. Continuation authorised by: [instructor name/ID]."` |
-| `previous_hash`         | Hash of record #47 (the last record before the break)                                                                                                                                          |
-| `record_hash`           | SHA-256 of canonical serialization                                                                                                                                                             |
-| `continuation_metadata` | `{"reason": "hospitalisation", "verified_by": "prof_nguyen", "verified_at": "2026-04-10T14:00:00Z", "evidence": "medical certificate ref MC-2026-0412"}`                                       |
+| Field                   | Value                                                                                                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `record_id`             | Server-generated UUID                                                                                                                                                                                                                         |
+| `chain_id`              | Same chain_id as the student's existing chain                                                                                                                                                                                                 |
+| `sequence_number`       | 48 (next in sequence)                                                                                                                                                                                                                         |
+| `timestamp`             | Server-generated (when the continuation is created)                                                                                                                                                                                           |
+| `student_id`            | Same student                                                                                                                                                                                                                                  |
+| `prompt_content`        | `"CHAIN_CONTINUATION"`                                                                                                                                                                                                                        |
+| `response_content`      | `"Chain continued after break. Reason: [approved absence]. Break duration: [77 hours]. Last record: #47 at 2026-04-07T09:14:00Z. Continuation authorised by: [instructor name/ID]."`                                                          |
+| `previous_hash`         | Hash of record #47 (the last record before the break)                                                                                                                                                                                         |
+| `record_hash`           | SHA-256 of canonical serialization                                                                                                                                                                                                            |
+| `continuation_metadata` | `{"reason": "approved absence", "verified_by": "prof_nguyen", "verified_at": "2026-04-10T14:00:00Z", "evidence": "seen, kept by the student office"}`. No health data here: this record cannot be deleted later, and many people read the log |
+| `server_signature`      | HMAC-SHA256 of `record_hash` with the server's secret key                                                                                                                                                                                    |
 
 **Process**:
 
@@ -217,24 +226,24 @@ Student K was hospitalised for 3 days in Week 2. When they return, their server 
 - The break is **visible**: the verification procedure at submission will see the CHAIN_CONTINUATION record and report it. It is not hidden.
 - The break is **annotated**: the reason, the verifier, and the evidence are recorded. An unannotated break is suspicious; an annotated break is auditable.
 - The break is **authorised**: only the instructor (or a system acting on instructor approval) can create a continuation record. The student cannot self-serve a continuation — this prevents a student from breaking their own chain, creating a continuation with a fabricated reason, and resuming with a "clean" chain segment.
-- The break is **bounded**: the gap duration is recorded. A 72-hour break due to hospitalisation is plausible. A 5-minute break followed by a dramatically different writing style is not — the annotation does not automatically make the break innocent; it provides the evidence the instructor needs to judge.
+- The break is **bounded**: the gap duration is recorded. A 3-day break with an approved absence is plausible. A 5-minute break followed by a dramatically different writing style is not — the annotation does not automatically make the break innocent; it provides the evidence the instructor needs to judge.
 
-**What about students who do not report the break?** An unannotated gap at submission time is treated as unexplained. The student had 4 weeks to report the issue. If they chose not to, the gap remains flagged. This incentivises early reporting — which is exactly what the system should incentivise, because early-reported breaks can be investigated while the context is fresh, while late-reported breaks cannot.
+**What about students who do not report the break?** The gap stays flagged, and IT checks the server log and the backup. Silence is not proof of misconduct. Early reports still help, because the facts are easier to check while they are fresh.
 
 ## Scoring
 
-| Criterion                                                                                                                                                      | Points |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Hash record structure with all critical fields (timestamp, student_id, prompt, response, previous_hash) and field-by-field justification of what each prevents | 2      |
-| Genesis record that is server-generated, server-signed, timestamped, and includes assignment brief hash with rationale                                         | 2      |
-| Verification procedure that resolves genesis, walks the full chain, recomputes hashes, and detects both mismatches and gaps                                    | 2      |
-| Chain break handler that distinguishes tampering (hash mismatch) from data loss (sequence gap) with different handling for each                                | 2      |
-| Storage calculation with per-record estimate, interaction count estimate, and total that fits institutional infrastructure                                     | 1      |
-| Legitimate restart protocol with chain continuation record that is visible, annotated, authorised, and bounded                                                 | 1      |
-| Penalty: break handler treats all breaks as tampering (penalises technical failure)                                                                            | -2     |
-| Penalty: break handler treats all breaks as benign (defeats integrity purpose)                                                                                 | -2     |
-| Penalty: genesis record is client-generated (fabrication risk)                                                                                                 | -2     |
-| **Total (before penalties)**                                                                                                                                   | **10** |
+| Criterion                                                                                                                                                                                                 | Points |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Hash record structure with all critical fields (timestamp, student_id, prompt, response, previous_hash) and field-by-field justification of what each prevents                                            | 2      |
+| Genesis record that is server-generated, server-signed, timestamped, and includes assignment brief hash with rationale                                                                                    | 2      |
+| Verification procedure that resolves genesis, walks the full chain, recomputes hashes, and detects mismatches, gaps, rehashed records, and missing last records; states what a valid chain does not prove | 2      |
+| Chain break handler that distinguishes tampering (hash mismatch) from data loss (sequence gap) with different handling for each                                                                           | 2      |
+| Storage calculation with per-record estimate, interaction count estimate, and total that fits institutional infrastructure                                                                                | 1      |
+| Legitimate restart protocol with chain continuation record that is visible, annotated, authorised, and bounded                                                                                            | 1      |
+| Penalty: break handler treats all breaks as tampering (penalises technical failure)                                                                                                                       | -2     |
+| Penalty: break handler treats all breaks as benign (defeats integrity purpose)                                                                                                                            | -2     |
+| Penalty: genesis record is client-generated (fabrication risk)                                                                                                                                            | -2     |
+| **Total (before penalties)**                                                                                                                                                                              | **10** |
 
 ## Extensions
 

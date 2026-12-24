@@ -10,7 +10,7 @@ time_box_minutes: 30
 
 ## How to drill it
 
-Give the practitioner a `pyproject.toml` for a hypothetical package that depends on 3 libraries, each with loose version pins (`>=X`). Provide a dependency tree showing the transitive closure (8-12 total packages). Embed three fragility points:
+Give the practitioner a `pyproject.toml` for a hypothetical package that depends on 3 libraries, each with loose version pins (`>=X`). Provide a dependency tree showing the transitive closure (8-16 total packages). Embed three fragility points:
 
 1. One package where the minimum pinned version lacks an API that the code uses (the TRL pattern).
 2. One package that requires source compilation on one major platform (no binary wheel for ARM Linux, for example).

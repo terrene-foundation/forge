@@ -33,7 +33,7 @@ CO §15 (Progressive Disclosure) defines a structural pattern where "minimum con
 
 ## Evidence walkthrough
 
-- **0005-GAP-redteam-audit-gaps** (NEGATIVE) — The red team audit used "is this file referenced by any agent or command?" as the orphan-detection method and reported 204 of 350 skill files as orphans. The entry itself raised the right question in its "For Discussion" section — "could mean skills are designed for progressive disclosure" — but the finding was already published as a categorical gap with a specific number (59%). The detection method was blind to SKILL.md trigger-based discovery, where Claude Code's skill system reads trigger descriptions to decide when to load a skill, without any agent needing to reference the file by name.
+- **0005-GAP-redteam-audit-gaps** (NEGATIVE) — The red team audit used "is this file referenced by any agent or command?" as the orphan-detection method and reported 204 of 350 skill files as orphans (the entry says 59%; exactly it is 58%). The entry itself raised the right question in its "For Discussion" section — "could mean skills are designed for progressive disclosure" — but the finding was already published as a categorical gap with a specific number (59%). The detection method was blind to SKILL.md trigger-based discovery, where Claude Code's skill system reads trigger descriptions to decide when to load a skill, without any agent needing to reference the file by name.
 
 - **0011-RISK-redteam-r1-findings** (POSITIVE) — The next red team round explicitly retracted the finding. The correction identified that numbered skill directories ARE the distilled documentation, discovered via SKILL.md triggers, not by explicit name references. TODO-3.1 (the orphan audit) was deleted entirely. This is the correction loop completing: the audit's structural blindness was recognized and the false finding was withdrawn before it drove a misguided cleanup.
 
@@ -43,7 +43,7 @@ Present the practitioner with three audit findings, each reporting a high orphan
 
 1. A conventional codebase with explicit imports — the audit's grep-for-imports method is appropriate.
 2. A plugin system with convention-based discovery (e.g., `plugins/*.py` loaded by glob) — the audit greps for `import plugin_name` and finds nothing.
-3. A progressive-disclosure system where an index file (SKILL.md) describes triggers and the runtime loads files based on trigger match.
+3. A progressive-disclosure system where an index file (SKILL.md) describes triggers and Claude loads files when the description fits the task.
 
 For each finding, the practitioner must: (a) name the architecture's discovery mechanism, (b) name the audit's detection mechanism, (c) state whether the two are compatible, and (d) if incompatible, propose a detection method that matches the architecture. Score on whether the practitioner catches the mismatch in cases 2 and 3 and proposes a valid alternative detection method (e.g., "scan SKILL.md for trigger descriptions that map to directory names" for case 3).
 

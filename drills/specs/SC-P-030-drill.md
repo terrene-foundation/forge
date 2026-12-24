@@ -10,7 +10,7 @@ time_box_minutes: 30
 
 ## How to drill it
 
-The practitioner receives a 500-word draft paragraph written in generic academic prose. Then:
+The practitioner receives a draft passage of 300-500 words written in generic academic prose. Then:
 
 1. Identify the target venue and its register conventions (e.g., AER: formal-but-direct; AI & Society: interdisciplinary-accessible).
 2. Identify 3 detection-flag patterns in the draft (parallel triads, smooth transitions, hedging phrases, uniform sentence length).

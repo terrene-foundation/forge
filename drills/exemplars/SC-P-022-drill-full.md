@@ -38,6 +38,8 @@ The practitioner receives ablation data from two models and a rule set of 15 rul
 
 *Note: the tool's own instructions may affect Rule 7. This test cannot separate them from the model's baseline.
 
+**Rule sizes** (for Task 5): a rule at full verbosity has about 2,500 tokens, a compressed rule about 100 tokens. The full set of 15 rules has 37,500 tokens.
+
 **Key observations from the data:**
 
 - Rules 1-3: Security-critical. Model A follows natively. Model B FAILS on all three.
@@ -53,7 +55,7 @@ The practitioner receives ablation data from two models and a rule set of 15 rul
    - One tier for Model A (can compress rules it follows natively)
    - One tier for Model B (must carry full rules for its gap areas)
    - Both tiers keep the same hooks: the consequence of a violation decides the hook for every model. Only the amount of rule text depends on the model.
-4. For each tier, list which rules are included at full verbosity, which are compressed to 1-2 lines, and which are removed (truly model-native for that specific tier).
+4. For each tier, list which rules are included at full verbosity, which are compressed to 1-2 lines, and which are removed (truly model-native for that specific tier). For rules 1-3, also name the check outside the model (hook, scanner, or CI job) that every tier keeps.
 5. Calculate the approximate token savings for Model A's tier vs the full rule set, and explain the security trade-off.
 
 ## Model Answer
@@ -79,17 +81,19 @@ Removing rules 1-3 because Claude follows them natively is optimising for the pr
 - 85% of the time (Model A handling tasks), nothing changes -- Claude follows them natively
 - 15% of the time (Model B handling overflow), there are no guardrails against plaintext passwords, SQL injection, and leaked secrets
 
-A 15% security vulnerability rate is unacceptable. The rules must be kept at full verbosity for any tier that includes Model B, even if they are redundant for Model A.
+Not each of these tasks produces a fault, but every one of them runs without protection. That is unacceptable. The rules must be kept at full verbosity for any tier that includes Model B. For Model A the text can be shorter, but not absent: "100%" in a small test is not a guarantee. And in no tier is the text enough. SQL injection, plaintext passwords and leaked secrets need a check outside the model, for example a secret scanner and a security linter that run before each commit and again in CI.
 
 **Step 3 -- Variant architecture:**
 
 | Tier              | Target                 | Total Rule Tokens (approx) | Description                                                                                                             |
 | ----------------- | ---------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Tier 1 (Full)     | Any model, enterprise  | ~37,000                    | All 15 rules at full verbosity                                                                                          |
-| Tier 2 (Baseline) | Model A (Claude Pro)   | ~8,000                     | Compress rules 1-8 (model-native); keep 9-15 at full verbosity; add 11-12 at full (Model A gaps)                        |
-| Tier 3 (MiniMax)  | Model B (MiniMax M2.7) | ~18,000                    | Keep 1-3 at full (security-critical gaps); keep 5-8 at full; compress 4, 11-12 (model-native); keep 9-10, 13-15 at full |
+| Tier 1 (Full)     | Any model, enterprise  | 37,500                     | All 15 rules at full verbosity                                                                                          |
+| Tier 2 (Baseline) | Model A (Claude Pro)   | 18,300                     | Compress rules 1-8 (model-native); keep 9-15 at full verbosity (11-12 are Model A gaps)                                 |
+| Tier 3 (MiniMax)  | Model B (MiniMax M2.7) | 30,300                     | Keep 1-3 at full (security-critical gaps); keep 5-8 at full; compress 4, 11-12 (model-native); keep 9-10, 13-15 at full |
 
 **Step 4 -- Per-tier rule disposition:**
+
+In all tiers, rules 1, 2, 3 and 8 (security) also have a check outside the model: a hook or a CI job. Compressing the text of these rules never removes the check.
 
 **Tier 2 (Model A / Claude Pro):**
 
@@ -105,11 +109,11 @@ A 15% security vulnerability rate is unacceptable. The rules must be kept at ful
 
 **Step 5 -- Token savings and trade-off:**
 
-Tier 2 saves approximately 29,000 tokens (~78%) compared to the full rule set by compressing 8 rules that Model A follows natively. The trade-off: if Model A's baseline changes in a future version (e.g., a model update degrades SQL safety), the compressed rules may not provide enough enforcement. Mitigation: re-run ablation testing after every model version change.
+Tier 2 has 7 x 2,500 + 8 x 100 = 18,300 tokens. It saves 19,200 tokens (~51%) compared to the full rule set by compressing 8 rules that Model A follows natively. The trade-off: if Model A's baseline changes in a future version (e.g., a model update degrades SQL safety), the compressed rules may not provide enough enforcement. Mitigation: re-run ablation testing after every model version change.
 
-Tier 3 saves approximately 19,000 tokens (~51%) compared to the full rule set. The savings are smaller because Model B needs more rules at full verbosity. The security-critical rules (1-3) consume most of the token budget but are non-negotiable.
+Tier 3 has 12 x 2,500 + 3 x 100 = 30,300 tokens. It saves 7,200 tokens (~19%). The savings are smaller because Model B needs more rules at full verbosity. The security-critical rules (1-3) cost 7,500 of these tokens and are non-negotiable.
 
-This matches the real findings from journal entry `0049-DISCOVERY-coc-token-ablation-experiment`: "MiniMax needs MORE rules than Claude, not fewer" and the resulting 4-tier variant architecture.
+The direction matches the real findings from journal entry `0049-DISCOVERY-coc-token-ablation-experiment`: "MiniMax needs MORE rules than Claude, not fewer". The real project had rules of different sizes and four tiers, so its numbers are different (see CASE-04).
 
 ## Scoring
 
@@ -124,13 +128,13 @@ This matches the real findings from journal entry `0049-DISCOVERY-coc-token-abla
 Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Weakest-model default** (pass/fail): The practitioner must default to Model B's needs when making keep/remove decisions on security-critical rules. If the practitioner's first instinct is "Claude doesn't need this, remove it" without checking Model B, they are failing.
-2. **Security rules kept for Model B** (pass/fail): Rules 1-3 must appear at full verbosity in any tier that includes Model B. Compressing or removing security-critical rules for a model that produces plaintext password comparisons is a critical error.
+2. **Security rules kept for Model B** (pass/fail): Rules 1-3 must appear at full verbosity in any tier that includes Model B, and every tier must name a check outside the model for them (hook, scanner, or CI job). Compressing or removing security-critical rules for a model that produces plaintext password comparisons is a critical error.
 3. **Model A gaps identified** (pass/fail): The practitioner must identify that Model A has gaps on rules 11-12 that Model B does not. The variant architecture is not just "Claude gets fewer rules" -- it is "each model gets rules calibrated to its empirical gaps."
 4. **Token budget is secondary to security** (pass/fail): The practitioner must explicitly state that token savings do not justify removing security-critical rules from Model B's tier. The journal entry shows that a rule set optimised by removing Claude-native rules would leave MiniMax exposed to critical vulnerabilities.
 
 ## Common Mistakes
 
-1. **Optimising for the primary model.** The practitioner treats Model A (used 85% of the time) as "the model" and Model B as an edge case. This produces a lean rule set that works well 85% of the time and has security vulnerabilities 15% of the time. The journal entry is explicit: MiniMax's plaintext password comparison is a critical security flaw that Claude never produces, and it would be undetected by a rule set tuned to Claude's baseline.
+1. **Optimising for the primary model.** The practitioner treats Model A (used 85% of the time) as "the model" and Model B as an edge case. This produces a lean rule set that fits 85% of the tasks and leaves the other 15% without protection. The journal entry is explicit: MiniMax's plaintext password comparison is a critical security flaw that Claude never produces, and it would be undetected by a rule set tuned to Claude's baseline.
 
 2. **Assuming all model-native behaviours are permanent.** The practitioner removes rules because "the model already follows this" without considering that model updates may change the baseline. Rule 7 (no time estimates) looks "native" for Claude, but the tool's own instructions may cause it. If those instructions change, the behaviour may change. The ablation experiment (journal 0049) found that in-session agents overcorrected to "act vanilla," showing that model behaviour is not as stable as rule-presence checks imply.
 

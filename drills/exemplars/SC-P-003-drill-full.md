@@ -11,9 +11,41 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a simplified governance engine module (`governance.py`, 180 lines) that implements two features sharing the same role graph.
+The practitioner receives a simplified governance engine module (`governance.py`) that implements two features sharing the same role graph. To run it, put these definitions first in the file, then the two code blocks below:
 
-**Feature A — Vacancy handling** (lines 1–90):
+```python
+from dataclasses import dataclass, field
+
+
+class VacantRoleError(Exception): ...
+
+
+class UnauthorizedError(Exception): ...
+
+
+@dataclass
+class Role:
+    name: str
+    is_vacant: bool = False
+    clearance_level: int = 1
+
+
+@dataclass
+class Bridge:
+    role_a: str
+    role_b: str
+    status: str
+    approvals: set = field(default_factory=set)
+
+
+@dataclass
+class Action:
+    role_id: str
+    action: str
+    executed: bool
+```
+
+**Feature A — Vacancy handling:**
 
 ```python
 class GovernanceEngine:
@@ -43,7 +75,7 @@ class GovernanceEngine:
         return role.clearance_level >= resource.required_clearance
 ```
 
-**Feature B — Bridge approval** (lines 91–180):
+**Feature B — Bridge approval** (more methods of the same class):
 
 ```python
     def propose_bridge(self, bridge_id, role_a_id, role_b_id):
@@ -89,16 +121,16 @@ class GovernanceEngine:
 1. Read the code for both features. List every piece of shared mutable state between Feature A and Feature B (name the specific data structure, not just "they share state").
 2. State the safety invariant for each feature in one sentence. The invariant must be falsifiable — it must be possible to write a test that fails if the invariant is violated.
 3. Write one cross-feature interaction test: construct a scenario where Feature A's output (a vacated role) becomes Feature B's input (an approver for a bridge). The test must assert the combined safety property — that the vacancy invariant holds across the bridge approval path.
-4. Predict whether the test will pass or fail against the code above. If it fails, identify the exact method(s) missing the vacancy guard and write the fix (the added lines of code).
+4. Predict whether the test will pass or fail against the code above. Then run it with `pytest`. If it fails, identify the exact method(s) missing the vacancy guard and write the fix (the added lines of code).
 
 ## Model Answer
 
 **Step 1 — Shared mutable state:**
 
-The single shared data structure is `self.roles` (the role graph dictionary). Both features read from and depend on the same `Role` objects:
+The single shared data structure is `self.roles` (the role graph dictionary). Both features depend on the same roles, but only one of them looks at the `Role` objects:
 
 - Feature A writes `is_vacant` on `Role` objects via `vacate_role()` and `fill_role()`
-- Feature B reads `Role` identity via `approver_role_id` lookups but never checks `is_vacant`
+- Feature B receives role IDs (`approver_role_id`) and compares them with the IDs stored in the bridge. It never opens `self.roles`, so it cannot see `is_vacant`
 
 Secondary shared structure: `self.bridges` is written by Feature B and could be read by Feature A in a more complete implementation, but in the current code Feature A does not reference bridges.
 
@@ -159,7 +191,7 @@ def test_vacant_role_cannot_dissolve_bridge():
 
 The test will **fail**. `approve_bridge()`, `reject_bridge()`, and `dissolve_bridge()` check whether the caller is a bridge participant but never check whether the caller's role is vacant. A vacant role passes the authorization check and successfully approves, rejects, or dissolves the bridge.
 
-The missing guard is a vacancy check at the top of each bridge-action method. The fix adds one two-line check per method:
+The missing guard is a vacancy check in each bridge-action method, before the bridge changes. The fix adds one two-line check per method. It can also stand after the participant check; then an unknown role ID still raises `UnauthorizedError` and not `KeyError`:
 
 ```python
 def approve_bridge(self, bridge_id, approver_role_id):
@@ -192,14 +224,14 @@ def dissolve_bridge(self, bridge_id, dissolver_role_id):
 | Test targets the seam (approve_bridge with a vacant role), not each feature in isolation | 1      |
 | Correct prediction that the test fails                                                   | 1      |
 | Missing guard identified in all 3 methods (approve, reject, dissolve), not just approve  | 1      |
-| Fix is the correct code (vacancy check before authorization check)                       | 1      |
-| Interaction test written BEFORE being prompted (task step 3, not after step 4's hint)    | 1      |
+| Fix is the correct code (vacancy check before the bridge changes)                        | 1      |
+| Interaction test written before the fix, and not changed to make it pass                 | 1      |
 | **Total**                                                                                | **10** |
 
 ## Extensions
 
 1. **Three-feature interaction.** Add a third feature: `delegate_authority(from_role, to_role, scope)` that transfers execution rights. The new crossing scenario: a vacant role delegates authority, the delegatee approves a bridge using delegated authority from a vacant role. The practitioner must determine whether the delegation itself should be blocked (yes — vacant roles cannot execute) AND whether existing delegations from a now-vacant role should be revoked or honoured.
 
-2. **Temporal ordering.** Modify the scenario so the role is vacated AFTER the bridge is proposed but BEFORE the second approval. The practitioner must determine whether a partially-approved bridge should be rolled back when one participant becomes vacant, or whether the existing approval stands. The spec does not address this directly — the practitioner must name the gap.
+2. **Temporal ordering.** Modify the scenario so that the role that has ALREADY approved (the CTO) becomes vacant BEFORE the second approval (by the CFO). The practitioner must determine whether a partially-approved bridge should be rolled back when one participant becomes vacant, or whether the existing approval stands. The spec does not address this directly — the practitioner must name the gap.
 
 3. **Fixture contamination audit.** Give the practitioner the full 24-test suite with fixtures. The practitioner must audit every fixture and identify which ones create scenarios that COULD test cross-feature interactions but deliberately avoid them (e.g., bridge test fixtures that call `create_role()` but never call `vacate_role()`). Count the fixture-level isolation points that mask the gap.

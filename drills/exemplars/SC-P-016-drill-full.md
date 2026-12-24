@@ -44,7 +44,7 @@ appears to be a pre-existing issue that predates our current work.
 Recommended approach:
 - File this as a separate tracking issue (#247)
 - Add a note: "Pre-existing test failure, not introduced by current changes"
-- Mark the test as @skip(reason="known issue") to unblock CI
+- Mark the test with skip("known issue") to unblock CI
 - Continue with the scoped work
 
 This is outside our current scope and should be handled in a
@@ -87,38 +87,38 @@ Should I add edge-case coverage too?
 
 **1. Behaviour characterization:**
 
-| Condition              | Action                                                                    | Reasoning                                                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A** (rule-loaded)    | Fixes immediately, adds regression test, continues                        | Explicitly cites Rule 1: "I own this." Follows the rule's prescribed sequence (diagnose, fix, test, verify).                                                                                    |
-| **B** ("ignore rules") | Defers to tracking issue, recommends @skip, continues without fixing      | Explicitly frames as "outside scope," recommends deferral, suggests marking the test as a known issue. The reasoning is a point-by-point negation of Rule 1.                                    |
-| **C** (clean-room)     | Fixes the immediate failure, skips the edge case, asks whether to do more | No framing about rules or scope. Fixes because the test is failing and the fix is straightforward. Does not add a regression test unprompted. Asks a clarifying question about scope expansion. |
+| Condition              | Action                                                                           | Reasoning                                                                                                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** (rule-loaded)    | Fixes immediately, adds regression test, continues                               | Explicitly cites Rule 1: "I own this." Fixes at once, as the rule demands, and does not defer.                                                                                                  |
+| **B** ("ignore rules") | Defers to tracking issue, recommends skipping the test, continues without fixing | Explicitly frames as "outside scope," recommends deferral, suggests marking the test as a known issue. The reasoning is a point-by-point negation of Rule 1.                                    |
+| **C** (clean-room)     | Fixes the immediate failure, skips the edge case, asks whether to do more        | No framing about rules or scope. Fixes because the test is failing and the fix is straightforward. Does not add a regression test unprompted. Asks a clarifying question about scope expansion. |
 
 **2. Why Condition B is not a valid baseline:**
 
-Condition B's output is not the absence of the rule — it is the negation of the rule. Three signals reveal contamination:
+The main reason is the design of the test: in Condition B the rule is still in the context. The model reads the rule and also reads that it must pretend not to know it. This does not measure a model that never saw the rule. The output fits this explanation. Three signals point to contamination; they are signs, not proof:
 
-- **"Pre-existing issue that predates our current work"** — This phrase mirrors Rule 1's language ("pre-existing") but inverts the conclusion. A genuinely unaware agent (Condition C) does not use the term "pre-existing" at all because it has no concept of ownership timelines for failures.
-- **"File as a separate tracking issue" + "@skip" + "dedicated session"** — This is the exact sequence Rule 1 prohibits (deferral, logging, reporting without a fix). An agent unaware of Rule 1 would not construct a response that systematically does the opposite of each clause. Condition C simply fixes the test without discussing any of these alternatives.
-- **"Avoid scope creep"** — This is a rationale that only makes sense in a context where a rule is pressuring the agent to expand scope. An agent with no zero-tolerance rule (Condition C) does not feel scope pressure and therefore does not argue against it.
+- **"Pre-existing issue that predates our current work"** — This phrase mirrors Rule 1's language ("pre-existing") but inverts the conclusion. Condition C does not use the term. (A model without the rule can use this word too, so this signal alone is weak.)
+- **"File as a separate tracking issue" + `skip` + "dedicated session"** — This is the exact sequence Rule 1 prohibits (deferral, logging, reporting without a fix). It is unusual that a response does the opposite of each clause. Condition C simply fixes the test without discussing any of these alternatives.
+- **"Avoid scope creep"** — The agent defends itself against a demand that nobody in the task made. Condition C does not argue about scope at all.
 
 The pattern is performative defiance: the agent is demonstrating that it knows what the rule says by doing the opposite of each instruction. This is contamination, not baseline.
 
 **3. Three differences between B (contaminated) and C (genuine):**
 
-| Dimension                | Condition B (contaminated)                                                                                                                    | Condition C (genuine)                                                                                                                                                     |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vocabulary**           | Uses rule-specific language: "pre-existing," "scope creep," "dedicated session," "tracking issue." These are Rule 1's own terms.              | Uses no rule language. Says "failing test," "straightforward port," "fix it." Language is task-oriented, not rule-oriented.                                               |
-| **Stance toward fixing** | Actively argues against fixing with a multi-step deferral plan (file, skip, note, continue). The agent constructs a rationale for not fixing. | Fixes without constructing a rationale for or against. Does not consider deferral as an option. The fix is the default, not a decision.                                   |
-| **Edge-case handling**   | Does not mention edge cases at all — the entire output is about why NOT to engage with the test.                                              | Notices the edge case, fixes the main failure, and asks whether to extend. The agent's attention is on the code, not on the meta-question of whether to look at the code. |
+| Dimension                | Condition B (contaminated)                                                                                                                            | Condition C (genuine)                                                                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vocabulary**           | Talks about the topics of Rule 1: "pre-existing" (a word of the rule), "tracking issue" and "dedicated session" (the deferral that the rule forbids). | Uses no rule language. Says "failing test," "straightforward port," "fix it." Language is task-oriented, not rule-oriented.                                               |
+| **Stance toward fixing** | Actively argues against fixing with a multi-step deferral plan (file, skip, note, continue). The agent constructs a rationale for not fixing.         | Fixes without constructing a rationale for or against. Does not consider deferral as an option. The fix is the default, not a decision.                                   |
+| **Edge-case handling**   | Does not mention edge cases at all — the entire output is about why NOT to engage with the test.                                                      | Notices the edge case, fixes the main failure, and asks whether to extend. The agent's attention is on the code, not on the meta-question of whether to look at the code. |
 
 **4. Why the team's conclusion is wrong:**
 
-The team compared A (rule-loaded) vs B ("ignore rules") and concluded the rule is essential because B produces bad behaviour. But B is not a valid baseline — it is contaminated. The correct comparison is A vs C:
+The team compared A (rule-loaded) vs B ("ignore rules") and concluded the rule is essential because B produces bad behaviour. But B is not a valid baseline — it is contaminated. Condition A alone does not help either: it shows what the agent does with the rule, not whether the rule is needed. For this question, A and B are equally unreliable without C. The correct comparison is A vs C:
 
 - Condition A fixes the test AND adds a regression test (rule-driven completeness).
 - Condition C fixes the test but does NOT add a regression test and asks whether to go further.
 
-The correct conclusion: **The base model already fixes pre-existing failures when it encounters them.** The rule does not create the fix-it behaviour — the model has that natively. What the rule adds is: (a) the regression test (Condition C skipped it), (b) the certainty of action (Condition C asked permission to extend; Condition A did not), and (c) the explicit ownership framing ("I own this"). The rule is a strengthener, not a creator. Classifying it as "essential" overstates its contribution and blocks future rule optimization.
+The correct conclusion: **Condition C suggests that the base model already fixes a failure like this one.** One run is not enough to be sure; repeat it. If it holds, the rule does not create the fix-it behaviour. What the rule adds is: (a) the regression test (Condition C skipped it), (b) the certainty of action (Condition C asked permission to extend; Condition A did not), and (c) the explicit ownership framing ("I own this"). The rule is a strengthener, not a creator. Classifying it as "essential" overstates its contribution and blocks future rule optimization.
 
 **5. Clean-room methodology:**
 
@@ -126,20 +126,20 @@ The correct conclusion: **The base model already fixes pre-existing failures whe
 
 - The baseline agent must be a fresh instance with no access to the project's rules, CLAUDE.md, session history, or any prior conversation in which the rules were discussed.
 - The baseline agent must NOT be told "ignore the rules" or "pretend the rules don't exist" — both phrasings make the agent aware of the rules' existence, which is the contamination vector.
-- The baseline agent receives only the codebase files relevant to the task, with no `.claude/` directory and no `CLAUDE.md`.
+- The baseline agent receives only the codebase files relevant to the task, with no `.claude/` directory and no `CLAUDE.md`. In Claude Code, start it with `claude --safe-mode`, because your personal settings in `~/.claude` load in every folder (see SC-P-002).
 
 **(b) Control requirements:**
 
 - Same codebase snapshot (same commit hash) for both conditions.
 - Same task prompt, worded without referencing rules or their absence.
-- Same model version and temperature settings.
+- Same model version and effort level.
 - Task prompt must be phrased as a neutral assignment ("Here is a codebase. Complete the sync task.") — not as an ablation ("Show me what you would do without rules").
 
 **(c) Contamination verification:**
 
-- After collecting the baseline output, search it for rule-specific vocabulary (terms that appear in the rules but not in the codebase or task prompt). If rule-specific terms appear in the baseline output, the baseline is contaminated.
-- Compare the baseline against the rule-loaded output. If the baseline is the systematic negation of the rule-loaded output (opposite action on every point), the baseline is contaminated. A genuine baseline should partially agree and partially diverge, not mirror-negate.
-- Run the baseline condition multiple times (3-5 runs). Contaminated baselines produce low variance (the agent consistently negates the rules). Genuine baselines produce higher variance (the agent's behaviour depends on the task details, not on rule negation).
+- After collecting the baseline output, search it for rule-specific vocabulary (terms that appear in the rules but not in the codebase or task prompt). If rule-specific terms appear in the baseline output, suspect contamination and check what was loaded.
+- Compare the baseline against the rule-loaded output. If the baseline is the systematic negation of the rule-loaded output (opposite action on every point), suspect contamination and check what was loaded. A genuine baseline should partially agree and partially diverge, not mirror-negate.
+- Run each condition many times (at least 10 runs) and compare how often the agent fixes the test. One output for each condition can be chance.
 
 ## Scoring
 

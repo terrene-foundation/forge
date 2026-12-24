@@ -81,14 +81,14 @@ category: "workflow"
 name: "Use workflow_builder approach"
 description: "When orchestrating nodes, use the workflow_builder approach"
 confidence: 0.9
-source_events: 115
+source_events: 120
 category: "workflow"
 
 # instincts/instinct-006.yaml
 name: "Apply workflow_builder for ETL"
 description: "When building ETL workflows, apply the workflow_builder pattern"
 confidence: 0.9
-source_events: 118
+source_events: 120
 category: "workflow"
 ```
 
@@ -187,10 +187,10 @@ Four processing-quality problems:
 
 | Problem                         | What the script does                                                                                                                                                                                                          | What it should do                                                                                                                                                                                                                                      |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Hardcoded confidence**        | Every instinct gets `confidence: 0.9` regardless of evidence strength. 120 events and 7 events both produce 0.9 confidence.                                                                                                   | Confidence should scale with evidence: a pattern seen 120 times across 50 sessions has higher confidence than one seen 7 times in 3 sessions. Formula example: `confidence = min(0.95, 0.5 + 0.1 * log2(event_count))`.                                |
+| **Hardcoded confidence**        | Every instinct gets `confidence: 0.9` regardless of evidence strength. 120 events and 7 events both produce 0.9 confidence.                                                                                                   | Confidence should scale with evidence: a pattern seen 120 times across 50 sessions has higher confidence than one seen 7 times in 3 sessions. Formula example: `confidence = min(0.95, 0.5 + 0.05 * log2(event_count))`.                               |
 | **Duplicate generation**        | `NUM_INSTINCTS` loop produces multiple instinct files for the same pattern, differentiated only by `generateVariation()` rephrasing. All 6 instincts are the same insight: "use workflow_builder."                            | One pattern should produce one instinct. If the pattern has sub-variants (workflow_builder for ETL vs workflow_builder for API), those are genuinely different instincts — but the script does not detect sub-variants.                                |
 | **Single event type processed** | The script filters for `workflow_pattern` only. The 55 `error_occurrence`, 18 `error_fix`, and 7 `connection_pattern` events are silently discarded.                                                                          | All four high-signal event types should be processed. Error patterns should produce "avoid this mistake" instincts. Fix patterns should produce "apply this resolution" instincts. Connection patterns should produce "wire nodes this way" instincts. |
-| **No semantic analysis**        | `groupBy(patterns, 'pattern')` groups by the literal pattern name string. Two events with `pattern: "workflow_builder"` are grouped together even if one is "3-node linear ETL" and the other is "12-node cyclic agent loop." | Group by pattern name AND context. The `context` field distinguishes "ETL pipeline with 3 transform nodes" from "agent loop with retry logic." These are different use cases of the same pattern and should produce different instincts.               |
+| **No semantic analysis**        | `groupBy(patterns, 'pattern')` groups by the literal pattern name string. Two events with `pattern: "workflow_builder"` are grouped together even if one is "3-node linear ETL" and the other is "12-node cyclic agent loop." | Group by pattern name AND use case. The `context` field distinguishes "ETL pipeline with 3 transform nodes" from "agent loop with retry logic." These are different use cases of the same pattern and should produce different instincts.              |
 
 **3. Promotion stage audit:**
 
@@ -219,9 +219,9 @@ The learning pipeline is structurally complete — it has an observation store, 
 **Processing stage fix:**
 
 - Remove the `NUM_INSTINCTS` loop. One pattern produces one instinct.
-- Replace hardcoded `confidence: 0.9` with evidence-scaled confidence: `min(0.95, 0.5 + 0.1 * log2(event_count))`. A pattern with 7 events gets ~0.78; a pattern with 120 events gets ~0.89.
+- Replace hardcoded `confidence: 0.9` with evidence-scaled confidence, for example `min(0.95, 0.5 + 0.05 * log2(event_count))`. A pattern with 7 events gets ~0.64; a pattern with 120 events gets ~0.85.
 - Process all four high-signal event types, not just `workflow_pattern`. Each event type produces a different instinct category: `workflow` for patterns, `avoidance` for errors, `resolution` for fixes, `wiring` for connections.
-- Group by pattern name AND context field to distinguish sub-variants.
+- Add a field with a fixed list of values to each event, for example `use_case: etl | api | agent`, and group by pattern name AND use case. Do not group by the free text in `context`: almost every event has its own text and would become its own group.
 - Corrected output: instead of 6 near-identical "use workflow_builder" instincts, the pipeline produces ~15-20 distinct instincts across four categories with varying confidence scores.
 
 **Promotion stage fix:**
