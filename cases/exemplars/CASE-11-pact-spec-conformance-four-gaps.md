@@ -3,7 +3,8 @@ case_id: CASE-11
 source_path: loom/kailash-py/workspaces/kailash/journal/0014-DISCOVERY-pact-spec-conformance-four-gaps.md
 title: "Four Gaps Between Spec and Code"
 atoms_served: [spec-to-code-conformance-audit, gap-list-methodology]
-spec_concepts: [PACT §10, PACT §35, PACT §40, PACT §44, CO §49, CO §5, CO §29]
+spec_concepts:
+  [PACT §10, PACT §35, PACT §40, PACT §44, PACT §51, CO §49, CO §5, CO §29]
 craft_layer: brokerage
 recommended_use: assessment
 destination: both
@@ -28,7 +29,7 @@ The critical discovery was Gap 1: the PACT module built its own audit chain (`Au
 
 The move is **spec-to-code-conformance-audit** combined with **gap-list-methodology**. The practitioner did not simply report "there are conformance issues." Instead, the audit produced a structured gap list with four entries, each carrying: a severity classification (CRITICAL, HIGH, MEDIUM), the specific spec section violated, the exact lines of code involved, and a cross-SDK comparison showing that the Rust implementation was already compliant on all four points.
 
-The gap list methodology is the skill here. Gap 1 (EATP record emission) was classified CRITICAL because Section 5.7 calls the mapping "normative" -- meaning the spec does not leave this as optional. Gap 2 (write-time tightening) was HIGH because 3 of 7 dimensions were missing from validation despite the runtime intersection functions for those dimensions already existing at lines 240-307 of `envelopes.py`. Gap 3 (compilation and bridge protocol) was HIGH because `compile_org()` silently dropped departments without a head role instead of auto-creating vacant heads per Section 4.2. Gap 4 (vacancy handling) was MEDIUM because the 24-hour deadline was hardcoded rather than configurable.
+The gap list methodology is the skill here. Gap 1 (EATP record emission) was classified CRITICAL because Section 5.7 calls the mapping "normative" -- meaning the spec does not leave this as optional. Gap 2 (write-time tightening) was HIGH because 3 of 7 dimensions were missing from validation despite the runtime intersection functions for those dimensions already existing at lines 240-307 of `envelopes.py`. (The seven are the five constraint dimensions of the standard -- Financial, Operational, Temporal, Data Access, and Communication -- plus two more limits that this module checks: Confidentiality and Delegation.) Gap 3 (compilation and bridge protocol) was HIGH because `compile_org()` silently dropped departments without a head role instead of auto-creating vacant heads per Section 4.2. Gap 4 (vacancy handling) was MEDIUM because the 24-hour deadline was hardcoded rather than configurable.
 
 Each gap was filed as a separate GitHub issue with enough detail for a fix to begin immediately.
 
@@ -40,19 +41,21 @@ The gap list also raised a deeper question captured in the journal's discussion 
 
 ## 5. The Spec Connection
 
-**PACT §10 (Organizational Compilation)** specifies how organizational structures are compiled into governance artifacts. The audit found that `compile_org()` silently dropped departments and teams without a head role instead of auto-creating vacant heads as Section 4.2 requires. This is a direct violation: the spec says incomplete structures should be handled gracefully with interim arrangements, not silently discarded.
+**PACT §10 (Monotonic Tightening)** requires that no envelope is wider than the envelope above it, in any dimension. The audit found that `validate_tightening()` checked only four of the seven dimensions: Financial, Confidentiality, Operational, and Delegation. Temporal, Data Access, and Communication were missing from write-time validation, although the runtime intersection functions for those three already existed in the same file. A wider envelope in one of these three dimensions was accepted without an error (Gap 2).
 
-**PACT §35 (Envelope Dimensions)** defines seven constraint dimensions that operating envelopes must enforce. The audit found that `validate_tightening()` checked only four of seven: Financial, Confidentiality, Operational, and Delegation. Temporal, Data Access, and Communication were missing from write-time validation even though the runtime intersection functions for those three dimensions already existed in the same file. The spec makes all seven normative; the implementation made four mandatory and three optional-by-omission.
+**PACT §35 (Bridges)** defines cross-functional bridges and the consent they need. The audit found that `create_bridge()` validated LCA (lowest common ancestor) approval but not bilateral consent from both endpoint roles. Additionally, bridge scope was not validated against the role envelopes of the endpoints. The spec's consent requirement exists to prevent unilateral authority extension; the implementation enforced the weaker LCA check only (part of Gap 3).
 
-**PACT §40 (Bridge Protocol)** requires bilateral consent from both endpoint roles when creating a cross-functional bridge. The audit found that `create_bridge()` validated LCA (lowest common ancestor) approval but not bilateral consent. Additionally, bridge scope was not validated against the role envelopes of the endpoints. The spec's consent requirement exists to prevent unilateral authority extension; the implementation enforced the weaker LCA check only.
+**PACT §40 (EATP Integration)** requires that PACT governance decisions create matching EATP records. The module had its own audit chain, but it never emitted `GenesisRecord`, `DelegationRecord`, or `CapabilityAttestation` (Gap 1). CASE-20 looks at this gap in detail.
 
-**PACT §44 (Vacancy Handling)** specifies that vacancies should trigger an interim envelope (degraded-but-operational) during a configurable deadline window. The implementation returned a hard block for any vacancy without designation, and the 24-hour deadline was hardcoded. The spec envisions graceful degradation; the code enforced a binary present/absent check.
+**PACT §44 (Organizational Compilation)** specifies how organizational structures are compiled into governance artifacts. The audit found that `compile_org()` silently dropped departments and teams without a head role instead of auto-creating vacant heads as Section 4.2 requires (part of Gap 3).
 
-**CO §49 (Red Team Validation)** is the principle that artifacts should be validated adversarially, not just functionally. This case is a direct demonstration: the module's 1,139 functional tests all passed, but a red team audit against the spec found four gaps. Functional testing asks "does it break?" Red team validation asks "does it conform to what it claims to implement?"
+**PACT §51 (Vacant Roles)** specifies that a vacancy triggers an interim envelope (degraded-but-operational) during a configurable deadline window. The implementation returned a hard block for any vacancy without designation, and the 24-hour deadline was hardcoded (Gap 4). The spec envisions graceful degradation; the code enforced a binary present/absent check.
 
-**CO §5 (Guardrails)** states that constraints should be enforced automatically, not left to manual compliance. The missing write-time validation for three envelope dimensions is a guardrail gap: the spec says the constraints exist, the runtime knows how to intersect them, but no guardrail enforces them at the point where violations are introduced.
+**CO §49 (Enforcement Reliability)** asks whether critical rules are really enforced, and tells you to test this by trying to break them. The module's 1,139 functional tests all passed, but an audit against the spec found four gaps. Functional testing asks "does it work on its own terms?" The audit asked "does it enforce what the spec requires?"
 
-**CO §29 (Knowledge Compounding)** is relevant because the cross-SDK comparison turned a Python-only defect list into institutional knowledge. The fact that the Rust SDK was already compliant on all four points means the knowledge of how to implement these features correctly already existed in the organization -- it just had not flowed to the Python codebase. The gap list made that knowledge flow explicit.
+**CO §5 (Deterministic Enforcement)** states that critical constraints must be enforced automatically, not left to manual compliance. The missing write-time validation for three envelope dimensions is an enforcement gap: the spec says the constraints exist, the runtime knows how to intersect them, but nothing enforces them at the point where violations are introduced.
+
+**CO §29 (Evidence-Based Completion)** requires evidence for every claim that work is complete. The 1,139 passing tests were evidence that the code did what its authors intended. They were not evidence that the code did what the spec requires. The gap list gives that evidence: each entry names the spec section, the code lines, and the severity. The comparison with Rust adds one more fact: the organization already knew how to solve all four gaps, but this knowledge had not reached the Python code.
 
 ## 6. Discussion Questions
 
@@ -62,4 +65,4 @@ The gap list also raised a deeper question captured in the journal's discussion 
 
 3. The journal asks whether EATP record emission was consciously deferred or simply missed. If there is no decision record for the omission, how should the remediation team treat it? Does the answer change how they implement the fix?
 
-4. All four gaps were already solved in the Rust SDK. The journal frames this as "a Python catch-up sprint -- no novel design decisions required." Under what conditions would treating cross-SDK compliance as a mechanical port be dangerous? What signals would tell you to re-derive from spec instead of porting from the other implementation?
+4. All four gaps were already solved in the Rust SDK. The journal frames this as "a Python catch-up sprint -- no novel design decisions required." Under what conditions would treating cross-SDK compliance as a mechanical port be dangerous? What signals would tell you to re-derive from spec instead of porting from the other implementation? (Compare CASE-18: there, an audit of the Rust SDK found an action path without any vacancy check.)

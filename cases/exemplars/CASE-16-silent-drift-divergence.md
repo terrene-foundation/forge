@@ -32,7 +32,7 @@ The non-obvious aspect is what was NOT done: the merged Rust content was not imm
 
 ## 4. The Outcome
 
-Sixty-two files were merged into canonically numbered directories. Seventeen stale or duplicate directories were removed. The Rust BUILD repo's skill tree became navigable alongside the Python skill tree without semantic collisions. However, the entry explicitly notes what remains unresolved: the merged Rust content has NOT been upstreamed to the canonical index as `rs` variants, and the Rust USE template still carries generic globals rather than Rust-specific content. A Gate 1 review session is still needed to classify and upstream the Rust content properly.
+Sixty-two files were merged into canonically numbered directories. Seventeen stale or duplicate directories were removed. In the Rust BUILD repo, a skill that also exists in the Python tree now has the same number there. But not every collision is gone: `05-enterprise` stayed as it was, although `05` means "kailash-mcp" in the global scheme. However, the entry explicitly notes what remains unresolved: the merged Rust content has NOT been upstreamed to the canonical index as `rs` variants, and the Rust USE template still carries generic globals rather than Rust-specific content. A Gate 1 review session is still needed to classify and upstream the Rust content properly.
 
 ## 5. The Spec Connection
 

@@ -138,7 +138,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 1. **"The plan author should have read the source code before writing the plan."** While correct, this frames the fix as individual diligence rather than process design. The COC process uses specialist delegation precisely because plan authors cannot be expected to hold the full API surface of every framework in memory. The process fix is the specialist review gate, not better memory.
 2. **"This is what unit tests are for -- they catch API mismatches during implementation."** True, but the cost profile is entirely different. Catching a wrong field name at plan review costs zero implementation time. Catching it during implementation costs debugging, rollback, and plan revision. The case is about leverage: where in the lifecycle do you want to find these errors?
-3. **"Three critical issues in 14 todos isn't bad -- that's normal for planning."** This normalises a failure rate that would have caused three runtime crashes. The 3-critical, 5-high ratio means 57% of the plan would have produced failures. The practitioner should find this alarming, not acceptable.
+3. **"Three critical issues in 14 todos isn't bad -- that's normal for planning."** This normalises a serious result. Each of the three critical issues would have broken the implementation, and five more high findings needed plan changes. (Do not turn 8 findings in 14 todos into a percentage: one finding can touch several todos.) The practitioner should find this alarming, not acceptable.
 
 ### What to listen for
 
@@ -149,7 +149,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 ### Follow-up probes
 
 1. "If you had a project with 50 todos spanning 5 different frameworks, how would you structure the specialist review? Review each framework separately, or review all at once?"
-2. "The plan assumed `read_from_memory()` existed as an API. This was likely based on documentation or an earlier version. What process ensures that plans reference the CURRENT API rather than the documented or intended one?"
+2. "The plan assumed that `TrustStore` was synchronous and that the field was called `created_at`. The case does not say where these assumptions came from. What process ensures that plans reference the CURRENT API rather than the documented or intended one?"
 3. "In a non-software domain -- say, planning a construction project -- what is the equivalent of 'specialist delegation at the plan level'? When does an architect check structural engineering assumptions before finalising a design?"
 
 ### When to push back
@@ -232,15 +232,15 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"The observation hooks were buggy."** The hooks worked correctly -- they captured events and wrote them to the JSONL file. The problem was that they captured the WRONG events (infrastructure lifecycle) rather than USEFUL events (decision points). The system processed its inputs faithfully; the inputs were noise.
+1. **"The observation hooks were buggy."** The hooks worked correctly -- they captured events and wrote them to the JSONL file. The problem was that they captured the WRONG events (infrastructure lifecycle) rather than USEFUL events (decision points). This was the first fault, not the only one: the instinct processor also wrote a hardcoded 0.9 score, and `/codify` never read the results.
 2. **"The instinct processor should have filtered out low-quality observations."** A filter would have discarded the noise but produced nothing useful in return -- the decision-point events were never captured in the first place. Filtering garbage does not produce signal; it produces less garbage.
 3. **"Layer 5 is aspirational and should be removed."** The case explicitly considers and rejects this option. The practitioner should recognise that removing Layer 5 abandons the knowledge-compounding principle that the autonomous execution model depends on.
 
 ### What to listen for
 
 1. The practitioner distinguishes between structural completeness (every component exists, every hook fires) and functional completeness (the system produces useful output).
-2. The practitioner traces backward from the empty output through each pipeline stage to identify where the failure originates (input layer, not processing layer).
-3. The practitioner identifies the root cause at the observation hooks (wrong events captured), not at the instinct processor (faithful processing of wrong inputs).
+2. The practitioner traces backward from the empty output through each pipeline stage to identify where the failure originates (the input layer first) and still checks the later stages.
+3. The practitioner names more than one fault: the hooks captured the wrong events, the instinct processor used a hardcoded 0.9 score, and `/codify` never read the results. "Capture better observations" alone is not a complete answer (see SC-P-017).
 
 ### Follow-up probes
 
@@ -250,14 +250,14 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### When to push back
 
-1. Push back when a practitioner says "the system was broken." The system was not broken -- it was working exactly as designed, processing inputs into outputs faithfully. The design was wrong. Demand: what is the difference between a broken system and a correctly functioning system with wrong inputs?
+1. Push back when a practitioner says only "the system was broken" or only "the inputs were wrong." Every component ran without an error, and still nothing useful came out. Demand: which stage fails, what is the evidence for each stage, and what would still be wrong after the hooks capture better events?
 
 ## CASE-11 -- Four Gaps Between Spec and Code
 
 ### Common wrong answers
 
 1. **"The test suite should have included spec-conformance tests."** Correct prescription, but the practitioner should explain WHY the test suite lacked them. The tests validated internal correctness ("does the code do what the code says?") not spec conformance ("does the code do what the spec says?"). These are different questions, and most development workflows only ask the first.
-2. **"The Rust SDK being compliant proves the Python team was negligent."** The Rust SDK was developed later and learned from the spec more directly. The Python SDK was developed incrementally, accumulating features over many sessions. The gap pattern is structural (incremental development loses spec alignment over time), not personal.
+2. **"The Rust SDK being compliant proves the Python team was negligent."** The case gives no evidence for that. It says only that both SDKs came from the same specification, and that nobody had audited the Python module against it. The missing audit is a process gap, not a personal one. The Rust SDK had gaps too: see CASE-18.
 3. **"Four gaps in 1,139 tests isn't bad."** The gaps were not minor: Gap 1 (zero EATP record emission) was a complete omission of a normative requirement. A module can have 10,000 passing tests and still be fundamentally non-conformant if the tests measure the wrong thing.
 
 ### What to listen for
@@ -336,7 +336,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 1. The practitioner identifies negative testing as the specific gap: tests that verify "this request is DENIED" are as important as tests that verify "this request succeeds."
 2. The practitioner recognises that the vulnerability was silent -- no errors, no logs, no warnings -- which means it was invisible to normal development and testing.
-3. The practitioner connects this to the verification gradient: high-trust boundaries (auth middleware) require adversarial verification, not just functional verification.
+3. The practitioner connects this to CO §49 (Enforcement Reliability): try to violate a critical rule on purpose, and check that the enforcement catches it. Functional tests alone do not do this.
 
 ### Follow-up probes
 
@@ -359,7 +359,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 ### What to listen for
 
 1. The practitioner articulates that neither artifact alone is sufficient -- the rule provides rationale and the hook provides runtime enforcement.
-2. The practitioner identifies the soft-to-hard escalation pattern: start with a warning (exit code 0) to validate the check, then escalate to a block (exit code 2) once confidence is established.
+2. The practitioner identifies the soft-to-hard escalation pattern: start with a warning (exit code 0) to validate the check, then escalate to a block once confidence is established. The block needs another hook: in Claude Code, a session-start hook cannot block, also not with exit code 2. A `PreToolUse` hook on the Bash tool can.
 3. The practitioner connects the case to the general principle of convention codification: turning an informal "we should" into formal artifacts that prevent drift.
 
 ### Follow-up probes
@@ -401,8 +401,8 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 ### Common wrong answers
 
 1. **"Just simplify Layer 5 to something achievable."** The case explicitly considers and rejects this option. Simplifying L5 to "capture some observations, declare victory" converts a real architectural requirement into a checkbox. The practitioner should identify that "simplify" is a way to hide the gap rather than fix it.
-2. **"The instinct processor was broken."** The processor faithfully produced instincts from its inputs. The inputs were noise (infrastructure events), so the outputs were meaningless. The processor was not broken; it was correctly processing garbage. The root cause is at the observation layer, not the processing layer.
-3. **"Zero learning across 4,579 observations means the system design is fundamentally flawed."** The system design (observe, distill, evolve, compound) is sound. The implementation of the first step (observe) captured the wrong events. The case distinguishes between a flawed design and a correct design with a wrong implementation of one component.
+2. **"Only the instinct processor was broken."** The processor was one of several faults. It matched file names instead of analysing patterns, and it wrote a hardcoded 0.9 score, so the decision replaces it. But a new processor alone would still receive noise, because the hooks captured infrastructure events. And `/codify` would still not read the result. A practitioner who names the processor AND the other two faults is right.
+3. **"Zero learning across 4,579 observations means the system design is fundamentally flawed."** The system design (observe, distill, evolve, compound) is sound. The implementation was wrong in several steps: observation captured the wrong events, the processor used hardcoded scores, and `/codify` did not read the results. The case distinguishes between a flawed design and a correct design with a wrong implementation.
 
 ### What to listen for
 
@@ -418,7 +418,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### When to push back
 
-1. Push back when a practitioner says "the system worked correctly -- it just needs better inputs." This is technically true but misses the accountability question: who decided what to capture, and why did they instrument the plumbing rather than the decisions? The case demands a root-cause analysis of the observation choice, not just a description of the fix.
+1. Push back when a practitioner says "the system worked correctly -- it just needs better inputs." This is incomplete: the processor and `/codify` need changes too. It also misses the accountability question: who decided what to capture, and why did they instrument the plumbing rather than the decisions? The case demands a root-cause analysis of the observation choice, not just a description of the fix.
 
 ## CASE-18 -- Vacancy Enforcement Only Works One Way
 
@@ -450,7 +450,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 1. **"The manifest should be auto-generated from the filesystem."** Auto-generation removes human classification, which is the governance mechanism. The manifest exists precisely because someone must decide whether a file is global, variant, or excluded -- this cannot be inferred from the filesystem alone.
 2. **"Just run the sync more frequently to catch orphans."** Running sync does not detect orphans -- sync consults the manifest and ignores files not listed in it. Orphans are invisible to sync by definition because they are not in the manifest. Only a cross-check between manifest and filesystem detects orphans.
-3. **"Eight findings in a red team isn't many."** Four of the eight were critical: three orphaned files that had NEVER been synced to their target template, and five misclassifications that would have silently overwritten Rust-specific content on the next sync. Severity matters more than count.
+3. **"Eight findings in a red team isn't many."** Four of the eight were critical. Look at the damage: three orphaned files had NEVER been synced to their target template, and five misclassified files would have lost their Rust-specific content on the next sync. Severity matters more than count.
 
 ### What to listen for
 
@@ -496,7 +496,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"The 204 files should have been audited anyway to confirm they were useful."** The files were the distilled Kailash documentation library -- the most valuable part of the skill suite. The audit methodology was wrong, not the files. Auditing them would have confirmed they were useful but at significant cost and with the risk of incorrect deletion.
+1. **"The 204 files should have been audited anyway to confirm they were useful."** The files were the distilled Kailash documentation library -- the most valuable part of the skill suite. The audit methodology was wrong, not the files. Auditing them with the same method would have repeated the error, with the risk of incorrect deletion. A useful audit asks a different question: does the `SKILL.md` of the directory link to the file?
 2. **"The red team made an error -- they should have understood progressive disclosure."** The red team flagged the uncertainty themselves ("could mean skills are designed for progressive disclosure"). The error was not ignorance but methodology: applying a static-reference audit to a dynamic-discovery architecture. The red team's self-flagging was actually the saving grace.
 3. **"Static reference counting is always invalid for skill files."** It depends on the architecture. If skills were loaded by explicit import, static reference counting would be valid. The error was applying the wrong audit method for THIS architecture, not that static reference counting is universally wrong.
 
@@ -551,7 +551,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 ### What to listen for
 
 1. The practitioner identifies assumption reversal as the core skill: the data contradicted the framing, and the auditor reported the reversal rather than fitting the data into the original assumption.
-2. The practitioner recognises that the effort estimate dropped from 2 sessions to half a session, and that overestimation in parity briefs has a trust cost.
+2. The practitioner recognises that the effort estimate dropped from 2 sessions to 1 session, and that overestimation in parity briefs has a trust cost.
 3. The practitioner identifies the cross-workspace coordination opportunity: the DomainEventBus finding informs a different team's work.
 
 ### Follow-up probes

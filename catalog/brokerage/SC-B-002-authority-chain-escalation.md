@@ -30,7 +30,7 @@ Two trigger conditions: (1) you discover a bug in a file that is on the sync rec
 
 ## What it serves
 
-CO §17 (Single Source of Truth) is the structural reason: an artifact has exactly one authoritative source, and a fix anywhere else is by definition not the truth. PACT §10 (Monotonic Tightening) is the dynamics reason: governance state must only become stricter over time, and reverting a fix is a non-monotonic loosening masquerading as a sync. PACT §11 (Role Envelope) is the accountability reason: the fixer must be operating in the role envelope of the layer that _owns_ the artifact, otherwise the fix has no governance footprint.
+CO §17 (Single Source of Truth) is the structural reason: an artifact has exactly one authoritative source, and a fix anywhere else is by definition not the truth. PACT §10 (Monotonic Tightening) is a useful analogy: no level can have a wider envelope than the level above it, so a downstream repo cannot overrule its authority. A fix that exists only downstream does not last. PACT §11 (Role Envelope) is the accountability reason: the fixer must be operating in the role envelope of the layer that _owns_ the artifact, otherwise the fix has no governance footprint.
 
 ## Evidence walkthrough
 

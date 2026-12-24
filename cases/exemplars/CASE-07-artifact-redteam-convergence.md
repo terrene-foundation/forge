@@ -16,7 +16,7 @@ application: COC
 
 The Kailash Rust SDK repository (`kailash-rs`) maintained a full set of COC artifacts: 52 agents, 39 skills, and 31 rules. These artifacts were synced from the central `loom/` orchestrator and supplemented with Rust-specific variants. A three-round red team was conducted across all artifacts, using 13 specialized agents, to validate artifact quality before a release.
 
-The red team found 30+ issues across three rounds: 3 CRITICAL, 2 HIGH, and 15+ MEDIUM. Most were routine fixes -- broken cross-references, stale node counts, incorrect package names, stub rules. But one finding created a structural dilemma that could not be resolved locally.
+The red team found 30+ issues across three rounds. Among them were 3 CRITICAL, 2 HIGH, and 15+ MEDIUM. Most were routine fixes -- broken cross-references, stale node counts, incorrect package names, stub rules. But one finding created a structural dilemma that could not be resolved locally.
 
 ## 2. The Trigger
 
@@ -48,7 +48,7 @@ The deeper consequence is a rule: when a red team finds a bug in a synced artifa
 
 **CO §50 (Workflow Discipline)** requires that workflow artifacts be maintained with the same rigor as code. The wrong directory numbers were a maintenance failure in skill files -- workflow artifacts that were assumed to be correct because they had been synced from the authority. §50 says: workflow artifacts drift just like code and must be validated.
 
-**PACT §10 (Monotonic Tightening)** states that governance constraints must become tighter over time, never looser. The upstream proposal mechanism is an instance of monotonic tightening: once the bug is identified, the correction is propagated to the authority so that all future syncs are correct. The alternative -- leaving the bug in loom/ and fixing each downstream repo individually -- would be a non-monotonic approach that allows the same bug to re-emerge in new consumers.
+**PACT §10 (Monotonic Tightening)** states that no level can have a wider envelope than the level above it. A lower level can add limits, but it cannot loosen what the higher level has set. The standard speaks about operating envelopes, not about skill files, so this is only an analogy. It helps to see why the correction must go to loom/: a downstream repo cannot overrule its authority, so a fix that exists only downstream disappears at the next sync. Fixing each downstream repo separately would also leave the bug in loom/, ready for every new consumer.
 
 ## 6. Discussion Questions
 

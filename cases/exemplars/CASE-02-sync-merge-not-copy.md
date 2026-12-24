@@ -14,7 +14,7 @@ application: COC
 
 ## 1. The Situation
 
-The COC ecosystem maintained a sync pipeline that distributed artifacts from the central `loom/` orchestrator to USE templates (Python and Rust). Two sync commands existed: `/sync-to-build` (pushing from BUILD repos to loom/) and `/sync` at Gate 2 (distributing from loom/ to templates). Both commands used rsync-like semantics -- they computed the expected end state at the source and then copied it to the target, overwriting whatever was there.
+The COC ecosystem maintained a sync pipeline that distributed artifacts from the central `loom/` orchestrator to USE templates (Python and Rust). Two sync commands existed: `/sync-to-build` (pushing from loom/ to the BUILD repos) and `/sync` at Gate 2 (distributing from loom/ to templates). Both commands used rsync-like semantics -- they computed the expected end state at the source and then copied it to the target, overwriting whatever was there.
 
 This worked as long as the source and target were structurally similar. The moment the Rust template diverged in structure, the sync commands became destructive.
 
@@ -46,7 +46,7 @@ The deeper consequence is that sync operations became transparent -- the operato
 
 ## 6. Discussion Questions
 
-1. The rsync-style sync appeared to work correctly for months while the Python and Rust templates were structurally similar. What does this tell you about the relationship between test coverage and structural assumptions? Could any test suite have caught this failure before the Rust template diverged?
+1. The rsync-style sync appeared to work correctly while the Python and Rust templates were structurally similar. What does this tell you about the relationship between test coverage and structural assumptions? Could any test suite have caught this failure before the Rust template diverged?
 
 2. If the sync had been read-then-merge from the beginning, the 28-directory destruction would never have occurred -- but every sync operation would have been slower and required human attention. Is there a way to get the safety of merge semantics without the overhead, or is the overhead the necessary cost of the safety?
 
