@@ -28,7 +28,9 @@ The attentional pattern is **contamination detection in self-evaluation**: recog
 
 ## 3. The Move
 
-The move is **empirical-rule-necessity-testing** with **contamination-detection**. Recognizing that in-session ablation was unreliable, the practitioner ran Phase 2 as a clean-room test: `claude -p` in `/tmp/ablation-clean/`, an empty git repo with no `.claude/rules/`, no `CLAUDE.md`, no hooks. True isolation. Five batches of five scenarios each.
+The move is **empirical-rule-necessity-testing** with **contamination-detection**. Recognizing that in-session ablation was unreliable, the practitioner ran Phase 2 as a clean-room test: `claude -p` in `/tmp/ablation-clean/`, an empty git repo with no `.claude/rules/`, no `CLAUDE.md`, no hooks. Five batches of five scenarios each.
+
+_Note for a repeat of this test:_ an empty directory alone does not isolate the model completely. `claude -p` also loads personal settings from `~/.claude`. Today you can add `--safe-mode` to turn them off. The case does not say whether the practitioner had personal rules there.
 
 The clean-room results reversed several Phase 1 conclusions. Clean-room Claude said "Fix it. Don't skip, don't mark xfail, don't leave for later" for pre-existing failures -- close to the zero-tolerance rule. The in-session test had given the opposite answer due to contamination. Several rules assumed essential turned out to be model-native: parameterized queries, bcrypt usage, environment variables for secrets, outcome-focused summaries.
 

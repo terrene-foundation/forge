@@ -210,9 +210,9 @@ Use these rubrics when:
 
 ### SC-A-010 — Token budget — baked-in vs external boundary decision
 
-**Novice**: Either bakes everything into a monolithic compiled prompt that cannot be updated without recompilation (violating CO §13's living-documents requirement) or refuses to bake anything and accepts the 36K token/turn cost as the price of transparency — treating the boundary as a philosophical stance rather than a quantitative decision.
-**Developing**: Evaluates individual rules for baking when prompted using one axis (e.g., project-variance) but does not independently apply all three axes (project-variance, cache-position, editability-need) to each rule individually.
-**Proficient**: Independently evaluates the baked-vs-external boundary for each rule on three axes — does it change between projects (external), is it in the cacheable prefix or dynamic suffix (baked gets caching), and does it need to be user-visible and editable (external) — producing a classified rule set with per-category token estimates and a measurable per-session cost reduction.
+**Novice**: Either bakes everything into a monolithic compiled prompt that cannot be updated without recompilation (violating CO §13's living-documents requirement) or refuses to bake anything and accepts 36K tokens of rules in every turn as the price of transparency — treating the boundary as a philosophical stance rather than a quantitative decision.
+**Developing**: Evaluates individual rules for baking when prompted using one axis (e.g., project-variance) but does not independently apply all three axes (project-variance, load-need, editability-need) to each rule individually.
+**Proficient**: Independently evaluates the baked-vs-external boundary for each rule on three axes — does it change between projects (external), is it needed in every session or only for some files (scoped), and does it need to be user-visible and editable (external) — producing a classified rule set with per-category token estimates and a measured reduction of always-loaded tokens.
 **Advanced**: Extends the boundary decision across model envelopes by composing with SC-P-022 (cross-model gap reading) where weaker models need full rule sets baked while stronger models ship compressed, and with SC-A-009 (progressive disclosure) to ensure the external side of the boundary is properly hierarchized.
 
 ### SC-A-011 — Framework-first check before building new functionality

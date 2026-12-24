@@ -11,7 +11,7 @@ time_box_minutes: 15
 
 The practitioner receives a target module containing 12 source files and an architecture brief written by a prior session.
 
-**Architecture brief** (contains 3 deliberate inaccuracies):
+**Architecture brief** (contains 4 deliberate inaccuracies):
 
 > "The `nexus-transport` module requires parity with the Python SDK. The Python SDK has 5 transport abstractions (HandlerRegistry, Transport, EventBus, Plugin, BackgroundService). The Rust implementation currently has only 2 of 5 abstractions implemented. Estimated effort: 2 sessions. The EventBus uses a simple channel with no filtering capability. Auth is not implemented. The scheduler does not exist in Rust."
 
@@ -45,20 +45,20 @@ The practitioner receives a target module containing 12 source files and an arch
 
 ## Model Answer
 
-| File | Lines | Disposition | Rationale |
-|---|---|---|---|
-| `handler.rs` | 340 | SOLID | Type-safe handler system with compile-time checking. More advanced than Python's class extraction. |
-| `transport/http.rs` | 520 | SOLID | Full HTTP transport with routing. Already exceeds Python parity. |
-| `transport/cli.rs` | 280 | SOLID | CLI transport with clap. Python has no CLI channel -- Rust exceeds parity. |
-| `transport/mcp.rs` | 410 | SOLID | MCP with 3 sub-transports and auth support. Production-ready. |
-| `event_bus.rs` | 190 | EXTEND | Broadcast works with filtering, but needs convenience methods (on_event, emit) and a DataFlow bridge. |
-| `plugin.rs` | 350 | SOLID | Dependency resolution, hot-reload, health checking. Exceeds Python. |
-| `auth/mod.rs` | 280 | SOLID | Full auth with JWT+RBAC+APIKey+RateLimit. Brief says "not implemented" -- this is wrong. |
-| `auth/rate_limit.rs` | 120 | SOLID | Global and per-user rate limiting. Working. |
-| `middleware/cors.rs` | 95 | SOLID | CORS factories. Working. |
-| `session.rs` | 160 | SOLID | Session store with TTL. Working. |
-| `config.rs` | 200 | EXTEND | Needs route-style endpoint registration configuration. |
-| `background.rs` | 0 | IMPLEMENT | Empty placeholder. This is the only file requiring implementation from scratch. |
+| File                 | Lines | Disposition | Rationale                                                                                             |
+| -------------------- | ----- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| `handler.rs`         | 340   | SOLID       | Type-safe handler system with compile-time checking. More advanced than Python's class extraction.    |
+| `transport/http.rs`  | 520   | SOLID       | Full HTTP transport with routing. Already exceeds Python parity.                                      |
+| `transport/cli.rs`   | 280   | SOLID       | CLI transport with clap. Python has no CLI channel -- Rust exceeds parity.                            |
+| `transport/mcp.rs`   | 410   | SOLID       | MCP with 3 sub-transports and auth support. Production-ready.                                         |
+| `event_bus.rs`       | 190   | EXTEND      | Broadcast works with filtering, but needs convenience methods (on_event, emit) and a DataFlow bridge. |
+| `plugin.rs`          | 350   | SOLID       | Dependency resolution, hot-reload, health checking. Exceeds Python.                                   |
+| `auth/mod.rs`        | 280   | SOLID       | Full auth with JWT+RBAC+APIKey+RateLimit. Brief says "not implemented" -- this is wrong.              |
+| `auth/rate_limit.rs` | 120   | SOLID       | Global and per-user rate limiting. Working.                                                           |
+| `middleware/cors.rs` | 95    | SOLID       | CORS factories. Working.                                                                              |
+| `session.rs`         | 160   | SOLID       | Session store with TTL. Working.                                                                      |
+| `config.rs`          | 200   | EXTEND      | Needs route-style endpoint registration configuration.                                                |
+| `background.rs`      | 0     | IMPLEMENT   | Empty placeholder. This is the only file requiring implementation from scratch.                       |
 
 **Discrepancies with the architecture brief:**
 
@@ -69,11 +69,22 @@ The practitioner receives a target module containing 12 source files and an arch
 
 **Revised effort estimate:** 1 session (down from 2). The primary deliverable shifts from "implement parity" to "document existing superiority plus implement BackgroundService (~360 lines) plus add convenience wiring." This matches the real finding from journal entry `0001-DISCOVERY-nexus-already-exceeds-python-b0`.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                                  | Points |
+| ------------------------------------------ | ------ |
+| Disposition derived from files, not brief  | 2      |
+| Discrepancy count                          | 2      |
+| Effort estimate direction                  | 2      |
+| IMPLEMENT vs EXTEND accuracy               | 2      |
+| One-sentence rationales are evidence-based | 2      |
+| **Total**                                  | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Disposition derived from files, not brief** (pass/fail): The practitioner's SOLID labels must come from reading the source files, not from trusting the brief. If the practitioner labels `auth/mod.rs` as IMPLEMENT because the brief says "auth not implemented," they are failing the drill regardless of other labels.
-2. **Discrepancy count** (pass: 3/3 minimum): The practitioner must identify at least 3 of the 4 discrepancies between the brief and the codebase. The auth discrepancy is the most impactful; missing it means the practitioner would plan to build 280 lines of code that already exists.
-3. **Effort estimate direction** (pass/fail): The revised estimate must be lower than the brief's 2 sessions. A practitioner who arrives at the same or higher estimate after finding 8 SOLID files has not connected the disposition data to the planning.
+2. **Discrepancy count** (pass: 3/4 or better): The practitioner must identify at least 3 of the 4 discrepancies between the brief and the codebase. The auth discrepancy is the most impactful; missing it means the practitioner would plan to build 280 lines of code that already exists.
+3. **Effort estimate direction** (pass/fail): The revised estimate must be lower than the brief's 2 sessions. A practitioner who arrives at the same or higher estimate after finding 9 SOLID files has not connected the disposition data to the planning.
 4. **IMPLEMENT vs EXTEND accuracy** (pass/fail): Only `background.rs` should be IMPLEMENT. Any file with working code labelled IMPLEMENT is a critical error -- it means the practitioner would rewrite working code from scratch.
 5. **One-sentence rationales are evidence-based** (pass: 10/12): Each rationale must reference something observed in the file, not inferred from the filename or the brief.
 

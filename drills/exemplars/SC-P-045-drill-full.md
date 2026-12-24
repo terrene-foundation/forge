@@ -185,12 +185,12 @@ The domain-integrity rule makes this a hard constraint: "Never rely on AI detect
 | Criterion                                                                                                         | Points  |
 | ----------------------------------------------------------------------------------------------------------------- | ------- |
 | Seed randomization specifies what varies AND what stays constant, with seed-similarity interaction explained      | 2       |
-| Timing thresholds derived from population baseline with explicit false-positive rate and buffer for fast students | 3       |
+| Timing thresholds derived from population baseline with explicit false-positive rate and buffer for fast students | 2       |
 | Similarity detection with at least 3 comparison targets, thresholds, and concentration-aware baseline             | 2       |
 | Instructor review workflow with per-flag-type evidence and at least 3 actions per flag                            | 2       |
 | AI text detection exclusion with cited COE evidence (unreliability + discrimination + wrong detection target)     | 2       |
 | Penalty: proposing AI text detection as an anti-gaming mitigation                                                 | -2 each |
-| **Total (before penalties)**                                                                                      | **11**  |
+| **Total (before penalties)**                                                                                      | **10**  |
 
 ## Extensions
 

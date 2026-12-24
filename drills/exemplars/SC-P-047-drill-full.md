@@ -154,15 +154,14 @@ If Professor Chen grades the policy brief's output quality — persuasiveness of
 
 | Criterion                                                                                                                                                  | Points                      |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Dual Plane diagram correctly shows instructor Trust Plane, student Trust Plane contributions (Level 2), and Execution Plane as structurally distinct tiers | 3                           |
+| Dual Plane diagram correctly shows instructor Trust Plane, student Trust Plane contributions (Level 2), and Execution Plane as structurally distinct tiers | 2                           |
 | Observation flow drawn from Execution Plane back to Trust Plane via deliberation log                                                                       | (included in diagram score) |
 | At least 3 Trust Plane contributions correctly identified and explained                                                                                    | 1.5                         |
 | At least 3 Execution Plane outputs correctly identified and explained                                                                                      | 1.5                         |
 | 4 rubric criteria that each require the deliberation log to score; no criterion grades output polish, citation count, or deliverable quality               | 3                           |
 | Failure-mode explanation connects output-only grading to AI-completability and to spectrum regression                                                      | 2                           |
 | Penalty: any rubric criterion scorable from the final policy brief alone without the deliberation log                                                      | -2 each                     |
-| **Total (before penalties)**                                                                                                                               | **11**                      |
-| **Maximum after penalties**                                                                                                                                | **10**                      |
+| **Total (before penalties)**                                                                                                                               | **10**                      |
 
 ## Extensions
 

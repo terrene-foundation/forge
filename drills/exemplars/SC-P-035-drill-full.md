@@ -123,13 +123,12 @@ This assessment is resilient to AI model improvement because it grades the stude
 | Layer 1 defines agents with deliberate knowledge gaps (not just "what they know" but "what they do not know")            | 2       |
 | Layer 2 specifies at least one deliberate exclusion from the knowledge base with pedagogical rationale                   | 1       |
 | Layer 3 classifies at least 6 rules with at least 2 advisory; advisory rationale explains the pedagogical value of slack | 2       |
-| Layer 4 workflow includes evidence requirements at each phase and at least one gate                                      | 2       |
+| Layer 4 workflow includes evidence requirements at each phase and at least one gate                                      | 1       |
 | Layer 5 names observables that reveal thinking quality, not just activity metrics                                        | 1       |
 | Rubric dimensions grade deliberation quality; no dimension grades output polish or factual recall                        | 2       |
 | AI-resilience argument explains why model improvement does not trivialize the assessment                                 | 1       |
 | Penalty: any rubric dimension that can be scored without reading the deliberation log                                    | -1 each |
-| **Total (before penalties)**                                                                                             | **11**  |
-| **Maximum after penalties**                                                                                              | **10**  |
+| **Total (before penalties)**                                                                                             | **10**  |
 
 ## Extensions
 

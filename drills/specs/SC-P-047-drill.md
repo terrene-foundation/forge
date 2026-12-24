@@ -20,4 +20,4 @@ Give the practitioner a Level 2 assessment scenario: a graduate public policy co
 
 4. **Explain what breaks** if the assessment grades the policy brief's output quality (persuasiveness, formatting, citation count) instead of the student's orchestration process.
 
-Score: 3 points for a correct Dual Plane diagram with observation flow, 3 points for accurate Trust Plane / Execution Plane classification (at least 3 of each, correctly categorized), 3 points for rubric criteria genuinely requiring the deliberation log to score, 2 points for a failure-mode explanation connecting output-only grading to AI-completability. Minus 2 points for any rubric criterion scorable from the final brief alone.
+Score: 2 points for a correct Dual Plane diagram with observation flow, 3 points for accurate Trust Plane / Execution Plane classification (at least 3 of each, correctly categorized), 3 points for rubric criteria genuinely requiring the deliberation log to score, 2 points for a failure-mode explanation connecting output-only grading to AI-completability. Minus 2 points for any rubric criterion scorable from the final brief alone.

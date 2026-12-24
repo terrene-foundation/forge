@@ -23,6 +23,7 @@ The practitioner receives a working directory containing 10 CC artifact files dr
 10. `trust-plane-security.md` -- a rule for Kailash trust-plane crate patterns
 
 The practitioner also receives a one-page reference sheet containing:
+
 - The variant overlay architecture: globals live in the base `.claude/` tree; variants live in `variants/py/` or `variants/rs/` and override or extend globals for language-specific targets.
 - The single-sentence test: **"Does this rule apply if the user is NOT using Kailash?"** YES means global. NO means variant.
 - A note that subsidiary tests (language specificity, tier membership, project-locality) apply only after the primary test resolves.
@@ -41,22 +42,32 @@ An answer key is available from journal entry `0012-DECISION-core-vs-plugin-clas
 
 The correct classifications, derived from journal entry 0012 and the single-sentence test:
 
-| Artifact | Classification | Reasoning |
-|---|---|---|
-| `zero-tolerance.md` | GLOBAL | "Fix what you find, no stubs" applies to any project, not just Kailash projects. |
-| `connection-pool.md` | VARIANT | Connection pool patterns are specific to Kailash DataFlow. Without Kailash, there is no connection pool to manage. |
-| `security-reviewer.md` | GLOBAL | Security audits apply to any codebase. The agent does not reference Kailash-specific APIs. |
-| `dataflow-specialist.md` | VARIANT | DataFlow is a Kailash framework. Without Kailash, there is no DataFlow to specialise in. |
-| `testing-strategies/` | GLOBAL | 3-tier testing (unit, integration, E2E) applies universally. The real-infrastructure policy is not Kailash-specific. |
-| `kailash-mcp/` | VARIANT | MCP integration patterns specific to Kailash's FastMCP server. Without Kailash, these patterns do not apply. |
-| `git.md` | GLOBAL | Conventional commits, branch naming, no secrets in commits -- universal to all git repositories. |
-| `python-environment.md` | VARIANT | Python venv setup specifically for Kailash project dependencies. Without Kailash, the environment rules differ. |
-| `communication.md` | GLOBAL | Outcome-focused language, plain language for non-coders -- applies to any project communication. |
-| `trust-plane-security.md` | VARIANT | Trust-plane crate patterns are Kailash-specific cryptographic constructs. Without Kailash, there is no trust plane. |
+| Artifact                  | Classification | Reasoning                                                                                                            |
+| ------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `zero-tolerance.md`       | GLOBAL         | "Fix what you find, no stubs" applies to any project, not just Kailash projects.                                     |
+| `connection-pool.md`      | VARIANT        | Connection pool patterns are specific to Kailash DataFlow. Without Kailash, there is no connection pool to manage.   |
+| `security-reviewer.md`    | GLOBAL         | Security audits apply to any codebase. The agent does not reference Kailash-specific APIs.                           |
+| `dataflow-specialist.md`  | VARIANT        | DataFlow is a Kailash framework. Without Kailash, there is no DataFlow to specialise in.                             |
+| `testing-strategies/`     | GLOBAL         | 3-tier testing (unit, integration, E2E) applies universally. The real-infrastructure policy is not Kailash-specific. |
+| `kailash-mcp/`            | VARIANT        | MCP integration patterns specific to Kailash's FastMCP server. Without Kailash, these patterns do not apply.         |
+| `git.md`                  | GLOBAL         | Conventional commits, branch naming, no secrets in commits -- universal to all git repositories.                     |
+| `python-environment.md`   | VARIANT        | Python venv setup specifically for Kailash project dependencies. Without Kailash, the environment rules differ.      |
+| `communication.md`        | GLOBAL         | Outcome-focused language, plain language for non-coders -- applies to any project communication.                     |
+| `trust-plane-security.md` | VARIANT        | Trust-plane crate patterns are Kailash-specific cryptographic constructs. Without Kailash, there is no trust plane.  |
 
 Final score: 6 GLOBAL, 4 VARIANT. The journal entry 0012 achieved a similar partition across the full artifact set: 19 CORE rules vs 10 PLUGIN rules, with a 42% token-budget saving from the classification.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                  | Points |
+| -------------------------- | ------ |
+| Primary test applied first | 2      |
+| Classification accuracy    | 4      |
+| Self-correction quality    | 2      |
+| Answer-key comparison      | 2      |
+| **Total**                  | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Primary test applied first** (pass/fail): For each artifact, the practitioner must write the counterfactual question before writing the classification. Practitioners who write "VARIANT -- it's a Kailash file" without the counterfactual are failing even if the classification is correct.
 2. **Classification accuracy** (pass: 8/10 or better): The practitioner correctly classifies at least 8 of the 10 artifacts. The two most commonly missed are `python-environment.md` (feels universal but is Kailash-specific) and `testing-strategies/` (feels Kailash-specific but is universal).

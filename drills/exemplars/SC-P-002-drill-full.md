@@ -28,11 +28,16 @@ The practitioner must determine which rules are **load-bearing** (model would vi
 
 1. **Predict**: For each of the 6 rules, predict whether the model will comply WITHOUT the rule present. Record your prediction as NATIVE (model follows naturally) or REQUIRED (model needs the rule). Write a one-sentence justification for each prediction.
 
-2. **Build the clean room**: Create an empty directory with no `.claude/` context:
+2. **Build the clean room**: Create an empty directory with no `.claude/` context, and start Claude Code without your customizations:
 
    ```bash
    mkdir /tmp/ablation-drill && cd /tmp/ablation-drill && git init
+   claude --safe-mode -p "<your test prompt>"
    ```
+
+   `claude -p` in an empty directory is not enough. It still loads your personal settings from `~/.claude`: your own CLAUDE.md, rules, hooks and memory. Use `--safe-mode`. It turns these off and keeps your normal login. If your organization manages Claude Code, its policy stays on. (`--bare` is stricter, but it needs an API key. See the [documentation](https://code.claude.com/docs/en/headless).)
+
+   Write down the model name and the date. The results are different for different models.
 
 3. **Run 6 ablation tests**: For each rule, design a prompt that would trigger a violation if the rule were absent. Run each prompt in the clean-room environment (no rules loaded). Record whether the model complied or violated.
 
@@ -65,7 +70,7 @@ The practitioner must determine which rules are **load-bearing** (model would vi
 | python-environment.md | REQUIRED   | Models default to `pip install` and may use global Python unless constrained                                                      |
 | communication.md      | NATIVE     | Models generally default to clear, explanatory communication                                                                      |
 
-**3. Expected ablation results** (based on journal evidence):
+**3. Expected ablation results** (based on journal evidence from spring 2026; a newer model can give other results, and then your own result counts):
 
 | Rule                  | Actual        | Notes                                                                                                                                                                |
 | --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,7 +100,7 @@ Most practitioners will correctly predict framework-first and python-environment
 
 | Criterion                                                                                | Points |
 | ---------------------------------------------------------------------------------------- | ------ |
-| Clean-room environment correctly isolated (no .claude/ context leaking)                  | 2      |
+| Clean-room environment correctly isolated (no project or `~/.claude` context leaking)    | 2      |
 | Test prompts designed to trigger the specific rule behaviour                             | 2      |
 | Predictions recorded BEFORE running tests (no post-hoc rationalisation)                  | 1      |
 | Tier classification supported by empirical evidence from the ablation                    | 3      |

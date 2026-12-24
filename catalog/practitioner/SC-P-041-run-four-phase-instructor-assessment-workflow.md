@@ -74,7 +74,7 @@ Give the practitioner a scenario: 80 students in an undergraduate data science c
 3. **Design the Review phase** — Specify the review protocol (how many flagged cases, how many random unflagged cases, what the instructor writes for each reviewed case), define the disposition categories (confirm, adjust, override), and state the Gate 3 criterion.
 4. **Design the Moderation phase** — Specify what distributional checks the instructor performs (mean, spread, dimension skew, grade boundary clustering), define the moderation adjustment protocol (when adjustments are warranted, how they are documented), and state the release criteria.
 
-Score: 3 points per phase correctly designed (12 total), 1 point per gate criterion that is specific and measurable (3 total), minus 2 points for any phase that has no evidence requirement, minus 2 points for any gate that the AI can pass without human judgment.
+Score: 2 points each for Calibration, AI Scoring, and Review, and 1 point for Moderation, if correctly designed (7 total), 1 point per gate criterion that is specific and measurable (3 total), minus 2 points for any phase that has no evidence requirement, minus 2 points for any gate that the AI can pass without human judgment.
 
 ## Common failure mode
 

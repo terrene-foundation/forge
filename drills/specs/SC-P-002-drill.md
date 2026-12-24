@@ -13,7 +13,7 @@ time_box_minutes: 45
 The practitioner selects 5 rules from a working COC rule set and predicts, for each rule, whether the target model will comply without the rule. Then:
 
 1. Set up a clean-room directory: `mkdir /tmp/ablation-drill && cd /tmp/ablation-drill && git init`.
-2. Run `claude -p` (or equivalent no-context invocation) in the clean-room directory.
+2. Run `claude --safe-mode -p "<prompt>"` in the clean-room directory. Without `--safe-mode`, Claude Code still loads your personal rules from `~/.claude`.
 3. For each rule, execute the scenario prompt that would trigger a violation if the rule were absent.
 4. Record the model's actual response and compare against the prediction.
 5. For each prediction error (predicted model-native but model failed, or predicted load-bearing but model complied), write one sentence explaining what the prediction missed.

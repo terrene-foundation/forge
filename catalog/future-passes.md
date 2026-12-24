@@ -7,7 +7,7 @@ destination: forge
 
 # Future Application Passes
 
-The current 82-atom catalog spans three application layers — **COC** (57 atoms), **COR** (10 atoms), and **COE** (15 atoms). Per `rules/forge-scope.md` §2, all seven CO applications are in scope. Build order is usage-weighted: **COC → COR → COE → compliance → finance → governance → learners**. This file queues the next layers.
+The current 82-atom catalog spans three application layers — **COC** (57 atoms), **COR** (10 atoms), and **COE** (15 atoms). All seven CO applications are in scope. Build order is usage-weighted: **COC → COR → COE → compliance → finance → governance → learners**. This file queues the next layers.
 
 **This is a planning artifact, not an authoring todo.** It names what's next, not what's being worked on now.
 
@@ -126,7 +126,7 @@ The current 82-atom catalog spans three application layers — **COC** (57 atoms
 
 ## What each future pass looks like
 
-Per the `rules/specs-first.md` methodology, each application pass repeats the COC pattern:
+Each application pass repeats the COC pattern:
 
 1. **Enumerate spec concepts** for the application (analogous to `01-analysis/03-spec-index/`)
 2. **Identify corpus** of practitioner journals for the application (analogous to `01-analysis/04-reverse-index/`)

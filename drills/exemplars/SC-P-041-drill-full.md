@@ -132,17 +132,17 @@ Every adjustment records: (a) which dimension, (b) the direction and magnitude, 
 
 | Criterion                                                                                               | Points  |
 | ------------------------------------------------------------------------------------------------------- | ------- |
-| Calibration phase defines sample selection criteria, second-rater protocol, and anchor production       | 3       |
-| AI Scoring phase specifies prompt structure with calibration injection, and defines 3 flag types        | 3       |
-| Review phase defines review protocol with case count, disposition categories, and written review notes  | 3       |
-| Moderation phase specifies distributional checks and documents adjustment rationale                     | 3       |
+| Calibration phase defines sample selection criteria, second-rater protocol, and anchor production       | 2       |
+| AI Scoring phase specifies prompt structure with calibration injection, and defines 3 flag types        | 2       |
+| Review phase defines review protocol with case count, disposition categories, and written review notes  | 2       |
+| Moderation phase specifies distributional checks and documents adjustment rationale                     | 1       |
 | Gate 1 is specific (agreement > 0.7) and includes explicit failure path (recalibrate, not skip)         | 1       |
 | Gate 2 is specific (distribution plausibility criteria) and includes failure path (rescore, not ignore) | 1       |
 | Gate 3 requires all flags adjudicated and includes systematic-error detection in the random sample      | 1       |
 | Penalty: any phase with no evidence requirement (inputs/outputs/audit trail undefined)                  | -2 each |
 | Penalty: any gate that proceeds automatically without human judgment                                    | -2 each |
 | Penalty: Review and Moderation collapsed into a single phase                                            | -2      |
-| **Total (before penalties)**                                                                            | **15**  |
+| **Total (before penalties)**                                                                            | **10**  |
 
 ## Extensions
 

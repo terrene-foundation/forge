@@ -16,7 +16,7 @@ This directory contains material that:
 2. Is derived from the catalog, not invented alongside it
 3. Stays audience-neutral — no cohort, no week, no assignment schedule
 
-Audience-specific material (session plans, slide decks, cohort rubrics, facilitator cues for a particular group) belongs in `lyceum/courses/{course-name}/`, not here. The lane rule from `lyceum/.claude/rules/lane-isolation.md` applies: programs hold the knowledge; courses package it for instructors.
+Audience-specific material (session plans, slide decks, cohort rubrics, facilitator cues for a particular group) belongs in the repository of the course, not here. FORGE holds the knowledge; courses package it for instructors.
 
 ## Contents
 
@@ -51,8 +51,8 @@ Already existing in `catalog/`:
 4. Check `prereqs.md` to see which atoms build on which — topological layer view for quick sequencing
 5. Read the relevant modality guides in `modalities/` to understand how to run the practice
 6. Use `rubrics.md` for assessment criteria (novice / developing / proficient / advanced per atom)
-7. Use `catalog/teaching-sequences.md` if your course touches one of the 5 existing ordered sequences
-8. Build your course-specific session plan in `lyceum/courses/{your-course}/`, referencing atom IDs back into forge
+7. Use `catalog/teaching-sequences.md` if your course touches one of the 7 existing ordered sequences
+8. Build your course-specific session plan in the repository of your course, and refer back to the atom IDs in FORGE
 
 **What not to do here:**
 

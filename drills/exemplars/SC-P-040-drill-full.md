@@ -89,44 +89,52 @@ This could route to either the Anomaly Flagger (n-gram similarity detection acro
 
 **5. Cost Implications (150 Students)**
 
-Assumptions: average deliberation log is 4000 words (~5300 tokens input). Each agent processes each log once. Approximate per-token costs indexed to Haiku as 1x:
+The method matters here, not the prices. Prices change often. Look up the current ones first ([Claude price page](https://platform.claude.com/docs/en/about-claude/pricing)) and put them into the same calculation.
 
-- Haiku: 1x (baseline)
-- Sonnet: 3x
-- Opus: 15x
+**Step 1 — assumptions.** An average deliberation log has 4000 words, about 5,300 input tokens. (Newer models count more tokens for the same text, so measure one real log.) Each agent reads each log once. This example counts input only. Output tokens and retries come on top.
+
+**Step 2 — example prices.** Checked on 24 December 2026, per million input tokens: Haiku 5.5 $0.10, Sonnet 5.6 $2.00, Opus 5.6 $4.00. With Haiku as 1x, Sonnet is 20x and Opus is 40x.
+
+**Step 3 — cost per student.**
 
 | Agent              | Tier   | Cost Multiplier | Runs per Student | Relative Cost per Student |
 | ------------------ | ------ | --------------- | ---------------- | ------------------------- |
-| Rubric Scorer      | Opus   | 15x             | 1                | 15                        |
-| Pattern Detector   | Sonnet | 3x              | 1                | 3                         |
+| Rubric Scorer      | Opus   | 40x             | 1                | 40                        |
+| Pattern Detector   | Sonnet | 20x             | 1                | 20                        |
 | Anomaly Flagger    | Haiku  | 1x              | 1                | 1                         |
-| Quality Assessor   | Sonnet | 3x              | 1                | 3                         |
+| Quality Assessor   | Sonnet | 20x             | 1                | 20                        |
 | Summary Generator  | Haiku  | 1x              | 1                | 1                         |
-| **Ensemble total** |        |                 |                  | **23 Haiku-units**        |
+| **Ensemble total** |        |                 |                  | **82 Haiku-units**        |
 
-**All-Opus baseline:** 5 agents x 15x = 75 Haiku-units per student.
+One Haiku-unit is 5,300 tokens × $0.10 / 1,000,000 = $0.00053.
 
-**Ensemble saving:** 23/75 = 31% of all-Opus cost. For 150 students, the ensemble uses the equivalent of 3,450 Haiku-units vs 11,250 for all-Opus — a 69% reduction.
+**Step 4 — compare for 150 students.**
 
-**Where the money goes:** 65% of the ensemble cost (15/23) is the Rubric Scorer. This is correct: rubric scoring is the only task that genuinely requires Opus-class reasoning. If budget pressure increases, the Rubric Scorer is the last agent to downgrade — downgrading it increases human review load, which costs more than the model difference.
+| Design   | Units per student | Units for 150 students | Input cost |
+| -------- | ----------------- | ---------------------- | ---------- |
+| All-Opus | 5 × 40 = 200      | 30,000                 | $15.90     |
+| Ensemble | 82                | 12,300                 | $6.52      |
+| Saving   | 118 (59%)         | 17,700                 | $9.38      |
 
-**Break-even on human review:** If downgrading the Rubric Scorer to Sonnet (3x instead of 15x) causes 20% of scores to require human re-scoring (30 students), and human re-scoring costs ~15 minutes per student, the "savings" of 12 Haiku-units per student costs 75 hours of instructor time. The Opus tier pays for itself if it keeps human-review rates below ~10%.
+**Where the money goes:** the Rubric Scorer is 49% of the ensemble cost (40/82), and the two Sonnet agents are another 49%. Rubric scoring is the only task that genuinely requires Opus-class reasoning. If budget pressure increases, the Rubric Scorer is the last agent to downgrade.
+
+**Compare with human time:** if you downgrade the Rubric Scorer to Sonnet, you save 20 units per student. That is about $1.59 for 150 students. Suppose that 20% of the scores then need a human re-score: 30 students × 15 minutes = 7.5 hours of instructor time. Even one extra re-score costs more than the whole saving.
+
+**At a larger scale:** 20 courses of this size cost about $130 (ensemble) or $318 (all-Opus) per semester for input. These amounts are small. For this workload, instructor time is the larger cost, and the ensemble is useful mainly because each task gets a suitable model.
 
 **Throughput considerations:** The four upstream agents (Rubric Scorer, Pattern Detector, Anomaly Flagger, Quality Assessor) run in parallel on each student's log. The Anomaly Flagger (Haiku) completes first — it processes 150 logs while the Rubric Scorer (Opus) is still on log ~40. The Summary Generator can begin assembling partial reports as soon as all four agents have completed for a given student, meaning the overall pipeline latency is dominated by the Rubric Scorer. If the Rubric Scorer were downgraded to Haiku for "speed," all five agents would complete at roughly the same time, but the scoring quality would degrade — the latency saving is illusory because the pipeline already parallelises around the bottleneck.
-
-**Per-semester cost estimate:** At current API pricing (illustrative: Haiku ~$0.25/M input tokens, Sonnet ~$0.75/M, Opus ~$3.75/M), 150 students x 5300 tokens per log x 5 agent passes = ~4M input tokens total. Ensemble cost: ~$4.50. All-Opus cost: ~$15. The dollar amounts are small for a 150-student course, but scale matters: a university running 20 courses with AI-assisted assessment would spend $90 (ensemble) vs $300 (all-Opus) per semester on grading alone — before output tokens and retries. The ensemble design is the structural mechanism that prevents cost from scaling linearly with model capability.
 
 ## Scoring
 
 | Criterion                                                                                                  | Points  |
 | ---------------------------------------------------------------------------------------------------------- | ------- |
 | 5 agents with distinct, non-overlapping knowledge bases and explicit boundary statements                   | 2       |
-| Tier justifications name cognitive demand AND failure mode in both directions for all 5 agents             | 3       |
+| Tier justifications name cognitive demand AND failure mode in both directions for all 5 agents             | 2       |
 | Routing rules for at least 5 task types; each rule explains why the task's demand matches the agent's tier | 2       |
 | At least 2 edge cases with explicit tiebreaker rules                                                       | 2       |
 | Cost calculation compares ensemble to all-Opus baseline with per-agent breakdown                           | 2       |
 | Penalty: any agent assigned a tier without cognitive-demand justification                                  | -2 each |
-| **Total (before penalties)**                                                                               | **11**  |
+| **Total (before penalties)**                                                                               | **10**  |
 
 ## Extensions
 

@@ -250,9 +250,9 @@ If all 12 items were placed as rules:
 - Correct classification: 4 rules (K1, K6, K7, K9) = 400 always-in-context tokens
 - Remaining 8 items as skills (4), agent updates (2), commands (2) = 0 always-in-context tokens
 - **Token waste from dump-everything-in-rules: 800 tokens per turn**
-- Over a 20-turn conversation: 16,000 tokens wasted on knowledge that fires on 0-2 of those turns
+- These 800 tokens are sent again on every turn. In a 20-turn conversation that is 16,000 tokens for knowledge that fires on 0-2 of those turns. Most of them are read from the cache at a lower price, but they fill the context window on every turn
 
-The real cost is worse than the raw count because always-in-context tokens compete with conversation history for the model's context window. Every unnecessary rule token pushes out a line of conversation that the model could have used for reasoning.
+The lost space matters more than the price, because always-in-context tokens compete with conversation history for the model's context window. Every unnecessary rule token pushes out a line of conversation that the model could have used for reasoning.
 
 ## Scoring
 

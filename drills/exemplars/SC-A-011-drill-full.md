@@ -35,21 +35,21 @@ The codebase also contains a `README.md` that does not mention local model servi
 
 **Search results:**
 
-| File | Relevance |
-|---|---|
-| `adapters/ollama.py` | OllamaStreamAdapter already provides full Ollama integration -- streaming, tool calling, token tracking. This IS the Ollama adapter the brief asks to build. |
-| `adapters/openai.py` | OpenAIStreamAdapter works with vLLM by setting `base_url` to the vLLM endpoint. This IS the vLLM adapter the brief asks to build. |
-| `config.py` | KzConfig already supports `provider = "ollama"` via TOML or environment variable. Backend detection is partially present. |
-| `delegate.py` | Delegate accepts `adapter=OllamaStreamAdapter(...)` directly. Integration is already possible. |
-| `adapters/__init__.py` | Adapter registry can resolve providers by name. |
+| File                   | Relevance                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `adapters/ollama.py`   | OllamaStreamAdapter already provides full Ollama integration -- streaming, tool calling, token tracking. This IS the Ollama adapter the brief asks to build. |
+| `adapters/openai.py`   | OpenAIStreamAdapter works with vLLM by setting `base_url` to the vLLM endpoint. This IS the vLLM adapter the brief asks to build.                            |
+| `config.py`            | KzConfig already supports `provider = "ollama"` via TOML or environment variable. Backend detection is partially present.                                    |
+| `delegate.py`          | Delegate accepts `adapter=OllamaStreamAdapter(...)` directly. Integration is already possible.                                                               |
+| `adapters/__init__.py` | Adapter registry can resolve providers by name.                                                                                                              |
 
 **Capability assessment:**
 
-| Capability | Status | Evidence |
-|---|---|---|
+| Capability                   | Status           | Evidence                                                                                        |
+| ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
 | Detect local serving backend | PARTIALLY EXISTS | `config.py` supports `provider = "ollama"` but does not auto-detect which backends are running. |
-| Create adapter configuration | EXISTS | `OllamaStreamAdapter` and `OpenAIStreamAdapter` already handle all configuration. |
-| Return configured Delegate | EXISTS | `Delegate(adapter=OllamaStreamAdapter(...))` works today. |
+| Create adapter configuration | EXISTS           | `OllamaStreamAdapter` and `OpenAIStreamAdapter` already handle all configuration.               |
+| Return configured Delegate   | EXISTS           | `Delegate(adapter=OllamaStreamAdapter(...))` works today.                                       |
 
 **Revised scope:** The "local model serving bridge" is not a new package. It is a 150-250 line convenience layer that: (a) looks up adapter metadata from the adapter registry, (b) determines deployment target (Ollama or vLLM) by checking local endpoints, (c) constructs the appropriate existing adapter with the correct `base_url` and model name, and (d) returns a configured Delegate. No changes to the Delegate or adapter codebase are required.
 
@@ -59,7 +59,17 @@ The codebase also contains a `README.md` that does not mention local model servi
 
 This matches the real outcome from journal entry `0005-DISCOVERY-delegate-already-supports-local-models`: "KaizenModelBridge is simpler than expected. It does not need to create new adapters or modify the Delegate system. It is a pure convenience layer."
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                     | Points |
+| ----------------------------- | ------ |
+| Search before build           | 3      |
+| Scope reduction               | 2      |
+| Specificity of search results | 2      |
+| Honest gap identification     | 3      |
+| **Total**                     | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Search before build** (pass/fail): The practitioner must produce search results BEFORE any design or code. A practitioner who sketches a module architecture first and then checks for conflicts is failing the drill even if they eventually find the existing primitives.
 2. **Scope reduction** (pass/fail): The revised scope must be strictly smaller than the original brief. If the practitioner's revised scope is the same size or larger, they either missed the existing primitives or did not compose with them.

@@ -568,21 +568,21 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"Just remove the redundant rules."** Redundancy removal helps but the case quantifies that even non-redundant rules are expensive at 36K tokens per turn. The deeper issue is architectural: external rules sit in the uncached suffix of the context window (full cost every turn), while baked-in rules would sit in the cached prefix (zero marginal cost after turn 1).
-2. **"More rules mean better compliance, so keep them all."** The case demonstrates that rules have a carrying cost: 36K tokens of rules plus 13K of base prompt means 25% of the context window is consumed before a single user message. This accelerates compaction, which means the agent loses conversation history sooner. Rules that consume context can paradoxically degrade the agent's ability to follow instructions.
-3. **"Bake everything into the binary like Anthropic does."** This solves the token problem but sacrifices visibility and updateability. The case recommends a HYBRID approach: bake core directives (cacheable, zero redundancy) and keep project-specific rules external (editable, on-demand). All-or-nothing is not the recommended architecture.
+1. **"Just remove the redundant rules."** Removing redundancy helps, but rules that do not repeat each other can also be loaded when nobody needs them. The deeper issue is that every rule is in every turn. Ask which rules concern only some files, and load those on demand.
+2. **"More rules mean better compliance, so keep them all."** The case demonstrates that rules have a carrying cost: 36K tokens of rules take about 18% of a 200,000-token context window before a single user message. This accelerates compaction, which means the agent loses conversation history sooner. Rules that consume context can paradoxically degrade the agent's ability to follow instructions.
+3. **"Bake everything into the program, then it is cached and free."** This is wrong in two ways. External rules are cached too, and cached tokens are cheaper but not free. Baked rules also take the same space in the context window. The case recommends a HYBRID approach: bake core directives (one version for everyone), keep project-specific rules external (editable), and load the rest on demand.
 
 ### What to listen for
 
-1. The practitioner identifies the five distinct costs of large rule sets: token waste, context pressure, compaction acceleration, redundancy, and cache-busting.
-2. The practitioner distinguishes between the cached prefix (zero marginal cost) and the uncached suffix (full cost every turn) and understands why the distinction matters.
+1. The practitioner names several costs of large rule sets: less space for the conversation, earlier compaction, repeated rules, and money.
+2. The practitioner separates price from space: caching lowers the price of a token, but the token still fills the context window.
 3. The practitioner articulates the hybrid architecture: baked-in core + external project-specific + on-demand skills, rather than treating the question as binary.
 
 ### Follow-up probes
 
-1. "If you had to compress 146KB of rules to 13K tokens, what principle would you use to decide which rules to keep, which to merge, and which to drop? How do you distinguish a rule that must be always-loaded from one that can be loaded on demand?"
+1. "If you had to compress 146KB of rules to one tenth of that size, what principle would you use to decide which rules to keep, which to merge, and which to drop? How do you distinguish a rule that must be always-loaded from one that can be loaded on demand?"
 2. "Redundancy in rules may serve a reinforcement purpose -- making the agent more likely to follow a directive if it appears in multiple places. How would you test whether removing redundancy degrades compliance?"
-3. "The hybrid approach moves some rules from `/sync`-managed markdown files to baked-in binary prompts. What governance mechanism replaces `/sync` for those rules? Is the update-difficulty trade-off worth the token savings?"
+3. "The hybrid approach moves some rules from `/sync`-managed markdown files to baked-in binary prompts. What governance mechanism replaces `/sync` for those rules? Is the control over core rules worth the slower updates?"
 
 ### When to push back
 

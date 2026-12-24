@@ -11,7 +11,7 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a plan document (2 pages) produced by a single analytical session for a project called "kailash-nexus transport refactor." The plan reads smoothly and contains no explicit caveats or flags. Two effort estimates for the same deliverable are embedded in different sections of the plan. The estimates disagree by approximately 3x. The practitioner is not told that there is an inconsistency — they must find it.
+The practitioner receives a plan document (2 pages) produced by a single analytical session for a project called "kailash-nexus transport refactor." The plan reads smoothly and contains no explicit caveats or flags. Two effort estimates for the same deliverable are embedded in different sections of the plan. The larger estimate is about twice the smaller one. The practitioner is not told that there is an inconsistency — they must find it.
 
 **Plan Document:**
 
@@ -76,7 +76,7 @@ Distrust the Executive Summary's 2-3 sessions. The Detailed Breakdown accounts f
 
 - The `HandlerFn` trait design work (1 full session), which the summary dismisses as "straightforward" because of the type system — but the breakdown acknowledges requires "a different design" from Python's runtime introspection approach.
 - The MCP transport migration with 3 sub-transports (included in the 2-3 session Phase 2 estimate), which the summary rolls into "migration should be straightforward."
-- The full auth stack — JWT, RBAC, API key, rate limiting, CORS, session store, background services (2 sessions in Phase 3), which the summary does not mention at all. The summary's "2-3 sessions" appears to cover only the handler and transport work, silently excluding auth and background services.
+- The full auth stack — JWT, RBAC, API key, rate limiting, CORS, session store, background services (2 sessions in Phase 3), which the summary lists as work items but never adds to its estimate. The summary's "2-3 sessions" appears to cover only the handler and transport work, without auth and background services.
 
 The Detailed Breakdown may itself be an underestimate (the journal evidence from loom-meta 0034 shows that detailed estimates also compress), but the Executive Summary is demonstrably an underestimate because it accounts for less scope than the plan's own breakdown.
 
@@ -86,15 +86,15 @@ The Detailed Breakdown may itself be an underestimate (the journal evidence from
 
 ## Scoring
 
-| Criterion                                                                                                                                                  | Points |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Both estimates correctly identified with specific numbers (2-3 vs 5-6) and source sections named                                                           | 2      |
-| Disagreement ratio stated as approximately 2-2.5x (accept 2x-3x range)                                                                                     | 1      |
-| Root cause traced to compression: summary written top-down, breakdown written bottom-up, never reconciled                                                  | 2      |
-| Distrust rationale names specific scope items the summary omits (auth stack, MCP sub-transports, trait design) — not just "the lower number is optimistic" | 2      |
-| Gate rejection names the specific inconsistency AND the analytical failure (not just "estimates disagree")                                                 | 2      |
-| Practitioner caught the inconsistency without being told it exists (no hint-seeking)                                                                       | 1      |
-| **Total**                                                                                                                                                  | **10** |
+| Criterion                                                                                                                                                                         | Points |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Both estimates correctly identified with specific numbers (2-3 vs 5-6) and source sections named                                                                                  | 2      |
+| Disagreement ratio stated as approximately 2-2.5x (accept 2x-3x range)                                                                                                            | 1      |
+| Root cause traced to compression: summary written top-down, breakdown written bottom-up, never reconciled                                                                         | 2      |
+| Distrust rationale names specific scope items that the summary omits or does not count (auth stack, MCP sub-transports, trait design) — not just "the lower number is optimistic" | 2      |
+| Gate rejection names the specific inconsistency AND the analytical failure (not just "estimates disagree")                                                                        | 2      |
+| Adds the phases to 5-6 sessions, a total the plan never states                                                                                                                    | 1      |
+| **Total**                                                                                                                                                                         | **10** |
 
 ## Extensions
 

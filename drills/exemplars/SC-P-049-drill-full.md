@@ -133,16 +133,16 @@ Average review time dropped from 18 to 11 minutes per student. This is a positiv
 
 ## Scoring
 
-| Criterion                                                                                                           | Points      |
-| ------------------------------------------------------------------------------------------------------------------- | ----------- |
-| Each of the 5 observation targets defined with concrete, distinct capture method (not restating the observable)     | 2 each (10) |
-| Correctly classifying observations (a)-(e) as formalize/defer/prune/resolve with reasoning                          | 2           |
-| Correctly applying confidence thresholds — including the unit distinction (attempts vs cohorts)                     | 2           |
-| Semester-end review agenda with explicit approval gates per artifact type                                           | 2           |
-| Penalty: formalizing a single-cohort pattern (e.g., revising the rubric for source evaluation after only 2 cohorts) | -2          |
-| Penalty: treating all 5 observation targets as one data source or one table                                         | -2          |
-| Penalty: applying a uniform threshold (e.g., "3 cohorts" for everything) across all artifact types                  | -2          |
-| **Total (before penalties)**                                                                                        | **16**      |
+| Criterion                                                                                                           | Points     |
+| ------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Each of the 5 observation targets defined with concrete, distinct capture method (not restating the observable)     | 1 each (5) |
+| Correctly classifying observations (a)-(e) as formalize/defer/prune/resolve with reasoning                          | 2          |
+| Correctly applying confidence thresholds — including the unit distinction (attempts vs cohorts)                     | 2          |
+| Semester-end review agenda with explicit approval gates per artifact type                                           | 1          |
+| Penalty: formalizing a single-cohort pattern (e.g., revising the rubric for source evaluation after only 2 cohorts) | -2         |
+| Penalty: treating all 5 observation targets as one data source or one table                                         | -2         |
+| Penalty: applying a uniform threshold (e.g., "3 cohorts" for everything) across all artifact types                  | -2         |
+| **Total (before penalties)**                                                                                        | **10**     |
 
 ## Extensions
 
