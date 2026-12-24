@@ -11,7 +11,7 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a project directory containing a bloated `CLAUDE.md` (412 lines) and a `.claude/` tree with 14 subordinate artifacts. The project is a data pipeline platform called "Conduit" that processes financial transaction feeds.
+The practitioner receives a project directory containing a bloated `CLAUDE.md` (412 lines) and a `.claude/` tree with 13 subordinate artifacts. The project is a data pipeline platform called "Conduit" that processes financial transaction feeds.
 
 **File: `CLAUDE.md` (412 lines, truncated to show structural problems)**
 
@@ -158,7 +158,7 @@ When reporting progress, describe outcomes not implementation:
 
 1. **Identify restatements.** Read the existing CLAUDE.md and the subordinate artifacts. For every section in CLAUDE.md that restates content already present in a subordinate artifact, record: the section name, the subordinate artifact it duplicates, and the line count wasted on the restatement.
 
-2. **Identify missing pointers.** List every subordinate artifact (agent, rule, skill, command) that exists in `.claude/` but is NOT referenced or indexed anywhere in the current CLAUDE.md. These are invisible artifacts — an agent reading only CLAUDE.md would never discover them.
+2. **Identify missing pointers.** List every subordinate artifact (agent, rule, skill, command) that exists in `.claude/` but is NOT referenced or indexed anywhere in the current CLAUDE.md. Claude Code still finds agents, skills and commands through their descriptions, and it loads rules by itself. But CLAUDE.md does not say how they belong together or when to use which one.
 
 3. **Rewrite CLAUDE.md as a master directive.** The rewritten file must:
    - Be under 200 lines
@@ -177,30 +177,30 @@ When reporting progress, describe outcomes not implementation:
 
 | CLAUDE.md Section        | Subordinate Artifact     | Lines Wasted |
 | ------------------------ | ------------------------ | ------------ |
-| Code Style (git portion) | `rules/git.md`           | ~25          |
-| Security Requirements    | `rules/security.md`      | ~20          |
-| Testing                  | `rules/testing.md`       | ~30          |
-| Team Conventions         | `rules/communication.md` | ~15          |
+| Code Style (git portion) | `rules/git.md`           | ~30          |
+| Security Requirements    | `rules/security.md`      | ~30          |
+| Testing                  | `rules/testing.md`       | ~40          |
+| Team Conventions         | `rules/communication.md` | ~20          |
 
-Total lines wasted on restatements: ~90 lines (22% of the 412-line file). These 90 lines consume always-in-context tokens every turn while adding zero information the agent does not already receive from the rules system.
+Total lines wasted on restatements: ~120 lines (29% of the 412-line file). These lines consume always-in-context tokens every turn while adding zero information the agent does not already receive from the rules system.
 
 **2. Missing pointers:**
 
-| Artifact                          | Type    | Missing From CLAUDE.md                                 |
-| --------------------------------- | ------- | ------------------------------------------------------ |
-| `agents/pipeline-specialist.md`   | Agent   | Not mentioned — agent is invisible                     |
-| `agents/validation-specialist.md` | Agent   | Not mentioned — agent is invisible                     |
-| `rules/financial-accuracy.md`     | Rule    | Not mentioned — rule loads silently but is not indexed |
-| `rules/zero-tolerance.md`         | Rule    | Not mentioned — rule loads silently but is not indexed |
-| `skills/dataflow-patterns/`       | Skill   | Not mentioned — skill is orphaned                      |
-| `skills/nexus-deployment/`        | Skill   | Not mentioned — skill is orphaned                      |
-| `skills/feed-processing/`         | Skill   | Not mentioned — skill is orphaned                      |
-| `commands/ingest.md`              | Command | Not mentioned — user cannot discover it                |
-| `commands/reconcile.md`           | Command | Not mentioned — user cannot discover it                |
+| Artifact                          | Type    | Missing From CLAUDE.md                                    |
+| --------------------------------- | ------- | --------------------------------------------------------- |
+| `agents/pipeline-specialist.md`   | Agent   | Not mentioned — no guidance on when to delegate           |
+| `agents/validation-specialist.md` | Agent   | Not mentioned — no guidance on when to delegate           |
+| `rules/financial-accuracy.md`     | Rule    | Not mentioned — rule loads, but is not marked as critical |
+| `rules/zero-tolerance.md`         | Rule    | Not mentioned — rule loads, but is not marked as critical |
+| `skills/dataflow-patterns/`       | Skill   | Not mentioned — found only through its description        |
+| `skills/nexus-deployment/`        | Skill   | Not mentioned — found only through its description        |
+| `skills/feed-processing/`         | Skill   | Not mentioned — found only through its description        |
+| `commands/ingest.md`              | Command | Not mentioned — no guidance on when to run it             |
+| `commands/reconcile.md`           | Command | Not mentioned — no guidance on when to run it             |
 
-9 of 14 subordinate artifacts are invisible. An agent reading only CLAUDE.md would know about code style, security, testing, and communication — but would not know that specialist agents exist, that domain skills are available, or that workflow commands can be invoked.
+9 of 13 subordinate artifacts have no pointer. CLAUDE.md speaks about code style, security, testing, and communication, but it does not say which rules are critical, when to delegate to a specialist, or when to run a workflow command.
 
-**3. Rewritten CLAUDE.md (148 lines):**
+**3. Rewritten CLAUDE.md (85 lines):**
 
 ```markdown
 # Conduit — Financial Transaction Pipeline Platform
@@ -213,10 +213,10 @@ systems. PostgreSQL storage, Redis caching, Docker Compose deployment.
 
 ### 1. Financial Accuracy is Non-Negotiable
 
-All monetary calculations use `decimal.Decimal` with explicit rounding.
-No floating-point arithmetic on currency values. Every transaction must
-reconcile to zero residual. See `rules/financial-accuracy.md` for the
-full precision and rounding specification.
+Accuracy comes before speed and before new features. The rules for
+precision, rounding and reconciliation are in
+`rules/financial-accuracy.md`. Read that file before you change code
+that touches an amount.
 
 ### 2. Framework-First
 
@@ -296,7 +296,7 @@ manual review).
 - (b) _What rules constrain this project?_ Six rules, four critical (financial-accuracy, security, zero-tolerance, testing), one required (git), one advisory (communication). **PASS.**
 - (c) _What commands are available?_ `/ingest` for feed processing, `/reconcile` for end-of-day checks. Both have clear "when to use" guidance. **PASS.**
 
-The rewritten CLAUDE.md is 148 lines (vs 412 original), contains zero restated rules, and indexes all 14 subordinate artifacts. The token saving is ~264 lines of always-in-context budget freed for conversation.
+The rewritten CLAUDE.md is 85 lines (vs 412 original) and indexes all 13 subordinate artifacts. The token saving is 327 lines of always-in-context budget freed for conversation.
 
 ## Scoring
 

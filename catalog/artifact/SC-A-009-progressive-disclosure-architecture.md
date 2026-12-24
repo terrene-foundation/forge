@@ -28,7 +28,7 @@ status: verified
 
 ## The move
 
-Structure CC artifacts in a 4-level hierarchy that matches CO's progressive disclosure principle: **master directive** (CLAUDE.md, always loaded, 3-5 directives) --> **index** (rule/agent/skill lists, loaded on demand by CC's discovery mechanism) --> **topic** (individual rule or skill files, loaded when the file path matches or the skill is invoked) --> **deep reference** (guides, specs, and ADRs, loaded only when explicitly drilled into). Every artifact belongs to exactly one level. An artifact at a higher level must never contain content that belongs at a lower level — the master directive does not restate rules, and index-level agents do not embed skill-level detail.
+Structure CC artifacts in a 4-level hierarchy that matches CO's progressive disclosure principle: **master directive** (CLAUDE.md, always loaded, 3-5 directives) --> **index** (names and descriptions of agents and skills, always loaded; Claude Code uses them to find the right body) --> **topic** (individual rule or skill files, loaded when the file path matches or the skill is invoked) --> **deep reference** (guides, specs, and ADRs, loaded only when explicitly drilled into). Every artifact belongs to exactly one level. An artifact at a higher level must never contain content that belongs at a lower level — the master directive does not restate rules, and index-level agents do not embed skill-level detail.
 
 ## When it fires
 
@@ -47,7 +47,7 @@ CO §15 (Progressive Disclosure) prescribes the hierarchy: "minimum context by d
 
 ## How to drill it
 
-Give the practitioner a flat CC artifact set (15-20 rules, 5-10 agents, all loaded globally). The drill: (a) classify each artifact into one of the four levels, (b) add `paths:` frontmatter to every topic-level rule so it only loads when relevant, (c) extract any agent over 400 lines into an agent stub (index level) plus a skill file (topic level), (d) audit CLAUDE.md for restated rules and remove them, and (e) calculate the before/after always-loaded token count. The 0003 audit findings are the before state; the 0018 convergence is the after state. Score on whether the practitioner achieves a measurable token reduction without removing any institutional knowledge.
+Give the practitioner a flat CC artifact set (15-20 rules, all unscoped, and 2-10 large agents). The drill: (a) classify each artifact into one of the four levels, (b) add `paths:` frontmatter to every topic-level rule so it only loads when relevant, (c) extract any agent over 400 lines into an agent stub (index level) plus a skill file (topic level), (d) audit CLAUDE.md for restated rules and remove them, and (e) calculate the before/after always-loaded token count. The 0003 audit findings are the before state; the 0018 convergence is the after state. Score on whether the practitioner achieves a measurable token reduction without removing any institutional knowledge.
 
 ## Common failure mode
 

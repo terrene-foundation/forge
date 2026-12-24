@@ -68,7 +68,7 @@ The plan author has produced **Round 2 responses** addressing all 18 findings. T
 
 2. Count findings remaining by severity after Round 2.
 
-3. Determine whether convergence has been achieved. Convergence requires: (a) zero CRITICAL findings remaining, (b) monotonic decrease in total finding count, (c) no NEW ISSUE at equal or higher severity than the finding it resolves.
+3. Determine whether convergence has been achieved. Convergence requires: (a) zero CRITICAL and zero HIGH findings remaining (a PARTIALLY RESOLVED finding still counts, with its original severity), (b) monotonic decrease in total finding count, (c) no NEW ISSUE at equal or higher severity than the finding it resolves.
 
 4. If convergence is not achieved, specify what Round 3 must address.
 
@@ -97,9 +97,11 @@ The plan author has produced **Round 2 responses** addressing all 18 findings. T
 
 **Round 2 score: 15 RESOLVED, 3 PARTIALLY RESOLVED, 0 NEW ISSUE.**
 
-**Severity after Round 2:** 0 CRITICAL, 2 HIGH (items 4, 5), 1 MEDIUM (item 8). Total: 3 findings remaining (down from 18).
+**Severity after Round 2:** 0 CRITICAL, 3 HIGH (items 4, 5, 8). Total: 3 findings remaining (down from 18).
 
-**Convergence check:** (a) Zero CRITICAL remaining — PASS. (b) Monotonic decrease: 18 → 3 — PASS. (c) No new issues at equal or higher severity — PASS. **Convergence achieved at Round 2.** Round 3 would address the 3 remaining items but is not structurally required — the system is safe to proceed with the 3 partial resolutions tracked as follow-up issues.
+**Convergence check:** (a) Zero CRITICAL and zero HIGH remaining — FAIL: three HIGH findings are only partially resolved. (b) Decrease: 18 → 3 — PASS. (c) No new issues at equal or higher severity — PASS. **Convergence is not achieved.** The trend is good, but the threshold was set before the round and does not move because the numbers look better.
+
+**Round 3 must address exactly three items:** (4) size the pool from the expected load and define what a caller gets when no connection is free; (5) replace the recursion with a loop or set a depth limit, and define what happens when siblings are revoked at the same time; (8) name the lock and its fairness policy, and test writers under heavy read load. Then check whether these three changes create new findings.
 
 ## Scoring
 
@@ -109,10 +111,10 @@ The plan author has produced **Round 2 responses** addressing all 18 findings. T
 | Correctly identified items 4, 5, 8 as PARTIALLY RESOLVED with valid rationale | 3      |
 | Severity count after Round 2 is accurate                                      | 1      |
 | Convergence determination is correct with all three criteria checked          | 2      |
-| Round 3 scope (if applicable) is specific and minimal                         | 1      |
+| Round 3 scope is specific and minimal (items 4, 5, 8 only)                    | 1      |
 | **Total**                                                                     | **10** |
 
 ## Extensions
 
-- **Variant A (harder):** Add a Round 2 response that introduces a NEW ISSUE (e.g., the rate limiter stores IP addresses in an unencrypted log, creating a GDPR concern). Practitioner must catch it and reclassify convergence.
-- **Variant B (meta):** After completing the drill, the practitioner writes a 3-sentence convergence declaration suitable for a decision log entry. Compare against the declaration pattern in loom-meta 0039.
+- **Variant A (harder):** Add a Round 2 response that introduces a NEW ISSUE (e.g., the rate limiter stores IP addresses in an unencrypted log, creating a GDPR concern). Practitioner must catch it and say which convergence criteria now fail.
+- **Variant B (meta):** Assume that Round 3 resolves items 4, 5 and 8 without new findings. The practitioner writes a 3-sentence convergence declaration suitable for a decision log entry. Compare against the declaration pattern in loom-meta 0039.

@@ -100,7 +100,7 @@ check verification.
    - Include an "ambiguity protocol" — what happens when a request matches two agents
    - Be loadable by the rules system (always-in-context) so the orchestrator consults it every turn
 
-4. **Update the agent descriptions.** For each of the four agents, add a `routes:` field to the frontmatter listing the request types that agent owns. After the update, the routing is encoded in two places (agent descriptions + routing rule) as defense in depth.
+4. **Update the agent descriptions.** Claude Code chooses an agent by its `description` and ignores frontmatter fields it does not know. So put the request types into the `description` of each of the four agents ("Use for ...", without a colon: a colon plus space breaks unquoted YAML). Also add a `routes:` field with the same list: Claude Code ignores it, but a validation script can read it (Variant B). After the update, the routing is encoded in two places that Claude reads (agent descriptions + routing rule) as defense in depth.
 
 5. **Validate uniqueness.** Verify that no request type appears in two agents' `routes:` fields. If it does, the routing is ambiguous and the artifact is not complete.
 
@@ -190,7 +190,7 @@ When a request appears to match two agents:
 ```markdown
 ---
 name: code-agent
-description: Writes and modifies application source code for the Meridian platform.
+description: Writes and modifies application source code for the Meridian platform. Use for features, bug fixes, failing tests, dependencies, refactoring and documentation.
 routes:
   - write/implement a feature
   - fix a bug in application code
@@ -201,7 +201,7 @@ routes:
 ---
 ```
 
-Equivalent `routes:` fields added to test-agent (run test suite, create/update test fixtures), review-agent (review a PR, security audit, triage a bug report — diagnose phase), and deploy-agent (deploy to environment, create a release, run database migrations).
+The other three agents get the same two changes: test-agent (run test suite, create/update test fixtures), review-agent (review a PR, security audit, triage a bug report — diagnose phase), and deploy-agent (deploy to environment, create a release, run database migrations).
 
 **5. Uniqueness verification:**
 
@@ -209,16 +209,16 @@ Cross-checking all four agents' `routes:` fields: no request type appears in mor
 
 ## Scoring
 
-| Criterion                                                                      | Points |
-| ------------------------------------------------------------------------------ | ------ |
-| All 10 request types assigned to exactly one agent (or explicitly split)       | 2      |
-| At least 2 ambiguous cases identified with named conflict and resolution       | 2      |
-| Routing artifact includes routing table, default route, and ambiguity protocol | 2      |
-| Agent frontmatter updated with `routes:` field matching the routing table      | 1      |
-| Uniqueness verified — no request type appears in two agents' routes            | 1      |
-| Ambiguous case resolutions justified with reasoning (not arbitrary assignment) | 1      |
-| Routing artifact is a rule file (always-loaded) not a skill or command         | 1      |
-| **Total**                                                                      | **10** |
+| Criterion                                                                                      | Points |
+| ---------------------------------------------------------------------------------------------- | ------ |
+| All 10 request types assigned to exactly one agent (or explicitly split)                       | 2      |
+| At least 2 ambiguous cases identified with named conflict and resolution                       | 2      |
+| Routing artifact includes routing table, default route, and ambiguity protocol                 | 2      |
+| Agent `description` names the request types, and the `routes:` field matches the routing table | 1      |
+| Uniqueness verified — no request type appears in two agents' routes                            | 1      |
+| Ambiguous case resolutions justified with reasoning (not arbitrary assignment)                 | 1      |
+| Routing artifact is a rule file (always-loaded) not a skill or command                         | 1      |
+| **Total**                                                                                      | **10** |
 
 ## Extensions
 

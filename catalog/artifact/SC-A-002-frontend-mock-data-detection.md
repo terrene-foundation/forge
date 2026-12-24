@@ -34,13 +34,13 @@ CO §3.3 (Safety Blindness) is the structural reason: a stub pattern that is inv
 
 ## Evidence walkthrough
 
-- **0047-DECISION-spec-coverage-gate** (NEGATIVE) — The exact failure post-mortem this skill is built to prevent. The kz-engage project passed 11 red team rounds, 94 tests, and 2 clean convergence rounds — and shipped with `generateHourlyOccupancy()` rendering as if it were real data on the carpark page. The post-mortem names the root cause precisely: the validator detected Python stubs but not the JS/TS equivalents. The fix landed across six artifacts (the `/redteam` command, the `/todos` command, the `/implement` command, `validate-workflow.js`, `no-stubs.md`) — Defense in Depth in operation, with the hook-layer detection being the anti-amnesia mechanism the other artifacts cannot replace.
+- **0047-DECISION-spec-coverage-gate** (NEGATIVE) — The exact failure post-mortem this skill is built to prevent. The kz-engage project passed 11 red team rounds, 94 tests, and 2 clean convergence rounds — and shipped with `generateHourlyOccupancy()` rendering as if it were real data on the carpark page. The post-mortem names the root cause precisely: the validator detected Python stubs but not the JS/TS equivalents. The fix landed across six artifacts (the `/redteam` command, the `/todos` command, the `/implement` command, `validate-workflow.js`, `no-stubs.md`, and a skill) — Defense in Depth in operation, with the hook-layer detection being the anti-amnesia mechanism the other artifacts cannot replace.
 
 The polarity is NEGATIVE because the move was missing when the failure shipped; the entry is the post-mortem that established the move. The skill atom's job is to ensure no future practitioner re-derives the lesson from a similar shipment.
 
 ## How to drill it
 
-Hand the practitioner a small Next.js/React project with three pages, all of which appear to render real data. One page calls a real API. One page uses `generateHourly*()` as a synthetic data source. One page uses `Math.random()` for the display values that look like a placeholder gauge. Their task:
+Hand the practitioner a small Next.js/React project with three pages, all of which appear to render real data. One page calls a real API. One page uses `generateHourly*()` functions with `Math.random()` as a synthetic data source. One page renders a hardcoded `MOCK_USERS` constant. Their task:
 
 1. Identify which pages are blocked by the `checkFrontendMockData()` rule and which would pass.
 2. For each blocked page, write the regex that catches it and the import statement / variable name that the regex must match against.

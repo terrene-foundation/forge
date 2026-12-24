@@ -104,24 +104,23 @@ def admin_force_execute(request):
 
 3. **Write a PDP test** that verifies a blocked verdict is returned for an out-of-envelope action — without triggering any execution side effects. The test must prove that the PDP can be tested in complete isolation from the PEP.
 
-4. **Audit the call sites.** Identify which call site bypasses the PEP entirely. Propose a fix that makes bypass structurally impossible (not just "add a check").
+4. **Audit the call sites.** Identify which call site bypasses the PEP entirely. Propose a fix that prevents every bypass, also in future code, and that a test can check (not just "add a check" to this endpoint).
 
 ## Model Answer
 
 **1. PDP/PEP boundary in the merged function:**
 
 ```
-authorize_and_execute()
+authorize_and_execute()      (line numbers of authorize.py)
 │
-├── Lines 1-25: POLICY DECISION POINT (PDP)
-│   ├── Check 1: vacancy status → should produce BLOCKED verdict
-│   ├── Check 2: financial envelope → should produce BLOCKED verdict
-│   ├── Check 3: temporal window → should produce BLOCKED verdict
-│   ├── Check 4: blocked actions list → should produce BLOCKED verdict
-│   └── Check 5: compartment access → should produce BLOCKED verdict
+├── Lines 12-46: checks 1-5, decision and enforcement mixed
+│   ├── the condition of each check        → POLICY DECISION (PDP)
+│   │   vacancy, financial limit, temporal window,
+│   │   blocked actions, compartment: each could produce a BLOCKED verdict
+│   └── each `raise GovernanceError(...)`  → ENFORCEMENT (PEP): it blocks
 │
-└── Line 27: POLICY ENFORCEMENT POINT (PEP)
-    └── _execute_action() → the actual side effect
+└── Line 49: `return _execute_action(...)` → ENFORCEMENT (PEP): it allows,
+                                             and the side effect happens here
 ```
 
 The merge pathology: the PDP communicates its decision via raised exceptions (GovernanceError) rather than a returned data structure. This means the only way to observe the PDP's decision is to catch the exception — there is no inspectable verdict object. The PDP and PEP are coupled by control flow (exception vs fall-through), not by a data contract (verdict object).
@@ -246,17 +245,20 @@ class PolicyDecider:
 ```python
 # governance/enforcer.py
 
+import logging
 from typing import Any
 from governance.verdict import Verdict, VerdictType
 
 class Enforcer:
     """Consumes a Verdict and either executes, holds, or blocks. The ONLY
-    call site for _execute_action in the entire codebase."""
+    place that calls the executor."""
 
     def __init__(self, executor):
         self._executor = executor
 
     def enforce(self, verdict: Verdict, action: str, context: dict) -> dict[str, Any]:
+        if verdict.action != action:
+            raise ValueError(f"Verdict is for '{verdict.action}', not '{action}'")
         match verdict.type:
             case VerdictType.AUTO_APPROVED:
                 result = self._executor(action, context)
@@ -281,8 +283,8 @@ class Enforcer:
                 }
 
     def _log_for_review(self, verdict: Verdict) -> None:
-        # Structured audit log for async human review
-        pass
+        # A human reads this log later
+        logging.getLogger("governance.review").warning("flagged: %s", verdict)
 ```
 
 **3. PDP isolation test:**
@@ -354,9 +356,9 @@ The test proves PDP isolation: `PolicyDecider` is instantiated without any refer
 
 The admin override is the textbook PEP bypass. It calls `_execute_action` directly, skipping all five governance checks. The comment "We trust admins" encodes a policy decision in prose rather than in the PDP.
 
-**Structural fix — make bypass impossible:**
+**Structural fix — one way in, guarded by a test:**
 
-Make `_execute_action` private to the `Enforcer` — it is injected via the constructor and cannot be imported or called from anywhere else. The admin endpoint must go through the Enforcer like every other call site:
+Move `_execute_action` into its own module and give it to the `Enforcer` through the constructor. Only the startup code imports it. The admin endpoint must go through the Enforcer like every other call site:
 
 ```python
 # Refactored admin endpoint
@@ -369,20 +371,37 @@ def admin_force_execute(request):
 
 The admin's wide authority is expressed through the admin role's envelope (high financial limits, all compartments, no blocked actions) — not through bypassing the governance system. If the admin truly needs to override a block, the PDP should have a `VerdictType.HELD` path where the admin provides explicit justification that is recorded in the audit trail, not a silent bypass.
 
-The structural guarantee: `_execute_action` is passed to `Enforcer.__init__` and is not importable from any other module. A `grep` for `_execute_action` should return exactly one hit (the Enforcer constructor). Any additional hit is a bypass. This matches the atom's guidance: "grep for every call site of the governed operation and verify that each one passes through a PEP."
+Python cannot forbid an import, so a test guards the rule. This example assumes that the code is in `src/`:
+
+```python
+from pathlib import Path
+
+ALLOWED = {"src/governance/executor.py", "src/main.py"}  # definition, startup
+
+
+def test_only_startup_code_uses_the_executor():
+    users = {
+        path.as_posix()
+        for path in Path("src").rglob("*.py")
+        if "_execute_action" in path.read_text()
+    }
+    assert users <= ALLOWED, f"Bypass: {users - ALLOWED}"
+```
+
+Any other file that names `_execute_action` is a bypass, and the test fails. This automates the atom's guidance: "grep for every call site of the governed operation and verify that each one passes through a PEP." One more change follows from the refactoring: `enforce` returns a blocked verdict and does not raise an error, so the API endpoint and the batch processor must read the returned `verdict` and must not report success for a blocked action.
 
 ## Scoring
 
-| Criterion                                                                             | Points |
-| ------------------------------------------------------------------------------------- | ------ |
-| PDP/PEP boundary correctly identified (checks 1-5 = PDP, `_execute_action` = PEP)     | 1      |
-| PDP returns a data structure (Verdict), not a raised exception                        | 2      |
-| Verdict type has all four outcomes (auto-approved, flagged, held, blocked)            | 1      |
-| PEP handles all four verdict types with distinct behaviour                            | 1      |
-| PDP test demonstrates zero side effects (no executor instantiated or imported)        | 2      |
-| Admin bypass identified as ungoverned call site                                       | 1      |
-| Fix is structural (executor only accessible through Enforcer), not just "add a check" | 2      |
-| **Total**                                                                             | **10** |
+| Criterion                                                                                                       | Points |
+| --------------------------------------------------------------------------------------------------------------- | ------ |
+| PDP/PEP boundary correctly identified (the conditions of checks 1-5 = PDP; `raise` and `_execute_action` = PEP) | 1      |
+| PDP returns a data structure (Verdict), not a raised exception                                                  | 2      |
+| Verdict type has all four outcomes (auto-approved, flagged, held, blocked)                                      | 1      |
+| PEP handles all four verdict types with distinct behaviour                                                      | 1      |
+| PDP test demonstrates zero side effects (no executor instantiated or imported)                                  | 2      |
+| Admin bypass identified as ungoverned call site                                                                 | 1      |
+| Fix is structural (one module may import the executor, and a test guards it), not just "add a check"            | 2      |
+| **Total**                                                                                                       | **10** |
 
 ## Extensions
 

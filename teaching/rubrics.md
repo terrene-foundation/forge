@@ -156,7 +156,7 @@ Use these rubrics when:
 
 **Novice**: Adds frontend mock data patterns to an advisory rule file and stops there, leaving detection probabilistic — the model reads the rule most of the time and ignores it sometimes — so mock data ships when the rule is not loaded or the context window overflows.
 **Developing**: Extends the detection to the hook layer when instructed but does not independently recognize that detection in only one layer (rule OR hook) is the failure mode, and that defense in depth (rule + hook + command-step) is required.
-**Proficient**: Independently extends no-stubs detection to catch JS/TS frontend equivalents (MOCK*\*, FAKE*\_, DUMMY\_\_, SAMPLE\__ constants; generate_() and mock\*() functions; Math.random() for display values) at the hook layer as a BLOCK (not warn), with regex specificity that avoids false positives on legitimate utilities like generateUUID().
+**Proficient**: Independently extends no-stubs detection to catch JS/TS frontend equivalents (`MOCK_*`, `FAKE_*`, `DUMMY_*`, `SAMPLE_*` constants; `generate*()` and `mock*()` functions; `Math.random()` for display values) at the hook layer as a BLOCK (not warn), with regex specificity that avoids false positives on legitimate utilities like generateUUID().
 **Advanced**: Composes detection with SC-A-003 (defense-in-depth codification) to land the fix across rule + hook + command-step simultaneously, and with SC-A-006 (negative tests for deny-by-default) to verify the deny path with real mock-data examples, producing a detection stack that no single-layer failure can bypass.
 
 ### SC-A-003 — Defense-in-depth codification across multiple artifact locations
@@ -177,7 +177,7 @@ Use these rubrics when:
 
 **Novice**: Defaults all fields to `pub` for convenience during initial implementation, intending to tighten visibility later — which never arrives because the struct works, callers read fields they need, and the security boundary remains invisible until a red team or attacker discovers unrestricted mutation.
 **Developing**: Makes security-sensitive fields private when prompted but does not independently design an approved-mutation path (constructor or builder) or write tests that demonstrate both the bypass (if public) and the fix (if private).
-**Proficient**: Independently defaults every field on signed or governance-chain structs to private with read-only accessors, provides a single approved-mutation constructor path, and writes both a bypass test (clone, flip revocation, confirm chain accepts) and a fix test (confirm chain rejects the modified record).
+**Proficient**: Independently defaults every field on signed or governance-chain structs to private with read-only accessors, provides a single approved-mutation constructor path, and writes both a bypass test (accept the record, widen the scope on a clone, confirm a later check grants it) and a fix test (confirm the field cannot be set).
 **Advanced**: Composes encapsulation with SC-A-003 (defense-in-depth codification) to ensure signature verification and chain validation are independent enforcement surfaces alongside struct visibility, and with SC-P-010 (timing race condition red team) to check for timing side-channels in signature verification.
 
 ### SC-A-006 — Negative tests for deny-by-default
@@ -197,7 +197,7 @@ Use these rubrics when:
 ### SC-A-008 — Rule classification — critical vs advisory
 
 **Novice**: Classifies rules by importance rather than by failure consequence — labeling a code-style rule as critical (consuming hook complexity) and a no-secrets rule as advisory (leaving it probabilistic) — which is exactly backwards because style drift is correctable in review while secret leakage is irreversible.
-**Developing**: Classifies rules by failure consequence when prompted but does not independently use ablation data from SC-P-002 to distinguish model-native rules (advisory candidates) from load-bearing rules (critical candidates).
+**Developing**: Classifies rules by failure consequence when prompted but does not independently use ablation data from SC-P-002 to decide how much rule text the model needs.
 **Proficient**: Independently classifies every rule as critical (deterministic hook enforcement, irreversible failure mode) or advisory (probabilistic instruction-following, tolerable deviation), using ablation data to ground the classification and naming the enforcement mechanism for each critical rule.
 **Advanced**: Extends classification across multiple models by composing with SC-P-022 (cross-model gap reading) to recognize that a rule advisory for Claude may be critical for MiniMax, and feeds classification results into SC-A-009 (progressive disclosure architecture) to determine which level of the 4-level hierarchy each rule occupies.
 
@@ -224,7 +224,7 @@ Use these rubrics when:
 
 ### SC-A-012 — Author CLAUDE.md as the Layer 2 master directive
 
-**Novice**: Treats CLAUDE.md as a documentation file for human readers — with prose paragraphs, copy-pasted rule summaries "for convenience," and no index of subordinate artifacts — producing a directive that is both too long (restated rules waste tokens) and too incomplete (missing artifact pointers mean the agent never discovers skills and commands).
+**Novice**: Treats CLAUDE.md as a documentation file for human readers — with prose paragraphs, copy-pasted rule summaries "for convenience," and no index of subordinate artifacts — producing a directive that is both too long (restated rules waste tokens) and too incomplete (missing artifact pointers mean the agent does not know when to use which skill or command).
 **Developing**: Removes restated rules from CLAUDE.md when prompted but does not independently audit whether the directive correctly names the repo's identity, lists absolute directives, classifies rules, and indexes all subordinate artifacts.
 **Proficient**: Independently authors CLAUDE.md as a machine-readable master directive under 200 lines that names the repo identity, lists absolute directives, classifies rules as CO-general vs COC-specific, indexes all subordinate artifacts by purpose without restating their content, and earns every line against the always-in-context token budget.
 **Advanced**: Composes master directive authoring with SC-A-009 (progressive disclosure) to ensure CLAUDE.md is level 1 of the 4-level hierarchy pointing to the correct subordinate levels, and with SC-P-019 (cold-start continuity) to include workspace-state references that enable session continuity.

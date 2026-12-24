@@ -35,7 +35,7 @@ CO §3.3 (Safety Blindness) is the structural reason: a stub pattern that is inv
 
 ## Evidence walkthrough
 
-- **0047-DECISION-spec-coverage-gate** (NEGATIVE) — The exact failure post-mortem this skill is built to prevent. The kz-engage project passed 11 red team rounds, 94 tests, and 2 clean convergence rounds — and shipped with `generateHourlyOccupancy()` rendering as if it were real data on the carpark page. The post-mortem names the root cause precisely: the validator detected Python stubs but not the JS/TS equivalents. The fix landed across six artifacts (the `/redteam` command, the `/todos` command, the `/implement` command, `validate-workflow.js`, `no-stubs.md`) — Defense in Depth in operation, with the hook-layer detection being the anti-amnesia mechanism the other artifacts cannot replace.
+- **0047-DECISION-spec-coverage-gate** (NEGATIVE) — The exact failure post-mortem this skill is built to prevent. The kz-engage project passed 11 red team rounds, 94 tests, and 2 clean convergence rounds — and shipped with `generateHourlyOccupancy()` rendering as if it were real data on the carpark page. The post-mortem names the root cause precisely: the validator detected Python stubs but not the JS/TS equivalents. The fix landed across six artifacts (the `/redteam` command, the `/todos` command, the `/implement` command, `validate-workflow.js`, `no-stubs.md`, and a skill) — Defense in Depth in operation, with the hook-layer detection being the anti-amnesia mechanism the other artifacts cannot replace.
 
 The polarity is NEGATIVE because the move was missing when the failure shipped; the entry is the post-mortem that established the move. The skill atom's job is to ensure no future practitioner re-derives the lesson from a similar shipment.
 

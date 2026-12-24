@@ -9,7 +9,7 @@ time_box_minutes: 15
 
 ## Setup
 
-The practitioner receives a working directory containing 10 CC artifact files drawn from a real COC template repository. The files are a mix of rules, agents, and skills, presented as plain filenames with no directory context -- the practitioner does not know whether each file originally lived in a global or variant directory. The files are:
+The practitioner receives a list of 10 CC artifacts drawn from a real COC template repository: rules, agents, and skills, with no directory context -- the practitioner does not know whether each file originally lived in a global or variant directory. **First cover the text after each `--`.** The name is what you see first; the text after it stands for the content of the file. The artifacts are:
 
 1. `zero-tolerance.md` -- a rule demanding no stubs, no placeholders, fix what you find
 2. `connection-pool.md` -- a rule prescribing Kailash DataFlow connection pool patterns
@@ -28,15 +28,15 @@ The practitioner also receives a one-page reference sheet containing:
 - The single-sentence test: **"Does this rule apply if the user is NOT using Kailash?"** YES means global. NO means variant.
 - A note that subsidiary tests (language specificity, tier membership, project-locality) apply only after the primary test resolves.
 
-An answer key is available from journal entry `0012-DECISION-core-vs-plugin-classification` (kaizen-cli-rs), which contains the full classification table for 19 rules, ~30 agents, and ~38 skill directories with disposition and rationale for each.
+The answer key is the table in the Model Answer below. It follows a journal entry that is not public.
 
 ## Task
 
 1. For each of the 10 artifacts, write down your classification (GLOBAL or VARIANT) within 30 seconds. Cite the single-sentence test explicitly: state the counterfactual ("If the user is not using Kailash, does this rule still apply?") and record the answer.
-2. After classifying all 10 from the name alone, open each file and read its content.
-3. For any artifact where reading the content changes your classification, write one sentence explaining why your first instinct was wrong. Was it a content surprise, or did you apply a secondary test (file size, apparent author, sync convenience, directory association) before the primary test?
+2. After classifying all 10 from the name alone, uncover the text after each `--` and read it.
+3. For any artifact where the text changes your classification, write one sentence explaining why your first instinct was wrong. Was it a content surprise, or did you apply a secondary test (file size, apparent author, sync convenience, directory association) before the primary test?
 4. Produce a final table with columns: Artifact, Initial Classification, Final Classification, Rationale.
-5. Compare your final table against the answer key from `0012-DECISION-core-vs-plugin-classification`. Count how many you got right. For any disagreement, write one sentence on what the answer key's reasoning teaches you.
+5. Compare your final table against the Model Answer. Count how many you got right. For any disagreement, write one sentence on what the answer key's reasoning teaches you.
 
 ## Model Answer
 
@@ -55,7 +55,7 @@ The correct classifications, derived from journal entry 0012 and the single-sent
 | `communication.md`        | GLOBAL         | Outcome-focused language, plain language for non-coders -- applies to any project communication.                     |
 | `trust-plane-security.md` | VARIANT        | Trust-plane crate patterns are Kailash-specific cryptographic constructs. Without Kailash, there is no trust plane.  |
 
-Final score: 6 GLOBAL, 4 VARIANT. The journal entry 0012 achieved a similar partition across the full artifact set: 19 CORE rules vs 10 PLUGIN rules, with a 42% token-budget saving from the classification.
+Final score: 5 GLOBAL, 5 VARIANT. The journal entry 0012 achieved a similar partition across the full artifact set: a 42% token-budget saving came from the classification.
 
 ## Scoring
 
@@ -84,7 +84,7 @@ Give the points for a criterion only if the answer passes it. The list explains 
 
 ## Extensions
 
-1. **Ambiguous-case gauntlet.** Add 5 deliberately ambiguous artifacts where the classification is non-obvious: `e2e-god-mode.md` (Playwright patterns -- universal or Kailash-specific?), `cc-artifacts.md` (Claude Code quality -- universal to CC but not to non-CC projects), `cross-sdk-inspection.md` (cross-SDK alignment -- Terrene governance or Kailash-specific?). The practitioner must write a 2-sentence justification for each, and the drill leader reviews whether the reasoning follows the primary test or shortcuts to intuition.
+1. **Ambiguous-case gauntlet.** Add 3 deliberately ambiguous artifacts where the classification is non-obvious: `e2e-god-mode.md` (Playwright patterns -- universal or Kailash-specific?), `cc-artifacts.md` (Claude Code quality -- universal to CC but not to non-CC projects), `cross-sdk-inspection.md` (cross-SDK alignment -- Terrene governance or Kailash-specific?). The practitioner must write a 2-sentence justification for each, and the drill leader reviews whether the reasoning follows the primary test or shortcuts to intuition.
 
 2. **Post-hoc reclassification under pressure.** Give the practitioner the full 43-directory skill listing from journal entry 0048 (Gate 1 rs variant classification). They have 15 minutes to classify all 43 using the single-sentence test, simulating the real Gate 1 review pressure. Score on whether they maintain the primary-test-first discipline under time pressure or revert to shortcut heuristics. The answer key from the journal entry records that only 2 of 43 directories actually needed upstreaming as new rs variants.
 

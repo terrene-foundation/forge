@@ -16,24 +16,25 @@ The practitioner receives a git repository (`acme-platform`) with the following 
 ```
 acme-platform/
 ├── src/
-│   ├── __init__.py
-│   ├── auth/
-│   │   ├── __init__.py
-│   │   ├── middleware.py      # 180 lines — session validation, CORS, rate limiting
-│   │   └── providers.py       # 90 lines — OAuth, API key providers
-│   ├── billing/
-│   │   ├── __init__.py
-│   │   ├── invoices.py        # 120 lines — invoice generation
-│   │   └── subscriptions.py   # 150 lines — plan management
-│   └── shared/
-│       ├── __init__.py        # re-exports from config.py and logging.py
-│       ├── config.py          # 40 lines — env-based configuration
-│       └── logging.py         # 30 lines — structured logger setup
+│   └── acme_platform/
+│       ├── __init__.py
+│       ├── auth/
+│       │   ├── __init__.py
+│       │   ├── middleware.py      # 180 lines — session validation, CORS, rate limiting
+│       │   └── providers.py       # 90 lines — OAuth, API key providers
+│       ├── billing/
+│       │   ├── __init__.py
+│       │   ├── invoices.py        # 120 lines — invoice generation
+│       │   └── subscriptions.py   # 150 lines — plan management
+│       └── shared/
+│           ├── __init__.py        # re-exports from config.py and logging.py
+│           ├── config.py          # 40 lines — env-based configuration
+│           └── logging.py         # 30 lines — structured logger setup
 ├── tests/
 │   ├── conftest.py            # 60 lines — shared fixtures (db, client, auth headers)
 │   ├── test_auth.py
 │   └── test_billing.py
-├── pyproject.toml
+├── pyproject.toml             # package "acme-platform", source folder src/
 └── .git/
 ```
 
@@ -45,7 +46,7 @@ Three open issues need resolution:
 
 **Issue #67** — `auth/providers.py` + `billing/invoices.py`: API key provider doesn't propagate tenant ID to invoice headers. Fix: thread tenant context through both modules. Touches `providers.py`, `invoices.py`, `conftest.py` (new tenant fixture), `test_auth.py`, and `test_billing.py`.
 
-Note: Issues #41 and #67 both touch `test_auth.py`. Issues #52 and #67 both touch `test_billing.py` and `shared/__init__.py` or `conftest.py`. No pair of issues is file-disjoint.
+Note: compare the file lists of the three issues pair by pair before you plan. Some pairs share files, and some do not.
 
 ## Task
 
@@ -69,7 +70,7 @@ Write the merge sequence (which branch merges first, second, third) and the comm
 
 **Part 1 — Sequential baseline:**
 
-Sequential order: #41 (rate limiter, self-contained) then #52 (proration, no auth dependency) then #67 (tenant threading, touches both domains). Estimated wall-clock: 3 x 15 = **45 minutes sequential**. Conflict points in sequential mode: #67 must resolve after #41 because both modify `test_auth.py` — if #67 runs before #41's changes land, its `test_auth.py` edits are against the pre-fix state and will need rework when #41's TTL cache changes the test fixture setup. Similarly, #67 and #52 both touch `conftest.py`/`shared/__init__.py`.
+Sequential order: #41 (rate limiter, self-contained) then #52 (proration, no auth dependency) then #67 (tenant threading, touches both domains). Estimated wall-clock: 3 x 15 = **45 minutes sequential**. Conflict points in sequential mode: #67 must resolve after #41 because both modify `test_auth.py` — if #67 runs before #41's changes land, its `test_auth.py` edits are against the pre-fix state and will need rework when #41's TTL cache changes the test fixture setup. Similarly, #67 and #52 both touch `test_billing.py`. #41 and #52 share no file.
 
 **Part 2 — Worktree setup:**
 
@@ -79,42 +80,29 @@ git worktree add ../acme-agent-41 -b fix/issue-41
 git worktree add ../acme-agent-52 -b fix/issue-52
 git worktree add ../acme-agent-67 -b fix/issue-67
 
-# Set up isolated Python environments per worktree
-cd ../acme-agent-41
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-# CRITICAL: override PYTHONPATH so imports resolve to THIS worktree
-export PYTHONPATH="$(pwd)/src:$PYTHONPATH"
-python -c "import acme_platform; print(acme_platform.__file__)"
-# Expected: /path/to/acme-agent-41/src/acme_platform/__init__.py
-
-# Repeat for agent-52 and agent-67
-cd ../acme-agent-52
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-export PYTHONPATH="$(pwd)/src:$PYTHONPATH"
-
-cd ../acme-agent-67
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-export PYTHONPATH="$(pwd)/src:$PYTHONPATH"
+# Give each worktree its own Python environment, then verify it
+for n in 41 52 67; do
+  (
+    cd "../acme-agent-$n"
+    python -m venv .venv
+    .venv/bin/pip install -e ".[dev]"
+    .venv/bin/python -c "import acme_platform; print(acme_platform.__file__)"
+  )
+done
+# Expected: three different paths, for example
+# /path/to/acme-agent-41/src/acme_platform/__init__.py
 ```
 
-The PYTHONPATH override is essential. Without it, `pip install -e .` links the editable install to whichever worktree ran it last, and all three agents resolve imports to the same copy — defeating isolation. The journal evidence (kailash-py gh-issues 0008) documents this exact lesson: agents need PYTHONPATH overrides to use worktree files instead of the editable-installed main repo.
+The separate `.venv` is the essential part. An editable install (`pip install -e .`) points to one source folder per environment. If all three agents share one environment, all of them import the same copy, and isolation is lost. In that case each agent must set `PYTHONPATH` to its own `src/` folder: `export PYTHONPATH="$(pwd)/src"`. The journal evidence (kailash-py gh-issues 0008) documents this case: the agents shared an editable install of the main repo.
 
 **Part 3 — Conflict resolution plan:**
 
-| File                 | Conflicting branches                 | Resolution strategy                                                                                                                                   |
-| -------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test_auth.py`       | fix/issue-41 + fix/issue-67          | Both add test cases — concatenate both sets of new tests, keeping the TTL cache fixture from #41 and the tenant fixture from #67.                     |
-| `test_billing.py`    | fix/issue-52 + fix/issue-67          | Both add test cases — concatenate, ensure both the proration assertions and the tenant-header assertions are present.                                 |
-| `conftest.py`        | fix/issue-52 + fix/issue-67          | Both add new fixtures — merge both fixtures into the file; no logical overlap since one adds `proration_fixture` and the other adds `tenant_fixture`. |
-| `shared/__init__.py` | fix/issue-52 (possibly fix/issue-67) | Accept both re-exports — simple line addition.                                                                                                        |
+| File              | Conflicting branches        | Resolution strategy                                                                                                               |
+| ----------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `test_auth.py`    | fix/issue-41 + fix/issue-67 | Both add test cases — concatenate both sets of new tests, keeping the TTL cache fixture from #41 and the tenant fixture from #67. |
+| `test_billing.py` | fix/issue-52 + fix/issue-67 | Both add test cases — concatenate, ensure both the proration assertions and the tenant-header assertions are present.             |
 
-Files that will NOT conflict: `middleware.py` (#41 only), `subscriptions.py` (#52 only), `providers.py` (#67 only), `invoices.py` (#67 only).
+Files that will NOT conflict, because only one branch changes them: `middleware.py` (#41), `subscriptions.py` and `shared/__init__.py` (#52), `providers.py`, `invoices.py` and `conftest.py` (#67). #41 and #52 are file-disjoint.
 
 **Part 4 — Merge execution:**
 
@@ -127,25 +115,26 @@ git merge fix/issue-41      # Rate limiter — touches middleware.py, test_auth.
 # No conflicts expected (first merge)
 
 # Merge the next branch
-git merge fix/issue-52       # Proration — touches subscriptions.py, test_billing.py, conftest.py, shared/__init__.py
+git merge fix/issue-52       # Proration — touches subscriptions.py, test_billing.py, shared/__init__.py
 # No conflicts expected (no file overlap with #41)
 
 # Merge the cross-cutting branch last
 git merge fix/issue-67       # Tenant threading — touches providers.py, invoices.py, conftest.py, test_auth.py, test_billing.py
-# CONFLICTS EXPECTED in: test_auth.py, test_billing.py, conftest.py
+# CONFLICTS EXPECTED in: test_auth.py, test_billing.py
 # Resolve each by accepting both sides' additions
 
 # After resolution
-git add tests/conftest.py tests/test_auth.py tests/test_billing.py
+git add tests/test_auth.py tests/test_billing.py
 git commit -m "fix: merge issue-67 tenant threading with resolved test conflicts"
 
 # Run full test suite to verify
 pytest tests/ -v
 
-# Clean up worktrees
-git worktree remove ../acme-agent-41
-git worktree remove ../acme-agent-52
-git worktree remove ../acme-agent-67
+# Clean up worktrees. First check that no work is left in them (git status).
+# --force is needed because the .venv folders are untracked files.
+git worktree remove --force ../acme-agent-41
+git worktree remove --force ../acme-agent-52
+git worktree remove --force ../acme-agent-67
 ```
 
 Merge order rationale: the cross-cutting branch (#67) goes last because it shares files with both other branches. Merging it first would force two subsequent merges to resolve against #67's changes. Merging it last concentrates all conflict resolution into a single step, where the practitioner has both #41's and #52's final state visible. The journal evidence (loom-meta 0025) records the same principle: the most cross-cutting work merges last so that conflict resolution is a single, focused pass rather than distributed across multiple merges.
@@ -154,16 +143,16 @@ Wall-clock for parallel execution: ~15 minutes (all three agents run simultaneou
 
 ## Scoring
 
-| Criterion                                                                                  | Points |
-| ------------------------------------------------------------------------------------------ | ------ |
-| Sequential baseline correctly identifies file overlaps between all three issue pairs       | 1      |
-| Worktree creation commands are correct (`git worktree add` with `-b` flag, distinct paths) | 2      |
-| PYTHONPATH override present and justified (not just `pip install -e .` alone)              | 2      |
-| Isolation verification step included (import path check per worktree)                      | 1      |
-| Conflict prediction identifies the correct files (test_auth, test_billing, conftest)       | 1      |
-| Merge ordering places the cross-cutting branch last with stated rationale                  | 2      |
-| Worktree cleanup commands present (`git worktree remove`)                                  | 1      |
-| **Total**                                                                                  | **10** |
+| Criterion                                                                                                                               | Points |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Sequential baseline checks all three issue pairs and finds two overlaps (#41/#67, #52/#67)                                              | 1      |
+| Worktree creation commands are correct (`git worktree add` with `-b` flag, distinct paths)                                              | 2      |
+| Isolated imports per worktree, with the reason: one environment per worktree, or a `PYTHONPATH` override when the environment is shared | 2      |
+| Isolation verification step included (import path check in all three worktrees)                                                         | 1      |
+| Conflict prediction identifies the correct files (test_auth, test_billing) and no others                                                | 1      |
+| Merge ordering places the cross-cutting branch last with stated rationale                                                               | 2      |
+| Worktree cleanup commands present (`git worktree remove`)                                                                               | 1      |
+| **Total**                                                                                                                               | **10** |
 
 ## Extensions
 

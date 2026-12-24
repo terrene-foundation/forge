@@ -13,7 +13,9 @@ application: [COC]
 
 The practitioner receives a minimal RBAC (Role-Based Access Control) middleware implementation in Python. The middleware protects API routes by checking whether the authenticated user's role has permission to access the requested route.
 
-**Implementation (22 lines):**
+**Stop here and do Task 1 first.** Scroll past the code. For the test you need only this: `RBACMiddleware(app, route_permissions, deny_by_default=True)` creates the middleware; `await middleware(request)` returns a response with a `.status`; `make_request(path=..., role=...)` creates a request; `assert_log_contains(level=..., route=..., role=..., message_contains=...)` checks the log; `mock_app` is an app that always answers 200. `route_permissions` maps a route to its allowed roles, for example `{"/api/users": ["admin", "manager"]}`. Then come back and read on.
+
+**Implementation (23 lines):**
 
 ```python
 class RBACMiddleware:
@@ -53,7 +55,7 @@ route_permissions = {
 
 The middleware has the **kailash-rs 0002 bug**: both branches of the `deny_by_default` flag execute identical code — they both pass the request through to the inner app. The `deny_by_default = True` branch should deny the request, but it does not. Any route not listed in `route_permissions` (e.g., `/api/admin/settings`) is accessible to any authenticated user regardless of role.
 
-The practitioner also has access to a test file with 4 existing positive tests:
+The practitioner also has access to a test file with 4 existing tests (three positive, one negative):
 
 ```python
 def test_admin_can_access_users():
@@ -73,7 +75,7 @@ def test_viewer_can_access_public():
     ...
 ```
 
-All 4 existing tests pass. The bug is invisible to positive testing because every test exercises a mapped route.
+All 4 existing tests pass. The bug stays invisible because every test, also the negative one, uses a mapped route.
 
 ## Task
 
@@ -85,14 +87,15 @@ All 4 existing tests pass. The bug is invisible to positive testing because ever
 
 4. Write a second negative test for a different deny scenario: an **unknown role** (e.g., `"intern"`) accessing a mapped route (`/api/users`) where `"intern"` is not in the allowed roles list. Predict whether this test passes or fails against the original implementation.
 
-5. Explain why the 4 existing positive tests could not have caught this bug, and state the general principle about negative testing for deny-by-default enforcement.
+5. Explain why the 4 existing tests could not have caught this bug, and state the general principle about negative testing for deny-by-default enforcement.
 
 ## Model Answer
 
 **1. Negative test (written before reading the implementation):**
 
 ```python
-def test_unmapped_route_denied_when_deny_by_default():
+@pytest.mark.asyncio  # needs: import pytest, and the package pytest-asyncio
+async def test_unmapped_route_denied_when_deny_by_default():
     """An unmapped route must return 403 when deny_by_default is True."""
     middleware = RBACMiddleware(
         app=mock_app,
@@ -117,7 +120,7 @@ def test_unmapped_route_denied_when_deny_by_default():
     )
 ```
 
-**2. Prediction:** The test **fails**. The implementation's `deny_by_default = True` branch (line 20) executes `return await self.app(request)` — it passes the request through instead of denying it. The response status will be 200 (or whatever the inner app returns), not 403. No denial log entry is written because the denial code path is never reached.
+**2. Prediction:** The test **fails**. The implementation's `deny_by_default = True` branch (line 21) executes `return await self.app(request)` — it passes the request through instead of denying it. The response status will be 200 (or whatever the inner app returns), not 403. No denial log entry is written because the denial code path is never reached.
 
 **3. Fix:**
 
@@ -136,7 +139,8 @@ The fix changes only the `deny_by_default = True` branch to return a 403 respons
 **4. Second negative test:**
 
 ```python
-def test_unknown_role_denied_on_mapped_route():
+@pytest.mark.asyncio
+async def test_unknown_role_denied_on_mapped_route():
     """A role not in the allowed list for a mapped route must return 403."""
     middleware = RBACMiddleware(
         app=mock_app,
@@ -156,11 +160,11 @@ def test_unknown_role_denied_on_mapped_route():
 
 This is important: the second test confirms that the mapped-route deny path works correctly, isolating the bug to the unmapped-route path. A practitioner who only writes the second test would miss the actual vulnerability.
 
-**5. Why positive tests cannot catch this bug:**
+**5. Why the existing tests cannot catch this bug:**
 
-The 4 existing tests exercise only mapped routes (`/api/users`, `/api/reports`, `/api/public`). Every test input is a route that exists in `route_permissions`. The unmapped-route branch (the `else` clause) is never executed by any positive test. Line coverage metrics would show the `else` branch as uncovered, but in practice, coverage is often measured at the function level, and the function has high coverage because the `if` branch is well-exercised.
+The 4 existing tests exercise only mapped routes (`/api/users`, `/api/reports`, `/api/public`). Every test input is a route that exists in `route_permissions`. The unmapped-route branch (the `else` clause) is never executed by any of them. Line coverage metrics would show the `else` branch as uncovered, but in practice, coverage is often measured at the function level, and the function has high coverage because the `if` branch is well-exercised.
 
-**General principle:** A deny-by-default enforcement point has two distinct code paths — the mapped path (where permissions are checked) and the unmapped path (where the default policy applies). Positive tests exercise the mapped path. Only negative tests — tests with inputs the enforcement has never seen — exercise the unmapped path. If the unmapped path is the one with the bug, no amount of positive testing will detect it. The standing rule: every enforcement point with deny semantics must have at least one test that exercises the deny path with an input the enforcement has never seen.
+**General principle:** A deny-by-default enforcement point has two distinct code paths — the mapped path (where permissions are checked) and the unmapped path (where the default policy applies). Tests with known routes exercise only the mapped path, even when they expect a denial. Only a test with an input the enforcement has never seen exercises the unmapped path. The standing rule: every enforcement point with deny semantics must have at least one test that exercises the deny path with an input the enforcement has never seen.
 
 ## Scoring
 
@@ -171,7 +175,7 @@ The 4 existing tests exercise only mapped routes (`/api/users`, `/api/reports`, 
 | Correct prediction that the test fails, with the specific reason (both branches execute identical code)                           | 1      |
 | Fix changes only the `deny_by_default = True` branch, not both branches                                                           | 2      |
 | Second negative test correctly targets a different deny scenario (unknown role on mapped route) with correct pass/fail prediction | 1      |
-| Explanation of why positive tests cannot catch the bug references the mapped/unmapped path distinction                            | 2      |
+| Explanation of why the existing tests cannot catch the bug references the mapped/unmapped path distinction                        | 2      |
 | **Total**                                                                                                                         | **10** |
 
 ## Extensions

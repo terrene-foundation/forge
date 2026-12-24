@@ -30,7 +30,9 @@ The practitioner has already narrowed the bug to the Nexus `DurableWorkflowServe
 - The same middleware architecture exists in the Kailash Rust SDK (`kailash-rs`), which uses the same dedup fingerprint algorithm.
 - A local workaround exists: set `enable_durability=False` in the server configuration, which disables the dedup layer entirely.
 
-**SDK source confirmation (provided as reference):**
+**This is a past case.** The bug is fixed in current releases (in `kailash` 2.65.0, the fingerprint includes the request body), and file names and code below are simplified. Write all issues as drafts in a text file; do not post them. Use the original numbers: kailash-py#175 and kailash-rs#110.
+
+**SDK source confirmation (provided as reference, state at that time):**
 
 - `kailash-nexus/src/server/durable.py`, line 87: `fingerprint = hash(f"{request.method}:{request.path}")` — body is not included.
 - `kailash-rs/nexus/src/server/durable.rs`, line 112: `let fingerprint = hash(&format!("{}:{}", method, path));` — same algorithm, same bug.
@@ -41,9 +43,9 @@ The practitioner has already narrowed the bug to the Nexus `DurableWorkflowServe
 
 2. **File the upstream issue against the Python SDK.** Draft a GitHub issue for `terrene-foundation/kailash-py` that includes: (a) a title following conventional format, (b) steps to reproduce, (c) expected vs actual behaviour, (d) root cause analysis pointing to the specific file and line, and (e) a proposed fix (include request body hash in the fingerprint).
 
-3. **Check the other SDK.** The practitioner knows the Rust SDK uses the same algorithm. File a second GitHub issue against `esperie/kailash-rs` for the same bug, cross-referencing the Python issue. Explain why filing against both SDKs is necessary even though the practitioner is only using the Python SDK.
+3. **Check the other SDK.** The practitioner knows the Rust SDK uses the same algorithm. Draft a second GitHub issue for `esperie/kailash-rs` for the same bug, cross-referencing the Python issue. Explain why filing against both SDKs is necessary even though the practitioner is only using the Python SDK.
 
-4. **Record in the session journal.** Write a journal entry that documents: (a) the bug discovery, (b) the local mitigation applied, (c) both upstream issue numbers, and (d) the condition under which the local mitigation can be removed (both upstream fixes landed and the application has upgraded to the fixed SDK versions).
+4. **Record in the session journal.** Write a journal entry that documents: (a) the bug discovery, (b) the local mitigation applied, (c) both upstream issue numbers, and (d) the condition under which the local mitigation can be removed (the Python fix has landed and the application has upgraded to that version; the Rust issue does not block this).
 
 5. **Verify no prior fix exists.** Before filing, the practitioner should check whether the issue has already been reported or fixed. State: what would you check, and what would you do if you found that the Python issue was already fixed in a newer SDK version but the Rust issue was still open?
 
@@ -58,7 +60,7 @@ server = DurableWorkflowServer(
     enable_durability=False,  # TEMPORARY MITIGATION: Nexus dedup fingerprint
     # does not include request body — all POST /api/chat requests get the same
     # cached response. Upstream issues: kailash-py#175, kailash-rs#110.
-    # Remove this flag once both SDKs ship the fix and we upgrade.
+    # Remove this flag once kailash-py ships the fix and we upgrade.
 )
 ```
 
@@ -105,10 +107,11 @@ Body is not included in the hash.
 
 ## Proposed fix
 
-Include a hash of the request body in the fingerprint:
-`fingerprint = hash(f"{request.method}:{request.path}:{hash(request.body)}")`
-For streaming bodies, hash the first N bytes or use a content-hash header
-if available.
+Include a hash of the complete request body in the fingerprint:
+`hashlib.sha256(method + b"\n" + path + b"\n" + body).hexdigest()` (all as bytes).
+Do not use Python's `hash()`: it gives a different number in every process.
+Do not hash only the first N bytes: long messages with the same start would
+collide again.
 
 ## Cross-reference
 

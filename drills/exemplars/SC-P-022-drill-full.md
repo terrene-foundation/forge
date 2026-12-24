@@ -52,6 +52,7 @@ The practitioner receives ablation data from two models and a rule set of 15 rul
 3. Design a variant architecture with at least two tiers:
    - One tier for Model A (can compress rules it follows natively)
    - One tier for Model B (must carry full rules for its gap areas)
+   - Both tiers keep the same hooks: the consequence of a violation decides the hook for every model. Only the amount of rule text depends on the model.
 4. For each tier, list which rules are included at full verbosity, which are compressed to 1-2 lines, and which are removed (truly model-native for that specific tier).
 5. Calculate the approximate token savings for Model A's tier vs the full rule set, and explain the security trade-off.
 

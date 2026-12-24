@@ -11,7 +11,7 @@ application: [COC]
 
 ## Setup
 
-The practitioner is planning a multi-workspace implementation session for the Kailash Python SDK. The brief calls for three workspaces to run in parallel, with a target of completing all three within a single session. The codebase has **10 key files** that the three workspaces will touch.
+The practitioner is planning a multi-workspace implementation session for the Kailash Python SDK. The brief calls for three workspaces to run in parallel, with a target of completing all three within a single session. The three workspaces will touch **7 key files**.
 
 **Workspace W1 — "DataFlow Bulk Operations"**
 Add bulk insert and bulk update capabilities to the DataFlow engine.
@@ -40,6 +40,8 @@ Connect DataFlow events to the Nexus EventBus so that API consumers can subscrib
 | `events.py`       | Import and re-export event types for Nexus consumers        |
 | `bridge.py`       | New file — DataFlow-to-Nexus event bridge                   |
 | `nexus_config.py` | Add EventBus channel configuration for DataFlow events      |
+
+**Do the task before you read on: the next two parts are the first half of the solution.**
 
 **Critical dependency (not stated in the brief):** W3 needs to import the event types that W2 creates. If W3 runs before W2, the `events.py` file W3 tries to import from does not exist yet. Additionally, W2 adds event emission to `engine.py`, and W3's bridge needs those events to have a specific interface — if W2 changes the interface during implementation, W3's bridge breaks.
 
@@ -101,14 +103,16 @@ Connect DataFlow events to the Nexus EventBus so that API consumers can subscrib
 **3. Execution plan:**
 
 ```
+Before launch: decide whether bulk_insert() emits events.
+
 Phase 1 (parallel):   W1 + W2
   ├── W1: engine.py (bulk methods), models.py, express.py (.bulk())
   └── W2: engine.py (event hooks), hooks.py, events.py
 
   Merge checkpoint: merge W1 and W2 branches.
     - engine.py: mechanical merge (different regions)
-    - Resolve design question: does bulk_insert() emit events?
-      If yes: add event emission to W1's bulk methods post-merge.
+    - If the decision was yes: now add event emission to W1's bulk
+      methods, because W2's hooks exist only after the merge.
 
 Phase 2 (sequential): W3
   └── W3: express.py (.subscribe()), events.py (import/re-export),

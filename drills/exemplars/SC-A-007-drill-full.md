@@ -13,7 +13,7 @@ application: [COC]
 
 The practitioner receives a Python framework module that provides a zero-config data service. The module lets developers start a fully functional database API server with a single line of code.
 
-**Module: `data_service.py` (30 lines)**
+**Module: `data_service.py`**
 
 ```python
 from dataclasses import dataclass, field
@@ -36,9 +36,13 @@ class DataService:
 
     async def start(self):
         """Start the data service. Zero-config: just call start()."""
-        server = create_server(
+        server = create_server(  # applies auth, CORS, TLS and rate limit
             host=self.config.host,
             port=self.config.port,
+            auth_required=self.config.auth_required,
+            cors_origins=self.config.cors_origins,
+            tls_enabled=self.config.tls_enabled,
+            rate_limit=self.config.rate_limit,
             routes=self._build_routes(),
         )
         await server.serve()
@@ -133,7 +137,7 @@ class DataServiceConfig:
 
 **What the developer gets with zero-config:** A localhost-only, read-only data service with no admin endpoints, no CORS, and basic rate limiting. The one-liner `await service.start()` still works — it starts a server that can read data from any table on localhost. This covers the 80% use case (local development, data exploration) without exposing write, delete, or admin capabilities.
 
-**What the developer must opt into:** To enable writes: `DataServiceConfig(enable_writes=True)`. To bind to the network: `DataServiceConfig(host="0.0.0.0", auth_required=True)`. The opt-in is explicit, one-line, and documented — it preserves the convenience while requiring the developer to name the risk.
+**What the developer must opt into:** To enable writes: `DataServiceConfig(enable_writes=True)`. To bind to the network: `DataServiceConfig(host="0.0.0.0", auth_required=True, tls_enabled=True)`. The opt-in is explicit, one-line, and documented — it preserves the convenience while requiring the developer to name the risk.
 
 **5. Why a production opt-in gate is needed:**
 

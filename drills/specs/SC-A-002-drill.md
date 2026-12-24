@@ -10,7 +10,7 @@ time_box_minutes: 45
 
 ## How to drill it
 
-Hand the practitioner a small Next.js/React project with three pages, all of which appear to render real data. One page calls a real API. One page uses `generateHourly*()` as a synthetic data source. One page uses `Math.random()` for the display values that look like a placeholder gauge. Their task:
+Hand the practitioner a small Next.js/React project with three pages, all of which appear to render real data. One page calls a real API. One page uses `generateHourly*()` functions with `Math.random()` as a synthetic data source. One page renders a hardcoded `MOCK_USERS` constant. Their task:
 
 1. Identify which pages are blocked by the `checkFrontendMockData()` rule and which would pass.
 2. For each blocked page, write the regex that catches it and the import statement / variable name that the regex must match against.

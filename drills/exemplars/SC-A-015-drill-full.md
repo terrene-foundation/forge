@@ -37,17 +37,17 @@ The practitioner has just completed a `/codify` session on a Kailash-based inven
 | #   | Knowledge Item                                                                                                                                                                                                                     | Raw Description                                                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | "All inventory mutations must go through the `InventoryLedger` workflow — no direct database writes to the `stock_levels` table"                                                                                                   | Discovered when a direct SQL UPDATE caused a phantom stock discrepancy                                                             |
-| K2  | "The DataFlow bulk upsert pattern for inventory syncs: use `BulkUpsertNode` with `conflict_key=['sku', 'warehouse_id']` and `update_columns=['quantity', 'last_synced']`"                                                          | Optimised pattern that reduced sync time from 45s to 3s for 10K SKU batches                                                        |
+| K2  | "The DataFlow bulk upsert pattern for inventory syncs: use the generated node `StockLevelBulkUpsertNode` with `conflict_on=['id']` and `conflict_resolution='update'`"                                                             | Optimised pattern that reduced sync time from 45s to 3s for 10K SKU batches                                                        |
 | K3  | "The reporting-specialist agent should also handle export jobs (CSV, Excel) because export formatting shares the same query infrastructure as reports"                                                                             | Discovered during an export feature where we built a separate export pipeline before realising reports already had the query layer |
 | K4  | "The `/reconcile` command runs the end-of-day inventory reconciliation workflow with a convergence gate — it compares physical counts against ledger state and flags discrepancies above threshold"                                | New workflow command needed for daily operations                                                                                   |
 | K5  | "Kailash ML's anomaly detection engine can identify unusual stock movements (e.g., sudden drops not explained by sales orders)"                                                                                                    | Reference knowledge about an available Kailash capability, not a project-specific constraint                                       |
 | K6  | "Never trust external supplier quantity feeds without validation — supplier feed data must be validated against purchase order expectations before updating inventory"                                                             | Discovered when a supplier sent a feed with quantities 100x larger than ordered, nearly corrupting the ledger                      |
-| K7  | "The `AuditTrailNode` must be wired into every inventory mutation workflow to capture who changed what, when, and why — this is a compliance requirement"                                                                          | Required for SOX compliance; the audit trail is non-negotiable                                                                     |
+| K7  | "The `AuditLogNode` must be wired into every inventory mutation workflow to capture who changed what, when, and why — this is a compliance requirement"                                                                            | Required for SOX compliance; the audit trail is non-negotiable                                                                     |
 | K8  | "When the inventory-specialist encounters a stock discrepancy, it should run the reconciliation workflow before suggesting manual corrections — automated reconciliation resolves 80% of discrepancies without human intervention" | Behavioural guidance for the inventory-specialist agent's decision-making                                                          |
 | K9  | "The warehouse location hierarchy follows a 4-level structure: Region > Warehouse > Zone > Bin. All inventory queries must specify at least the warehouse level to avoid full-table scans"                                         | Performance constraint discovered during load testing                                                                              |
 | K10 | "Run the full test suite after any change to the `InventoryLedger` workflow — this workflow has cross-cutting effects on stock levels, audit trails, and reporting"                                                                | Testing guidance specific to one critical workflow                                                                                 |
 | K11 | "The `/sync-suppliers` command pulls the latest supplier catalog and pricing data from all configured supplier APIs, validates against purchase order history, and updates the supplier reference tables"                          | New workflow command for supplier data synchronisation                                                                             |
-| K12 | "Kailash Nexus supports webhook delivery for inventory events — use `NexusWebhookNode` with `event_type='inventory.mutation'` to notify downstream systems of stock changes in real time"                                          | Reference knowledge about a Kailash capability applicable to this project                                                          |
+| K12 | "Kailash Nexus supports webhook delivery for inventory events — use the `WebhookTransport` with an `inventory.mutation` event to notify downstream systems of stock changes in real time"                                          | Reference knowledge about a Kailash capability applicable to this project                                                          |
 
 ## Task
 
@@ -57,7 +57,7 @@ The practitioner has just completed a `/codify` session on a Kailash-based inven
 
 3. **Write the placement plan.** For each item, specify the exact file path where it should land. For items that update existing files, name the file and describe what to add. For items that create new files, provide the filename and a 2-3 sentence description of the file's content.
 
-4. **Build three of the artifacts.** Choose one rule, one skill addition, and one command from your classification. Write each artifact in full — not a summary or outline, but the actual file content that would go into `.claude/`. The rule must use MUST/MUST NOT structure with DO/DO NOT examples. The skill must include a practical code example. The command must include frontmatter describing its purpose and invocation.
+4. **Build three of the artifacts.** Choose one rule, one skill addition, and one command from your classification. Write each artifact in full — not a summary or outline, but the actual file content that would go into `.claude/`. The rule must use MUST/MUST NOT structure with DO/DO NOT examples. The skill must include a practical code example. The command must include frontmatter with a `description`; the file name gives the invocation (`reconcile.md` becomes `/reconcile`).
 
 5. **Verify load semantics.** After completing the placement plan, answer: if all 12 items were placed as rules (the "dump everything in rules" anti-pattern), how many always-in-context tokens would be wasted on knowledge that only needs to be loaded on demand? Estimate using a rough heuristic of 100 tokens per knowledge item placed as a rule versus 0 always-in-context tokens for the same item placed as a skill or command.
 
@@ -73,7 +73,7 @@ The practitioner has just completed a `/codify` session on a Kailash-based inven
 | K4  | `/reconcile` command                      | **Command**        | Slash-invocation | Workflow phase with explicit invocation — the user runs `/reconcile` at end of day, not something that fires automatically                                                            |
 | K5  | Kailash ML anomaly detection              | **Skill**          | On-demand        | Domain reference about an available capability. Not a constraint (rule) and not a workflow phase (command). Loaded when the practitioner considers anomaly detection                  |
 | K6  | Validate supplier feeds                   | **Rule**           | Always           | Behavioural constraint that must fire whenever supplier feed code is touched — the consequence of violation (ledger corruption) is severe enough to warrant always-loaded enforcement |
-| K7  | AuditTrailNode compliance                 | **Rule**           | Always           | Non-negotiable compliance constraint. Every inventory mutation workflow must include audit trail wiring. This must be visible on every turn because any new workflow could violate it |
+| K7  | AuditLogNode compliance                   | **Rule**           | Always           | Non-negotiable compliance constraint. Every inventory mutation workflow must include audit trail wiring. This must be visible on every turn because any new workflow could violate it |
 | K8  | Inventory-specialist reconciliation-first | **Agent** (update) | Delegation       | Behavioural guidance for a specific agent — how the inventory-specialist should respond to discrepancies. Only relevant when that agent is active                                     |
 | K9  | Warehouse hierarchy query constraint      | **Rule**           | Always           | Performance constraint that applies to all inventory queries. Must be visible whenever query code is written to prevent full-table scans                                              |
 | K10 | Test suite after InventoryLedger changes  | **Skill**          | On-demand        | Testing guidance specific to one workflow. Not a universal constraint (would be a rule if it applied to all workflows). Loaded when the practitioner works on the ledger              |
@@ -82,28 +82,28 @@ The practitioner has just completed a `/codify` session on a Kailash-based inven
 
 **2. Tempting misplacements:**
 
-- **K2 (bulk upsert pattern) tempting as a rule:** The practitioner might think "we should ALWAYS use BulkUpsertNode for syncs" and encode it as a rule. But the pattern is a how-to reference, not a constraint. A rule would say "MUST use batch operations for syncs > 100 rows." The BulkUpsertNode configuration details (conflict keys, update columns) are reference material loaded on demand, not a constraint enforced every turn. Placing it in a rule wastes always-in-context tokens on implementation details.
+- **K2 (bulk upsert pattern) tempting as a rule:** The practitioner might think "we should ALWAYS use the bulk upsert node for syncs" and encode it as a rule. But the pattern is a how-to reference, not a constraint. A rule would say "MUST use batch operations for syncs > 100 rows." The configuration details of the node (conflict keys, batch size) are reference material loaded on demand, not a constraint enforced every turn. Placing it in a rule wastes always-in-context tokens on implementation details.
 
-- **K10 (test after ledger changes) tempting as a rule:** The practitioner might encode this as a rule since it sounds like a constraint ("you MUST run tests after changing X"). But it is specific to one workflow, not universal. The existing `rules/zero-tolerance.md` and testing rules already mandate testing. K10 is supplementary guidance about which test suite is most important for a specific component — that is reference knowledge (skill), not a new behavioural constraint (rule). As a rule, it would fire on every turn even when the practitioner is nowhere near the ledger.
+- **K10 (test after ledger changes) tempting as an always-loaded rule:** It sounds like a constraint ("you MUST run tests after changing X"), but it concerns one workflow. As a rule without `paths:`, it would load in every session, even when the practitioner is nowhere near the ledger. Two placements are right: a testing skill (as in the table), or a rule whose `paths:` cover only the `InventoryLedger` files. The second is safer, because it loads by itself.
 
-- **K8 (inventory-specialist reconciliation-first) tempting as a rule:** It sounds like a constraint ("always reconcile before suggesting manual corrections"). But the scope is a single agent's behaviour. Encoding it as a rule makes it visible to all agents on every turn, wasting context. Encoding it in the agent description makes it visible only when that agent is delegated to — which is the only time the knowledge is relevant.
+- **K8 (inventory-specialist reconciliation-first) tempting as a rule:** It sounds like a constraint ("always reconcile before suggesting manual corrections"). But the scope is a single agent's behaviour. Encoding it as a rule makes it visible to all agents on every turn, wasting context. Encoding it in the body of the agent file makes it visible only when that agent runs — which is the only time the knowledge is relevant.
 
 **3. Placement plan:**
 
 | #   | Type    | File Path                                       | Action                                                                                                                                                               |
 | --- | ------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1  | Rule    | `.claude/rules/inventory-integrity.md`          | **Create.** Rule enforcing InventoryLedger-only mutations. MUST/MUST NOT with DO/DO NOT examples showing the forbidden direct SQL path vs the correct workflow path. |
-| K2  | Skill   | `.claude/skills/02-dataflow/SKILL.md`           | **Append.** Add a "Bulk Upsert for Inventory Sync" section with the BulkUpsertNode configuration pattern and the performance comparison.                             |
+| K2  | Skill   | `.claude/skills/02-dataflow/SKILL.md`           | **Append.** Add a "Bulk Upsert for Inventory Sync" section with the `StockLevelBulkUpsertNode` configuration pattern and the performance comparison.                 |
 | K3  | Agent   | `.claude/agents/reporting-specialist.md`        | **Update.** Add export jobs (CSV, Excel) to the agent's description and routes. Note that exports share query infrastructure with reports.                           |
 | K4  | Command | `.claude/commands/reconcile.md`                 | **Create.** Command definition for `/reconcile` with frontmatter, purpose, and workflow steps.                                                                       |
 | K5  | Skill   | `.claude/skills/34-kailash-ml/SKILL.md`         | **Create.** Skill covering Kailash ML anomaly detection for inventory, with example configuration.                                                                   |
 | K6  | Rule    | `.claude/rules/inventory-integrity.md`          | **Append to K1 file.** Add a section on supplier feed validation as a second constraint in the same rule file.                                                       |
-| K7  | Rule    | `.claude/rules/inventory-integrity.md`          | **Append to K1 file.** Add a section on mandatory AuditTrailNode wiring for compliance.                                                                              |
+| K7  | Rule    | `.claude/rules/inventory-integrity.md`          | **Append to K1 file.** Add a section on mandatory AuditLogNode wiring for compliance.                                                                                |
 | K8  | Agent   | `.claude/agents/inventory-specialist.md`        | **Update.** Add behavioural guidance: run reconciliation workflow before suggesting manual corrections for discrepancies.                                            |
 | K9  | Rule    | `.claude/rules/inventory-integrity.md`          | **Append to K1 file.** Add warehouse hierarchy query constraint (must specify at least warehouse level).                                                             |
 | K10 | Skill   | `.claude/skills/12-testing-strategies/SKILL.md` | **Create or append.** Add guidance on InventoryLedger cross-cutting test requirements.                                                                               |
 | K11 | Command | `.claude/commands/sync-suppliers.md`            | **Create.** Command definition for `/sync-suppliers` with frontmatter, purpose, and workflow steps.                                                                  |
-| K12 | Skill   | `.claude/skills/03-nexus/SKILL.md`              | **Create or append.** Add Nexus webhook pattern for inventory mutation events with NexusWebhookNode configuration.                                                   |
+| K12 | Skill   | `.claude/skills/03-nexus/SKILL.md`              | **Create or append.** Add Nexus webhook pattern for inventory mutation events with `WebhookTransport` configuration.                                                 |
 
 **4. Three built artifacts:**
 
@@ -152,10 +152,10 @@ validation, the ledger would have shown phantom inventory.
 
 ## 3. Mandatory Audit Trail
 
-Every inventory mutation workflow MUST wire `AuditTrailNode` to capture
+Every inventory mutation workflow MUST wire `AuditLogNode` to capture
 who changed what, when, and why. This is a SOX compliance requirement.
 
-MUST NOT ship an inventory mutation workflow without an AuditTrailNode
+MUST NOT ship an inventory mutation workflow without an AuditLogNode
 in the workflow graph.
 
 ## 4. Warehouse Hierarchy Query Constraint
@@ -165,8 +165,8 @@ All inventory queries MUST specify at least the warehouse level
 unscoped queries cause full-table scans.
 
 ```
-DO: query = InventoryQuery(warehouse_id="WH-01", sku="SKU-_")
-DO NOT: query = InventoryQuery(sku="SKU-_")
+DO: query = InventoryQuery(warehouse_id="WH-01", sku="SKU-*")
+DO NOT: query = InventoryQuery(sku="SKU-*")
 ```
 ````
 
@@ -175,31 +175,50 @@ DO NOT: query = InventoryQuery(sku="SKU-_")
 ````markdown
 ## Bulk Upsert for Inventory Sync
 
-When syncing large inventory batches (>100 SKUs), use `BulkUpsertNode`
-with explicit conflict keys to avoid row-by-row insert/update overhead.
+When syncing large inventory batches (>100 SKUs), use the bulk upsert node
+that DataFlow creates for the model. It avoids row-by-row insert/update.
+The node writes to `stock_levels`, so use it only as a step inside the
+`InventoryLedger` workflow, with an `AuditLogNode`. The code shows the node alone.
 
 ### Pattern
 
 ```python
-from kailash.nodes.database import BulkUpsertNode
+from dataflow import DataFlow  # SQLite: pip install "kailash-dataflow[sqlite]"
+from kailash.runtime import LocalRuntime
+from kailash.workflow.builder import WorkflowBuilder
 
-sync_node = BulkUpsertNode(
-    model=StockLevel,
-    conflict_key=["sku", "warehouse_id"],
-    update_columns=["quantity", "last_synced"],
-    batch_size=1000,
-)
+db = DataFlow("sqlite:////tmp/atlas.db")  # or a postgresql:// address
 
-# Wire into the sync workflow
-workflow.add_node("bulk_sync", sync_node)
-workflow.connect("validate_feed.output", "bulk_sync.records")
+
+@db.model  # creates StockLevelBulkUpsertNode and the other nodes
+class StockLevel:
+    id: str  # "<sku>:<warehouse_id>"
+    sku: str
+    warehouse_id: str
+    quantity: int
+
+
+def sync(records: list[dict]) -> dict:
+    workflow = WorkflowBuilder()
+    workflow.add_node(
+        "StockLevelBulkUpsertNode",
+        "bulk_sync",
+        {
+            "data": records,
+            "conflict_on": ["id"],
+            "conflict_resolution": "update",  # without this, old rows stay
+            "batch_size": 1000,
+        },
+    )
+    with LocalRuntime() as runtime:
+        results, run_id = runtime.execute(workflow.build())
+    return results["bulk_sync"]
 ```
 
 ### Why This Pattern
 
-Row-by-row upsert for 10K SKUs took 45 seconds. `BulkUpsertNode` with
-`conflict_key` reduces this to 3 seconds by issuing a single
-`INSERT ... ON CONFLICT DO UPDATE` statement per batch.
+Row-by-row upsert for 10K SKUs took 45 seconds. The bulk node reduces this
+to 3 seconds: it sends each batch as one `INSERT ... ON CONFLICT DO UPDATE`.
 
 ### When to Use
 
@@ -212,9 +231,8 @@ Row-by-row upsert for 10K SKUs took 45 seconds. `BulkUpsertNode` with
 
 ```markdown
 ---
-name: reconcile
-description: "Run end-of-day inventory reconciliation with convergence gate"
-invocation: /reconcile
+description: Run end-of-day inventory reconciliation with convergence gate
+disable-model-invocation: true
 ---
 
 # /reconcile — Inventory Reconciliation
@@ -256,17 +274,17 @@ The lost space matters more than the price, because always-in-context tokens com
 
 ## Scoring
 
-| Criterion                                                                                         | Points |
-| ------------------------------------------------------------------------------------------------- | ------ |
-| All 12 items classified with correct artifact type (at least 10 of 12 correct)                    | 2      |
-| Load trigger stated for each classification (always / on-demand / delegation / slash-invocation)  | 1      |
-| At least 2 tempting misplacements identified with correct explanation of why the wrong type fails | 2      |
-| Placement plan specifies exact file paths (new files or updates to existing)                      | 1      |
-| Rule artifact uses MUST/MUST NOT with DO/DO NOT examples                                          | 1      |
-| Skill artifact includes working code example with when-to-use guidance                            | 1      |
-| Command artifact includes frontmatter, workflow steps, and convergence gate                       | 1      |
-| Token waste analysis quantifies the cost of the dump-in-rules anti-pattern                        | 1      |
-| **Total**                                                                                         | **10** |
+| Criterion                                                                                                          | Points |
+| ------------------------------------------------------------------------------------------------------------------ | ------ |
+| All 12 items classified with correct artifact type (at least 10 of 12 correct; K10 may also be a path-scoped rule) | 2      |
+| Load trigger stated for each classification (always / on-demand / delegation / slash-invocation)                   | 1      |
+| At least 2 tempting misplacements identified with correct explanation of why the wrong type fails                  | 2      |
+| Placement plan specifies exact file paths (new files or updates to existing)                                       | 1      |
+| Rule artifact uses MUST/MUST NOT with DO/DO NOT examples                                                           | 1      |
+| Skill artifact includes working code example with when-to-use guidance                                             | 1      |
+| Command artifact includes frontmatter, workflow steps, and convergence gate                                        | 1      |
+| Token waste analysis quantifies the cost of the dump-in-rules anti-pattern                                         | 1      |
+| **Total**                                                                                                          | **10** |
 
 ## Extensions
 

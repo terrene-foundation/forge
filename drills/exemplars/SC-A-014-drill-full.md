@@ -19,6 +19,8 @@ The practitioner receives a feature brief describing a governance engine impleme
 >
 > Estimated effort: "several sessions."
 
+The 7 dimensions in requirement 3 are the five constraint dimensions (Financial, Operational, Temporal, Data Access, Communication) plus two more limits: Confidentiality and Delegation.
+
 The brief deliberately presents requirements as a flat list without milestone structure, dependency arrows, or parallelisation analysis. The practitioner must impose structure.
 
 ## Task
@@ -51,21 +53,21 @@ The brief deliberately presents requirements as a flat list without milestone st
 
 **Milestone decomposition** (modelled on journal entry 0016, kailash-py PACT sprint):
 
-| Milestone                 | Requirements | Depends On     | Gate             | Evidence                                                                                                                                                                                                                  |
-| ------------------------- | ------------ | -------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M1: Compilation + Bridges | #1, #2, #8   | None           | Compilation gate | `compile_org()` handles headless departments correctly. `create_bridge()` validates bilateral consent. `check_access()` blocks vacant roles. All three tested with positive and negative cases.                           |
-| M2: Envelope Enforcement  | #3, #4       | None           | Tightening gate  | `validate_tightening()` checks all 7 dimensions. Write-time validation rejects envelope widening on every dimension, verified by attempting to widen each one.                                                            |
-| M3: Vacancy + Deadlines   | #5, #9, #10  | M1             | Vacancy gate     | Interim envelope is computed for vacant roles. `verify_action()` blocks vacant roles. Designation deadline is configurable (not hardcoded to 24h).                                                                        |
-| M4: EATP Integration      | #6, #7       | None           | EATP gate        | Every governance action (compile, bridge, envelope change, vacancy designation) emits a corresponding EATP record. Audit trail anchors are referenced in each record. Zero governance actions exist without EATP records. |
-| M5: Validation            | #11, #12     | M1, M2, M3, M4 | Convergence gate | Red team passes with zero CRITICAL findings. Cross-SDK parity matrix shows all 12 requirements satisfied in both Python and Rust. All GitHub issues from prior audits are closed.                                         |
+| Milestone                 | Requirements | Depends On     | Gate             | Evidence                                                                                                                                                                                                                                                       |
+| ------------------------- | ------------ | -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1: Compilation + Bridges | #1, #2, #8   | None           | Compilation gate | `compile_org()` handles headless departments correctly. `create_bridge()` validates bilateral consent. `check_access()` blocks vacant roles. All three tested with positive and negative cases.                                                                |
+| M2: Envelope Enforcement  | #3, #4       | None           | Tightening gate  | `validate_tightening()` checks all 7 dimensions. Write-time validation rejects envelope widening on every dimension, verified by attempting to widen each one.                                                                                                 |
+| M3: Vacancy + Deadlines   | #5, #9, #10  | M1, M2         | Vacancy gate     | Interim envelope is computed for vacant roles. `verify_action()` blocks vacant roles. Designation deadline is configurable (not hardcoded to 24h).                                                                                                             |
+| M4: EATP Integration      | #6, #7       | None           | EATP gate        | The emitter writes one valid EATP record for a test action of each type (compile, bridge, envelope change, vacancy designation). Each record references its audit trail anchor.                                                                                |
+| M5: Validation            | #11, #12     | M1, M2, M3, M4 | Convergence gate | Every real governance action from M1-M3 emits an EATP record; none is missing. Red team passes with zero CRITICAL findings. Cross-SDK parity matrix shows requirements 1-10 satisfied in both Python and Rust. All GitHub issues from prior audits are closed. |
 
 **Parallelisation map:**
 
 - Stage 1: M1, M2, M4 execute in parallel (3 concurrent milestones). All three have no upstream dependencies.
-- Stage 2: M3 executes (depends on M1 for compiled org data). If M2 and M4 are still running, M3 runs in parallel with their remaining work.
+- Stage 2: M3 executes (depends on M1 for compiled org data and on M2 for the envelope check in #9). If M4 is still running, M3 runs in parallel with its remaining work.
 - Stage 3: M5 executes after all of M1-M4 are complete. This is the convergence point.
 
-**Maximum concurrency:** 3 milestones at Stage 1. The critical path is M1 then M3 then M5 (compilation is the root that enables vacancy handling, and vacancy is the last feature-level milestone before validation).
+**Maximum concurrency:** 3 milestones at Stage 1. The critical path is M1 or M2 (1 session each), then M3, then M5: vacancy handling is the last feature-level milestone before validation.
 
 **Effort estimates:**
 
@@ -74,9 +76,9 @@ The brief deliberately presents requirements as a flat list without milestone st
 - M3: 0.5 session (vacancy handling is small but depends on M1 output)
 - M4: 1 session (EATP wiring requires new import chains and audit trail integration)
 - M5: 1 session (red team + cross-SDK + issue closure)
-- Total: 4.5 sessions sequential, 3 sessions with parallelisation
+- Total: 4.5 sessions sequential, 2.5 sessions with parallelisation (1 + 0.5 + 1)
 
-This structure mirrors the real decomposition from journal 0016: 4 PACT conformance issues decomposed into 14 todos across 5 milestones, with M1/M2/M4 parallel, M3 depending on M2, and M5 as convergence.
+This structure mirrors the real decomposition from journal 0016: 4 PACT conformance issues decomposed into 14 todos across 5 milestones, with M1/M2/M4 parallel, M3 waiting for the compilation milestone (M2 in the journal's numbering), and M5 as convergence.
 
 ## Scoring
 
@@ -111,4 +113,4 @@ Give the points for a criterion only if the answer passes it. The list explains 
 
 2. **Mid-plan re-decomposition.** After the practitioner produces their milestone plan, introduce a new requirement: "The Rust SDK just added a new governance feature (knowledge clearance levels) that Python must now match." The practitioner must insert this requirement into the existing plan without disrupting the dependency graph. Does it slot into an existing milestone, or does it require a new one? Does it change any dependency relationships?
 
-3. **Long-pole splitting.** Tell the practitioner that M1 (compilation + bridges + access) is now estimated at 3 sessions instead of 1, making it the critical-path bottleneck that blocks M3. The practitioner must apply SC-P-018 (split the long-pole): decompose M1 into M1a (compilation only, 1 session) and M1b (bridges + access, 2 sessions). M3 depends on M1a but not M1b, so M3 can start earlier. Score on whether the split is correct (M3 depends on compilation but not bridges).
+3. **Long-pole splitting.** Tell the practitioner that M1 (compilation + bridges + access) is now estimated at 3 sessions instead of 1, making it the critical-path bottleneck that blocks M3. The practitioner must apply SC-P-018 (split the long-pole): decompose M1 into M1a (compilation only, 1 session) and M1b (bridges + access, 2 sessions). M3 depends on M1a (and M2) but not on M1b, so M3 can start earlier. Score on whether the split is correct (M3 depends on compilation but not bridges).

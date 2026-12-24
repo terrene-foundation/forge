@@ -105,5 +105,5 @@ A third agent (specification compliance) would likely surface **2-4 additional f
 
 ## Extensions
 
-- **Variant A (meta):** The practitioner IS the third agent. Run a 15-minute spec-compliance review of the same plan and see how many additional findings surface. Compare actual yield against the estimate from step 4.
+- **Variant A (meta):** The practitioner IS the third agent. Use a real plan of your own for this: let two agents with different specialisations review it, then run your own 15-minute spec-compliance review and see how many additional findings surface. Compare actual yield against the estimate from step 4.
 - **Variant B (COR application):** Two peer reviewers independently review the same research manuscript. Map their convergent and unique feedback. Does the convergence rate predict whether a third reviewer would add value?

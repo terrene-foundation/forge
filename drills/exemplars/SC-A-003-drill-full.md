@@ -18,11 +18,11 @@ The practitioner has just completed a red team review that surfaced a critical f
 
 All database queries MUST use parameterized queries or ORM.
 
-❌ f"SELECT \* FROM users WHERE id = {user_id}"
+❌ f"SELECT * FROM users WHERE id = {user_id}"
 ❌ "DELETE FROM users WHERE name = '" + name + "'"
 
-✅ "SELECT _ FROM users WHERE id = %s", (user_id,)
-✅ cursor.execute("SELECT _ FROM users WHERE id = ?", (user_id,))
+✅ cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,)) # PostgreSQL
+✅ cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,)) # SQLite
 ✅ User.query.filter_by(id=user_id) # ORM
 ```
 
@@ -44,7 +44,7 @@ The practitioner must now codify this rule with defense-in-depth so that a singl
 
 ## Model Answer
 
-**1. Five artifact types and their enforcement surfaces:**
+**1. Six artifact types and their enforcement surfaces** (the task asks for at least five):
 
 | #   | Artifact Type                                                       | Enforcement Surface                                                                                         | What It Catches That Others Cannot                                                                                                                                                                                                                                    |
 | --- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@ The practitioner must now codify this rule with defense-in-depth so that a singl
 | 2   | **Pre-commit hook** (`scripts/hooks/pre-commit`)                    | Deterministic grep/AST scan run on every staged file before commit.                                         | Catches violations that have already been written to a file and staged — regardless of whether the agent "knew" about the rule. Runs outside the context window entirely. Cannot catch violations in code that is executed but never committed (e.g., REPL sessions). |
 | 3   | **Security reviewer agent** (`.claude/agents/security-reviewer.md`) | Specialist agent checklist consulted during code review.                                                    | Catches violations during review that the implementing agent missed. The reviewer's checklist is independent of the implementer's rule loading. Cannot catch violations if the review gate is skipped or the agent's review is superficial.                           |
 | 4   | **Skill** (`.claude/skills/security-patterns/`)                     | Teaching material and code examples loaded on demand when the agent is implementing database functionality. | Provides the correct pattern so the agent generates parameterized queries from the start, preventing violations rather than catching them. Cannot enforce — it teaches, and the agent may still deviate.                                                              |
-| 5   | **CI check** (GitHub Actions / pre-push)                            | Automated scan of the entire codebase on every push.                                                        | Catches violations that bypass both the pre-commit hook (e.g., `--no-verify` commits) and the review agent. Runs on the server, not the developer's machine. Cannot catch violations in local development before push.                                                |
+| 5   | **CI check** (GitHub Actions)                                       | Automated scan of the entire codebase after every push. As a required check, it blocks the merge.           | Catches violations that bypass both the pre-commit hook (e.g., `--no-verify` commits) and the review agent. Runs on the server, not the developer's machine. Cannot catch violations in local development before push.                                                |
 | 6   | **CLAUDE.md directive**                                             | Top-level always-loaded instruction.                                                                        | Catches violations in sessions where the security rule file is not loaded due to scope mismatch. The CLAUDE.md directive is always in context. Cannot provide detailed examples (token budget) — only the constraint, not the teaching material.                      |
 
 **2. Failure modes if each is missing:**
@@ -68,16 +68,16 @@ The practitioner must now codify this rule with defense-in-depth so that a singl
 
 **3. Deterministic vs probabilistic:**
 
-| Artifact          | Enforcement Type | Why                                                                                                                                                                 |
-| ----------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule file         | Probabilistic    | The agent must read, understand, and follow the instruction. Context window overflow, scope mismatch, or attention failure can cause the agent to violate the rule. |
-| Pre-commit hook   | Deterministic    | A grep or AST scan mechanically blocks the commit. The agent cannot override the hook. The check runs outside the AI's reasoning process.                           |
-| Security reviewer | Probabilistic    | The reviewer agent must notice the violation and flag it. If the reviewer's checklist is incomplete or the review is superficial, the violation passes.             |
-| Skill             | Probabilistic    | The skill teaches the correct pattern, but the agent may deviate. Teaching prevents violations; it does not block them.                                             |
-| CI check          | Deterministic    | The scan runs on the server and blocks the push. No AI reasoning is involved in the enforcement decision.                                                           |
-| CLAUDE.md         | Probabilistic    | Same limitation as the rule file — the agent must follow the instruction.                                                                                           |
+| Artifact          | Enforcement Type | Why                                                                                                                                                                          |
+| ----------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rule file         | Probabilistic    | The agent must read, understand, and follow the instruction. Context window overflow, scope mismatch, or attention failure can cause the agent to violate the rule.          |
+| Pre-commit hook   | Deterministic    | A grep or AST scan mechanically blocks the commit. The check runs outside the AI's reasoning process. Only `git commit --no-verify` skips it; the CI check covers that path. |
+| Security reviewer | Probabilistic    | The reviewer agent must notice the violation and flag it. If the reviewer's checklist is incomplete or the review is superficial, the violation passes.                      |
+| Skill             | Probabilistic    | The skill teaches the correct pattern, but the agent may deviate. Teaching prevents violations; it does not block them.                                                      |
+| CI check          | Deterministic    | The scan runs on the server and blocks the merge if it is a required check. No AI reasoning is involved in the enforcement decision.                                         |
+| CLAUDE.md         | Probabilistic    | Same limitation as the rule file — the agent must follow the instruction.                                                                                                    |
 
-The distinction matters because **probabilistic enforcement has a non-zero failure rate that compounds across sessions**. If the rule file is the only enforcement and the agent deviates 5% of the time, then across 20 sessions, the expected number of violations is 1. Over 100 sessions, it is 5. Deterministic enforcement reduces the failure rate to zero for the covered path — the hook blocks the commit regardless of how many sessions run. A defense-in-depth stack must include at least one deterministic mechanism to bound the probabilistic tail.
+The distinction matters because **probabilistic enforcement has a non-zero failure rate that compounds across sessions**. If the rule file is the only enforcement and the agent deviates 5% of the time, then across 20 sessions, the expected number of violations is 1. Over 100 sessions, it is 5. Deterministic enforcement reduces the failure rate to zero for the covered path — the hook blocks every normal commit, regardless of how many sessions run. A defense-in-depth stack must include at least one deterministic mechanism to bound the probabilistic tail.
 
 **4. Codification plan (implementation order):**
 
@@ -92,11 +92,11 @@ The distinction matters because **probabilistic enforcement has a non-zero failu
 
 **5. Minimum viable defense-in-depth:**
 
-The minimum viable stack is **3 artifacts: one deterministic (pre-commit hook) + two probabilistic (rule file + security reviewer)**. The deterministic mechanism provides the hard floor — no violations can be committed. The rule file provides the instruction during generation — the agent writes correct code most of the time. The reviewer provides the independent check — violations that bypass the rule file's probabilistic compliance are caught at review.
+The minimum viable stack is **2 artifacts: one deterministic (pre-commit hook) + one probabilistic (rule file)**. The hook is the floor: a normal commit with a violation is blocked. The rule file gives the instruction during generation, so the agent writes correct code most of the time.
 
-Fewer than 3 is insufficient because: (a) rule file alone is probabilistic with no backstop, (b) hook alone blocks but does not teach — the agent keeps generating violations that the hook rejects, wasting cycles, and (c) reviewer alone is probabilistic and loads only at review time, not at generation time.
+Fewer than 2 is insufficient because: (a) the rule file alone is probabilistic with no backstop, and (b) the hook alone blocks but does not teach — the agent keeps generating violations that the hook rejects, wasting cycles.
 
-More than 3 is still valuable because: the skill prevents violations at the source (reducing hook rejections), the CI check catches `--no-verify` bypasses, and the CLAUDE.md directive covers out-of-scope sessions. Each additional layer reduces a different residual risk.
+More than 2 is still valuable. Add the security reviewer first: it is an independent check, and it catches what the hook's pattern does not match. The skill prevents violations at the source (reducing hook rejections), the CI check catches `--no-verify` bypasses, and the CLAUDE.md directive covers out-of-scope sessions. Each additional layer reduces a different residual risk.
 
 ## Scoring
 

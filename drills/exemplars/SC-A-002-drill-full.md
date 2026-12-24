@@ -187,9 +187,9 @@ The practitioner also receives the advisory rule file `rules/no-stubs.md`, which
    - Return violations as `{ file, pattern, line }` objects
    - Produce zero false positives on the monitoring page (which uses a real API call)
 
-3. **Handle the false-positive boundary.** The analytics page contains `Math.random()` inside `generateHourlyOccupancy()`. A naive `Math.random()` regex would also flag legitimate uses such as generating UUIDs (`crypto.randomUUID()`) or shuffling arrays. Write the regex so it catches `Math.random()` used for display values but does NOT flag `crypto.randomUUID()` or `Math.random()` inside a test fixture file (`*.test.ts`, `*.spec.ts`). Document the false-positive trade-off in a comment.
+3. **Handle the false-positive boundary.** The analytics page contains `Math.random()` inside `generateHourlyOccupancy()`. A regex for `Math.random()` also flags legitimate uses, such as shuffling an array or a random retry delay. Write the regex so that it catches `Math.random()` in UI code, does NOT match `crypto.randomUUID()`, and skips test files (`*.test.ts`, `*.spec.ts`). A regex cannot see what the number is used for: document this false-positive trade-off in a comment.
 
-4. **Wire the hook into the existing validate-workflow.** Integrate `checkFrontendMockData` into the existing hook's main function so that both Python stubs and frontend mocks are checked on every pre-commit. The hook must BLOCK the commit (exit non-zero) if any frontend mock violation is found.
+4. **Wire the hook into the existing validate-workflow.** Integrate `checkFrontendMockData` into the existing hook's main function so that both Python stubs and frontend mocks are checked on every pre-commit. The file already has a helper `getStagedFiles()` that returns the staged paths. The hook must BLOCK the commit (exit non-zero) if any frontend mock violation is found. (This is a Git hook. In a Claude Code `PreToolUse` hook, only exit code 2 blocks an edit; exit code 1 does not.)
 
 5. **Update the advisory rule.** Add the frontend patterns to `rules/no-stubs.md` so that the rule and the hook cover the same patterns. Explain in one sentence why both placements (rule + hook) are required, citing the defense-in-depth principle.
 
@@ -200,37 +200,37 @@ The practitioner also receives the advisory rule file `rules/no-stubs.md`, which
 | Page                  | Verdict                            | Evidence                                                                                                                                                                                                                                                                                                  |
 | --------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dashboard/page.tsx`  | SYNTHETIC — hardcoded mock data    | Line 4: `const MOCK_USERS = [...]` declares a constant array of fake user objects. No API call anywhere in the component. `useState(MOCK_USERS)` initialises state directly from the hardcoded array.                                                                                                     |
-| `analytics/page.tsx`  | SYNTHETIC — generated display data | Line 4: `function generateHourlyOccupancy(hours)` creates data using `Math.sin()` + `Math.random()`. Line 12: `function generateDailyRevenue(days)` creates data using `Math.random()`. No `fetch()` call or API import. Both functions produce data that looks real but is never sourced from a backend. |
+| `analytics/page.tsx`  | SYNTHETIC — generated display data | Line 4: `function generateHourlyOccupancy(hours)` creates data using `Math.sin()` + `Math.random()`. Line 11: `function generateDailyRevenue(days)` creates data using `Math.random()`. No `fetch()` call or API import. Both functions produce data that looks real but is never sourced from a backend. |
 | `monitoring/page.tsx` | REAL — fetches from backend API    | Line 4: `async function fetchSystemMetrics()` calls `fetch("/api/metrics")`. The component uses `useEffect` to fetch on mount and renders the response. No hardcoded values, no `Math.random()`, no `MOCK_*` constants.                                                                                   |
 
-**3. Detection function with false-positive handling:**
+**2 and 3. Detection function with false-positive handling:**
 
 ```javascript
 function checkFrontendMockData(files) {
   const frontendExtensions = /\.(tsx|jsx|ts|js)$/;
   const testFilePattern = /\.(test|spec)\.(tsx|jsx|ts|js)$/;
+  const commentLine = /^\s*(\/\/|\/\*|\*)/;
 
   const patterns = [
     {
-      // Catches: MOCK_USERS, FAKE_DATA, DUMMY_RESPONSE, SAMPLE_ORDERS
-      // Does NOT catch: mockFetchUser (function name, caught by next pattern if relevant)
-      regex: /\b(MOCK_|FAKE_|DUMMY_|SAMPLE_)\w+\s*=/,
+      // Catches constants such as MOCK_USERS, FAKE_DATA, SAMPLE_ORDERS,
+      // with or without a TypeScript type (const MOCK_USERS: User[] = ...)
+      regex: /\b(MOCK|FAKE|DUMMY|SAMPLE)_\w+\s*(:[^=]+)?=(?!=)/,
       name: "mock-constant-declaration",
     },
     {
-      // Catches: function generateHourlyOccupancy(), function generateDailyRevenue()
-      // Catches: function mockUsers(), function mockApiResponse()
-      // Does NOT catch: function generateUUID() — excluded by negative lookahead
-      // Does NOT catch: function generateId() — excluded by negative lookahead
-      // Trade-off: generate* is broad. The negative lookahead whitelist must be
-      // maintained as legitimate generate* utilities are added to the project.
-      regex: /function\s+(generate(?!UUID|Id|Key|Hash)\w+|mock\w+)\s*\(/,
+      // Catches function generateDailyRevenue() and const mockUsers = ...
+      // Does not catch generateUUID, generateId, generateKey, generateHash.
+      // Trade-off: generate* is broad. Add each new legitimate helper to the
+      // list inside (?!...), or the hook blocks it.
+      regex:
+        /\b(function|const|let)\s+(generate(?!UUID|Id|Key|Hash)[A-Z]\w*|mock[A-Z]\w*)/,
       name: "synthetic-data-generator",
     },
     {
-      // Catches: Math.random() when used to produce display values
-      // Does NOT catch: crypto.randomUUID() (different object, no match)
-      // Scoped to Math.random specifically, not all random-related functions
+      // Does not match crypto.randomUUID(): that text has no "Math.random()".
+      // Trade-off: a regex cannot see what the number is used for, so this
+      // also flags a real array shuffle or a random retry delay.
       regex: /Math\.random\(\)/,
       name: "math-random-display-value",
     },
@@ -239,16 +239,17 @@ function checkFrontendMockData(files) {
   const violations = [];
 
   for (const file of files) {
-    // Only check frontend files
     if (!frontendExtensions.test(file)) continue;
-    // Skip test fixtures — mock data in tests is expected
+    // Mock data in test files is expected
     if (testFilePattern.test(file)) continue;
 
-    const content = fs.readFileSync(file, "utf-8");
-    const lines = content.split("\n");
+    const lines = fs.readFileSync(file, "utf-8").split("\n");
 
     for (const { regex, name } of patterns) {
       for (let i = 0; i < lines.length; i++) {
+        // Skip comment lines. Without this, the hook blocks its own commit,
+        // because the comments above contain the forbidden text.
+        if (commentLine.test(lines[i])) continue;
         if (regex.test(lines[i])) {
           violations.push({ file, pattern: name, line: i + 1 });
         }

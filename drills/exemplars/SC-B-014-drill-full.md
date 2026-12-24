@@ -51,7 +51,7 @@ The practitioner now encounters the following situation during a red team review
 
 The DataFlow module has grown significantly since entry 0012. Three issues have surfaced that are directly caused by the SQLite-only testing decision:
 
-1. **JSONB column queries:** DataFlow now supports JSONB columns for flexible metadata storage. SQLite has no native JSONB type — test fixtures use `TEXT` with `json()` functions, which do not replicate PostgreSQL's `@>`, `?`, `?|` operators. Six tests pass on SQLite but would fail on PostgreSQL because they test JSON containment logic that behaves differently across dialects.
+1. **JSONB column queries:** DataFlow now supports JSONB columns for flexible metadata storage. SQLite's JSON support is different — test fixtures use `TEXT` with `json()` functions, which do not replicate PostgreSQL's `@>`, `?`, `?|` operators. Six tests pass on SQLite but would fail on PostgreSQL because they test JSON containment logic that behaves differently across dialects.
 
 2. **Advisory locks:** DataFlow's new distributed task queue uses PostgreSQL advisory locks (`pg_advisory_lock`) for job deduplication. This feature is completely untestable on SQLite — the advisory lock tests are currently skipped with `@pytest.mark.skip(reason="requires PostgreSQL")`. Three skipped tests are hiding potential deadlock bugs.
 
@@ -115,9 +115,9 @@ Split the test database backend by tier:
 
 - **Tier 1 (unit tests):** Continue using SQLite in-memory. Unit tests mock
   the database layer anyway, and speed is paramount. No change from 0012.
-- **Tier 2 (integration tests):** Use PostgreSQL via testcontainers. Every
-  integration test gets a fresh PostgreSQL instance with automatic lifecycle
-  management. This adds the `testcontainers` dependency and requires Docker
+- **Tier 2 (integration tests):** Use PostgreSQL via testcontainers. One
+  PostgreSQL container starts per test session; every test gets its own empty
+  database in it. This adds the `testcontainers` dependency and requires Docker
   on CI, but gives production-parity for JSONB, advisory locks, and
   transaction isolation.
 - **Tier 3 (E2E tests):** Use PostgreSQL via testcontainers, same as Tier 2.
@@ -145,11 +145,11 @@ where it no longer applies.
 
 **2. Specificity of the new decision:**
 
-The entry specifies: Tier 1 stays SQLite, Tiers 2 and 3 move to PostgreSQL via testcontainers. The implementation path is unambiguous: add `testcontainers[postgresql]` to dev dependencies, create a `@pytest.fixture` that yields a PostgreSQL DataFlow instance for Tier 2/3, update CI to have Docker available, rewrite the 6 JSONB tests, unskip the 3 advisory lock tests, and add a test for the bulk upsert race condition under `READ COMMITTED`.
+The entry specifies: Tier 1 stays SQLite, Tiers 2 and 3 move to PostgreSQL via testcontainers. The implementation path is unambiguous: add `testcontainers[postgres]` to dev dependencies, create a `@pytest.fixture` that yields a PostgreSQL DataFlow instance for Tier 2/3, update CI to have Docker available, rewrite the 6 JSONB tests, unskip the 3 advisory lock tests, and add a test for the bulk upsert race condition under `READ COMMITTED`.
 
 **3. Should 0012 be edited?**
 
-Add a one-line forward reference at the top of 0012: `**Note:** Superseded by 0017-DECISION — Use PostgreSQL for Integration and E2E Test Fixtures.` This is not a content edit — it is a navigational pointer. The body of 0012 remains untouched. The forward reference helps a future reader who lands on 0012 first (e.g., via search) find the current decision without reading the entire journal sequentially. This is the same pattern used in RFC series (e.g., "Obsoleted by RFC 9110") and does not violate append-only semantics because the original decision text is preserved.
+Add a one-line forward reference at the top of 0012: `**Note:** Superseded by 0017-DECISION — Use PostgreSQL for Integration and E2E Test Fixtures.` This is not a content edit — it is a navigational pointer. Also change its status line from `Active` to `Superseded`. The body of 0012 remains untouched. The forward reference helps a future reader who lands on 0012 first (e.g., via search) find the current decision without reading the entire journal sequentially. This is the same pattern used in RFC series (e.g., "Obsoleted by RFC 9110") and does not violate append-only semantics because the original decision text is preserved.
 
 **4. Why deletion is wrong:**
 
@@ -175,4 +175,4 @@ Deleting 0012 destroys three pieces of institutional knowledge:
 ## Extensions
 
 - **Variant A (same-session reversal):** The entry being superseded is 0015, written 2 hours ago in the current session. The practitioner feels awkward reversing their own recent decision. Write entry 0018 that supersedes 0015. Does the speed of reversal change the supersession format? (No — same format, same discipline. The journal entry `0004-DECISION-dataflow-is-the-fabric` in the kailash-py corpus superseded `0001-DECISION-dataflow-extension-not-separate-package` within the same session.)
-- **Variant B (chain reversal):** Entry 0017 (PostgreSQL for Tier 2/3) itself needs to be partially reversed: a new lightweight PostgreSQL-compatible engine (DuckDB) makes the testcontainers overhead unnecessary for Tier 2. Write entry 0022 that supersedes 0017 for Tier 2 only while keeping Tier 3 on PostgreSQL. The challenge is superseding one tier of a multi-tier decision without ambiguity.
+- **Variant B (chain reversal):** Entry 0017 (PostgreSQL for Tier 2/3) itself needs to be partially reversed: a tool that starts a real PostgreSQL server without Docker (for example the Python package `pgserver`) makes the testcontainers overhead unnecessary for Tier 2. Write entry 0022 that supersedes 0017 for Tier 2 only while keeping Tier 3 on testcontainers. The challenge is superseding one tier of a multi-tier decision without ambiguity.
