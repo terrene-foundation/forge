@@ -17,4 +17,4 @@ Provide the practitioner with a 2-page architecture document describing a module
 3. Produce a numbered correction list with the specific discrepancy for each CORRECTED claim.
 4. Revise the effort estimate based on the corrections (should decrease if capabilities already exist, should increase if dependency versions require migration).
 
-Score on the number of discrepancies found (target: all 5), the specificity of the corrections (vague corrections like "version is wrong" score zero; specific corrections like "doc says polars 0.39, codebase uses 0.53, 14 minor versions of API changes" score full), and whether the effort estimate revision is directionally correct.
+Score on the number of discrepancies found (target: all 5), the specificity of the corrections (vague corrections like "version is wrong" score zero; specific corrections like "doc says framequill 0.21, codebase uses 0.34, 13 minor versions of API changes" score full), and whether the effort estimate revision is directionally correct.

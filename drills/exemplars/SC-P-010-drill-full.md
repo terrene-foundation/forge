@@ -11,6 +11,8 @@ application: [COC]
 
 ## Setup
 
+The two Rust components (2 and 3) belong to Stavora, a fictional library. The faults are of a kind that real reviews find.
+
 The practitioner receives descriptions of three system components. Each description includes a code sketch and a one-line summary of the component's purpose. Each component contains a timing bug that is invisible to logical review — the code produces correct outputs but has a timing-dependent failure mode.
 
 **Component 1 — Multi-Package Release Pipeline:**
@@ -46,14 +48,14 @@ git push --tags  # pushes all four tags in one operation
 **Component 2 — API Key Validation Middleware:**
 
 ```rust
-pub struct ApiKeyConfig {
-    valid_keys: Vec<HashedKey>,
+pub struct KeyList {
+    stored_keys: Vec<HashedKey>,
 }
 
-impl ApiKeyConfig {
-    pub fn validate(&self, candidate: &str) -> bool {
+impl KeyList {
+    pub fn accepts(&self, candidate: &str) -> bool {
         let candidate_hash = hash_key(candidate);
-        self.valid_keys
+        self.stored_keys
             .iter()
             .any(|stored| constant_time_eq(&candidate_hash, &stored.hash))
     }
@@ -65,11 +67,11 @@ Summary: "Each comparison uses constant-time equality. The middleware is safe ag
 **Component 3 — Sync Transaction Wrapper:**
 
 ```rust
-pub struct SyncTransaction {
+pub struct BlockingTransaction {
     inner: AsyncTransaction,
 }
 
-impl Drop for SyncTransaction {
+impl Drop for BlockingTransaction {
     fn drop(&mut self) {
         if !self.inner.is_committed() {
             // Roll back uncommitted transaction on drop
@@ -120,15 +122,15 @@ done
 
 **Timing assumption:** `constant_time_eq` makes the validation timing-safe. The assumption is that constant-time comparison is sufficient for timing-attack prevention.
 
-**Failure scenario:** `.any()` short-circuits on the first `true` result. If `valid_keys` contains 5 keys and the candidate matches key at index 0, the iterator runs 1 comparison. If it matches key at index 4, the iterator runs 5 comparisons. Each comparison is constant-time, but the NUMBER of comparisons varies. An attacker who holds two valid keys (for example, two leaked ones) sends 10,000 requests with each and compares the median response times. If one key is always faster, it stands earlier in the list. This tells the attacker something about whose key it is. A wrong key always runs through the whole list, so this fault does not reveal a key. The difference is far below one microsecond for each comparison, so over a network it is hard to see; the longer the list, the easier.
+**Failure scenario:** `.any()` short-circuits on the first `true` result. If `stored_keys` contains 5 keys and the candidate matches key at index 0, the iterator runs 1 comparison. If it matches key at index 4, the iterator runs 5 comparisons. Each comparison is constant-time, but the NUMBER of comparisons varies. An attacker who holds two valid keys (for example, two leaked ones) sends 10,000 requests with each and compares the median response times. If one key is always faster, it stands earlier in the list. This tells the attacker something about whose key it is. A wrong key always runs through the whole list, so this fault does not reveal a key. The difference is far below one microsecond for each comparison, so over a network it is hard to see; the longer the list, the easier.
 
 **Fix:** Replace `.any()` with a manual loop that always iterates ALL stored keys, accumulating the result with bitwise OR:
 
 ```rust
-pub fn validate(&self, candidate: &str) -> bool {
+pub fn accepts(&self, candidate: &str) -> bool {
     let candidate_hash = hash_key(candidate);
     let mut matched: u8 = 0;
-    for stored in &self.valid_keys {
+    for stored in &self.stored_keys {
         matched |= constant_time_eq(&candidate_hash, &stored.hash) as u8;
     }
     matched != 0
@@ -141,19 +143,19 @@ pub fn validate(&self, candidate: &str) -> bool {
 
 **Component 3 — Sync Transaction Wrapper:**
 
-**Timing assumption:** A tokio runtime will be available when `Drop` fires, because the `SyncTransaction` was created inside a tokio context and `Drop` runs in the same context. (There is a second fault: if `Drop` runs directly in async code, `block_on` panics, because tokio does not allow it there. So the code works only on a thread that knows a runtime but does not run async code. Naming one of the two faults is enough.)
+**Timing assumption:** A tokio runtime will be available when `Drop` fires, because the `BlockingTransaction` was created inside a tokio context and `Drop` runs in the same context. (There is a second fault: if `Drop` runs directly in async code, `block_on` panics, because tokio does not allow it there. So the code works only on a thread that knows a runtime but does not run async code. Naming one of the two faults is enough.)
 
-**Failure scenario:** The `SyncTransaction` is created inside a `tokio::runtime::Runtime::block_on()` call. The owning function returns, and the `SyncTransaction` is moved into a struct that outlives the runtime block. When the struct is dropped — in a non-async context, during program shutdown, or on a different thread — `Handle::try_current()` returns `Err` because no tokio runtime is active. The `if let Ok(handle)` silently swallows the error. The transaction is neither committed nor rolled back. The database connection is returned to the pool in a dirty state. The next user of that connection inherits uncommitted writes or locks.
+**Failure scenario:** The `BlockingTransaction` is created inside a `tokio::runtime::Runtime::block_on()` call. The owning function returns, and the `BlockingTransaction` is moved into a struct that outlives the runtime block. When the struct is dropped — in a non-async context, during program shutdown, or on a different thread — `Handle::try_current()` returns `Err` because no tokio runtime is active. The `if let Ok(handle)` silently swallows the error. The transaction is neither committed nor rolled back. The database connection is returned to the pool in a dirty state. The next user of that connection inherits uncommitted writes or locks.
 
-**Fix:** `SyncTransaction` must own an `Arc<Runtime>` so that Drop can use the owned runtime regardless of ambient context:
+**Fix:** `BlockingTransaction` must own an `Arc<Runtime>` so that Drop can use the owned runtime regardless of ambient context:
 
 ```rust
-pub struct SyncTransaction {
+pub struct BlockingTransaction {
     inner: AsyncTransaction,
     runtime: Arc<tokio::runtime::Runtime>,
 }
 
-impl Drop for SyncTransaction {
+impl Drop for BlockingTransaction {
     fn drop(&mut self) {
         if !self.inner.is_committed() {
             self.runtime.block_on(self.inner.rollback());
@@ -162,9 +164,9 @@ impl Drop for SyncTransaction {
 }
 ```
 
-Limit of this fix: `block_on` still panics if somebody drops a `SyncTransaction` inside async code. This type is for synchronous callers only; say so in its documentation. Async code uses `AsyncTransaction`.
+Limit of this fix: `block_on` still panics if somebody drops a `BlockingTransaction` inside async code. This type is for synchronous callers only; say so in its documentation. Async code uses `AsyncTransaction`.
 
-**Verification:** Create a `SyncTransaction` inside a runtime block, then move it to a plain `std::thread::spawn` thread with no tokio runtime. Drop it there. Verify that the transaction is closed. Do not only look for the row from another connection: an uncommitted row is never visible there, so that test passes with the old code too. Use a pool with one connection, take this connection again, and check that it has no open transaction and does not see the row. Or let the transaction change an existing row, and let a second connection update the same row: with the old code it waits for the lock.
+**Verification:** Create a `BlockingTransaction` inside a runtime block, then move it to a plain `std::thread::spawn` thread with no tokio runtime. Drop it there. Verify that the transaction is closed. Do not only look for the row from another connection: an uncommitted row is never visible there, so that test passes with the old code too. Use a pool with one connection, take this connection again, and check that it has no open transaction and does not see the row. Or let the transaction change an existing row, and let a second connection update the same row: with the old code it waits for the lock.
 
 ## Scoring
 
@@ -184,4 +186,4 @@ Limit of this fix: `block_on` still panics if somebody drops a `SyncTransaction`
 
 1. **Fourth component — cache stampede.** Add a caching layer where the cache TTL and the background refresh interval are configured independently. The timing bug: if the refresh takes longer than the TTL, the cache expires before the refresh completes, and all concurrent requests hit the backing store simultaneously. The practitioner must identify the timing assumption (refresh completes before expiry), construct a load scenario that triggers the stampede, and propose a fix (probabilistic early expiry or a lock-based refresh).
 
-2. **Composition variant.** Combine components 1 and 3: a release pipeline that publishes a package with a database migration. The tag push triggers a publish job AND a migration job. The migration job runs a `SyncTransaction` inside a GitHub Actions runner (where the tokio runtime availability depends on the job's execution environment). The practitioner must trace the interaction of both timing bugs — the migration may or may not run depending on how many tags are pushed at once, and if it runs, the transaction cleanup may fail due to runtime absence.
+2. **Composition variant.** Combine components 1 and 3: a release pipeline that publishes a package with a database migration. The tag push triggers a publish job AND a migration job. The migration job runs a `BlockingTransaction` inside a GitHub Actions runner (where the tokio runtime availability depends on the job's execution environment). The practitioner must trace the interaction of both timing bugs — the migration may or may not run depending on how many tags are pushed at once, and if it runs, the transaction cleanup may fail due to runtime absence.

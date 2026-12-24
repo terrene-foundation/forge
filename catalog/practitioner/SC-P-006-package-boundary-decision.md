@@ -15,9 +15,9 @@ journal_evidence:
   - path: loom/kailash-py/workspaces/kailash-align/journal/0016-DECISION-kailash-rl-separate-package.md
     polarity: POSITIVE
     quote: "`kailash-rl` is a first-class Kailash framework package, NOT `kailash-ml[rl]`. Same reasoning as kailash-align: different primitives, different users, different dependencies."
-  - path: loom/kailash-py/workspaces/kailash-ml/journal/0010-DECISION-rust-engine-replaces-sklearn-wrapping.md
+  - path: private review notes, entry 22
     polarity: MIXED
-    quote: "kailash-ml (Python package) will become a PyO3 binding over kailash-ml-rs (the Rust ML compute engine) instead of wrapping scikit-learn/LightGBM/XGBoost/CatBoost as Python dependencies."
+    quote: "The Python package for machine learning will become a thin layer over a compute engine in Rust. It will no longer wrap several Python machine learning libraries as dependencies."
 practice_modality: case
 status: verified
 ---
@@ -38,7 +38,7 @@ CO §16 (Framework-First) says to prefer composition of existing organizational 
 
 - **0001-DECISION-dataflow-extension-not-separate-package** (POSITIVE) -- The data fabric engine was proposed as a standalone `kailash-fabric` package. Two independent red team passes converged on shipping it as `kailash-dataflow[fabric]` instead. The deciding factors: it uses only DataFlow's public cache API, existing DataFlow users discover it organically, and "easy to split later, hard to merge after separation." This is the three-question test answered NO-NO-NO: same release cycle as DataFlow, same consumers (DataFlow users who want non-database sources), and dependencies manageable as an optional extra. Later in the same session the owner replaced this decision: the feature went into the DataFlow core (see CASE-22). The three questions decide between a package and an extension; they do not ask whether the feature belongs in the core.
 - **0016-DECISION-kailash-rl-separate-package** (POSITIVE) -- kailash-rl was initially planned as `kailash-ml[rl]` (journal 0011). The programme owner reversed this: "different primitives, different users, different dependencies." RL has its own release cycle (RL algorithms evolve independently of classical ML), its own consumers (RL researchers, not tabular-data practitioners), and its own dependencies (gymnasium, stable-baselines3). All three answers YES, so separate package. The entry explicitly calls out that "start as extra, extract later" was a false economy in this case.
-- **0010-DECISION-rust-engine-replaces-sklearn-wrapping** (MIXED) -- kailash-ml itself faced a boundary decision: should the Python package wrap scikit-learn or bind to a Rust engine? The answer preserved the package boundary (kailash-ml stays one package) but changed what lives inside it. The entry shows the boundary question can also be about what a package wraps, not just whether to split. The "avoid deep investment in Python-specific ML algorithm code that the Rust engine will supersede" guidance is a boundary signal: when the implementation substrate is about to change, the boundary is between orchestration (stays in Python) and compute (moves to Rust).
+- **Review note 22** (MIXED) -- The machine learning package of Stavora, a fictional library, faced a boundary decision: should the Python package wrap existing Python libraries or bind to a Rust engine? The answer preserved the package boundary (it stays one package) but changed what lives inside it. The entry shows the boundary question can also be about what a package wraps, not just whether to split. The guidance to avoid deep investment in Python algorithm code that the Rust engine will replace is a boundary signal: when the implementation substrate is about to change, the boundary is between orchestration (stays in Python) and compute (moves to Rust).
 
 ## How to drill it
 

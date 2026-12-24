@@ -13,9 +13,9 @@ journal_evidence:
   - path: loom/journal/0016-DECISION-co-authority-chain.md
     polarity: POSITIVE
     quote: "Established ~/repos/co/ as the authority for CC (Claude Code) and CO (Cognitive Orchestration) artifacts. kailash/ is the authority for COC (codegen) artifacts. Both have artifact-flow.md rules that reference each other consistently."
-  - path: loom/kailash-rs/workspaces/v3.8-issues/journal/0005-DECISION-artifact-redteam-convergence.md
+  - path: private review notes, entry 1
     polarity: NEGATIVE
-    quote: "GLOBAL BUG in loom/ source: Skills reference `07-eatp-reference/` and `08-care-reference/` but actual directories are `26-` and `27-`. Fixed locally but sync from loom/ reverts it — must be fixed at loom/ source."
+    quote: "The bug is in the loom/ source. Skills refer to `07-eatp-reference/` and `08-care-reference/`, but the directories are `26-` and `27-`. A local fix does not last, because the next sync from loom/ reverts it. The fix must happen in loom/."
 practice_modality: brokerage-rep
 status: verified
 ---
@@ -35,11 +35,11 @@ CO §17 (Single Source of Truth) is the structural reason: an artifact has exact
 ## Evidence walkthrough
 
 - **0016-DECISION-co-authority-chain** (POSITIVE) — Establishes the explicit chain. Co/ is the authority for CC + CO; kailash/ is the authority for COC; downstream USE repos are receivers, not authors. The entry's "consequence" line is the operational form of the rule: kailash/ no longer independently edits CC or CO artifacts; it receives them and adapts. Any session that edits a CC/CO artifact in kailash/ has bypassed the chain.
-- **0005-DECISION-artifact-redteam-convergence** in v3.8-issues (NEGATIVE) — The exact failure pattern this skill is designed to prevent. A red team found that skills referenced wrong directory numbers (07/08 instead of 26/27). The team fixed it locally, then realised the next sync from loom/ would revert the fix. The entry names the consequence in plain terms: "must be fixed at loom/ source." The skill atom is the move that would have been made _first_ — the local fix would have been recorded as a tourniquet, and the upstream proposal would have been the actual deliverable.
+- **Review note 1** (NEGATIVE) — The exact failure pattern this skill is designed to prevent. A red team found that skills referenced wrong directory numbers (07/08 instead of 26/27). The team fixed it locally, then realised the next sync from loom/ would revert the fix. The review notes name the consequence in plain terms: the fix must happen in loom/. The skill atom is the move that would have been made _first_ — the local fix would have been recorded as a tourniquet, and the upstream proposal would have been the actual deliverable.
 
 ## How to drill it
 
-Take the v3.8-issues 07/08 case as a fixed scenario. Hand the practitioner the local-fix patch and ask: "What happens at the next sync? Walk the artifact back to its authoring layer. Where is the upstream proposal landed?" Score on three checkpoints — (1) named the authoring layer correctly (loom/), (2) wrote the upstream proposal as a separate artifact, (3) marked the local fix as time-bounded with an explicit re-check date keyed to when the upstream lands.
+Take the 07/08 case (CASE-07) as a fixed scenario. Hand the practitioner the local-fix patch and ask: "What happens at the next sync? Walk the artifact back to its authoring layer. Where is the upstream proposal landed?" Score on three checkpoints — (1) named the authoring layer correctly (loom/), (2) wrote the upstream proposal as a separate artifact, (3) marked the local fix as time-bounded with an explicit re-check date keyed to when the upstream lands.
 
 ## Common failure mode
 

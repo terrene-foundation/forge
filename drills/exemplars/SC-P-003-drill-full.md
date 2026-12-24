@@ -11,7 +11,9 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a simplified governance engine module (`governance.py`) that implements two features sharing the same role graph. To run it, put these definitions first in the file, then the two code blocks below:
+The library in this drill, Stavora, is fictional. The fault is of a kind that real reviews find.
+
+The practitioner receives `offices.py`, a simplified governance engine module of Stavora. It implements two features sharing the same role graph. To run it, put these definitions first in the file, then the two code blocks below:
 
 ```python
 from dataclasses import dataclass, field
@@ -48,7 +50,7 @@ class Action:
 **Feature A — Vacancy handling:**
 
 ```python
-class GovernanceEngine:
+class OfficeEngine:
     def __init__(self):
         self.roles = {}          # role_id -> Role(name, is_vacant, clearance_level)
         self.bridges = {}        # bridge_id -> Bridge(role_a, role_b, status)
@@ -68,7 +70,7 @@ class GovernanceEngine:
             raise VacantRoleError(f"Role {role_id} is vacant and cannot execute")
         return Action(role_id=role_id, action=action, executed=True)
 
-    def check_access(self, role_id, resource):
+    def may_read(self, role_id, resource):
         role = self.roles[role_id]
         if role.is_vacant:
             raise VacantRoleError(f"Role {role_id} is vacant")
@@ -83,7 +85,7 @@ class GovernanceEngine:
             role_a=role_a_id, role_b=role_b_id, status="proposed"
         )
 
-    def approve_bridge(self, bridge_id, approver_role_id):
+    def accept_bridge(self, bridge_id, approver_role_id):
         bridge = self.bridges[bridge_id]
         if approver_role_id not in (bridge.role_a, bridge.role_b):
             raise UnauthorizedError("Approver must be a bridge participant")
@@ -92,14 +94,14 @@ class GovernanceEngine:
             bridge.status = "active"
         return bridge
 
-    def reject_bridge(self, bridge_id, rejector_role_id):
+    def refuse_bridge(self, bridge_id, rejector_role_id):
         bridge = self.bridges[bridge_id]
         if rejector_role_id not in (bridge.role_a, bridge.role_b):
             raise UnauthorizedError("Rejector must be a bridge participant")
         bridge.status = "rejected"
         return bridge
 
-    def dissolve_bridge(self, bridge_id, dissolver_role_id):
+    def close_bridge(self, bridge_id, dissolver_role_id):
         bridge = self.bridges[bridge_id]
         if dissolver_role_id not in (bridge.role_a, bridge.role_b):
             raise UnauthorizedError("Dissolver must be a bridge participant")
@@ -113,7 +115,7 @@ class GovernanceEngine:
 
 **Existing test suite** (24 tests, all passing):
 
-- `test_vacancy_*.py` — 12 tests covering vacate, fill, execute_action, check_access. All test the vacancy path with dedicated fixtures that never create bridges.
+- `test_vacancy_*.py` — 12 tests covering vacate, fill, execute_action, may_read. All test the vacancy path with dedicated fixtures that never create bridges.
 - `test_bridge_*.py` — 12 tests covering propose, approve, reject, dissolve. All test the bridge path with dedicated fixtures where all roles are filled (never vacant).
 
 ## Task
@@ -142,8 +144,8 @@ Secondary shared structure: `self.bridges` is written by Feature B and could be 
 **Step 3 — Cross-feature interaction test:**
 
 ```python
-def test_vacant_role_cannot_approve_bridge():
-    engine = GovernanceEngine()
+def test_vacant_role_cannot_accept_bridge():
+    engine = OfficeEngine()
     engine.create_role("cfo", "Chief Financial Officer")
     engine.create_role("cto", "Chief Technology Officer")
 
@@ -151,62 +153,62 @@ def test_vacant_role_cannot_approve_bridge():
     engine.propose_bridge("finance-tech", "cfo", "cto")
 
     # CTO approves (role is filled — should succeed)
-    engine.approve_bridge("finance-tech", "cto")
+    engine.accept_bridge("finance-tech", "cto")
 
     # Vacate the CFO role
     engine.vacate_role("cfo")
 
     # Vacant CFO attempts to approve — MUST be blocked per PACT §51
     with pytest.raises(VacantRoleError):
-        engine.approve_bridge("finance-tech", "cfo")
+        engine.accept_bridge("finance-tech", "cfo")
 ```
 
 Two additional interaction tests at the same seam:
 
 ```python
-def test_vacant_role_cannot_reject_bridge():
-    engine = GovernanceEngine()
+def test_vacant_role_cannot_refuse_bridge():
+    engine = OfficeEngine()
     engine.create_role("cfo", "CFO")
     engine.create_role("cto", "CTO")
     engine.propose_bridge("b1", "cfo", "cto")
     engine.vacate_role("cfo")
 
     with pytest.raises(VacantRoleError):
-        engine.reject_bridge("b1", "cfo")
+        engine.refuse_bridge("b1", "cfo")
 
-def test_vacant_role_cannot_dissolve_bridge():
-    engine = GovernanceEngine()
+def test_vacant_role_cannot_close_bridge():
+    engine = OfficeEngine()
     engine.create_role("cfo", "CFO")
     engine.create_role("cto", "CTO")
     engine.propose_bridge("b1", "cfo", "cto")
-    engine.approve_bridge("b1", "cfo")
-    engine.approve_bridge("b1", "cto")
+    engine.accept_bridge("b1", "cfo")
+    engine.accept_bridge("b1", "cto")
     engine.vacate_role("cfo")
 
     with pytest.raises(VacantRoleError):
-        engine.dissolve_bridge("b1", "cfo")
+        engine.close_bridge("b1", "cfo")
 ```
 
 **Step 4 — Prediction and fix:**
 
-The test will **fail**. `approve_bridge()`, `reject_bridge()`, and `dissolve_bridge()` check whether the caller is a bridge participant but never check whether the caller's role is vacant. A vacant role passes the authorization check and successfully approves, rejects, or dissolves the bridge.
+The test will **fail**. `accept_bridge()`, `refuse_bridge()`, and `close_bridge()` check whether the caller is a bridge participant but never check whether the caller's role is vacant. A vacant role passes the authorization check and successfully approves, rejects, or dissolves the bridge.
 
 The missing guard is a vacancy check in each bridge-action method, before the bridge changes. The fix adds one two-line check per method. It can also stand after the participant check; then an unknown role ID still raises `UnauthorizedError` and not `KeyError`:
 
 ```python
-def approve_bridge(self, bridge_id, approver_role_id):
+def accept_bridge(self, bridge_id, approver_role_id):
     if self.roles[approver_role_id].is_vacant:                    # ADDED
         raise VacantRoleError(f"Role {approver_role_id} is vacant")  # ADDED
     bridge = self.bridges[bridge_id]
     # ... rest unchanged
 
-def reject_bridge(self, bridge_id, rejector_role_id):
+def refuse_bridge(self, bridge_id, rejector_role_id):
     if self.roles[rejector_role_id].is_vacant:                    # ADDED
         raise VacantRoleError(f"Role {rejector_role_id} is vacant")  # ADDED
     bridge = self.bridges[bridge_id]
     # ... rest unchanged
 
-def dissolve_bridge(self, bridge_id, dissolver_role_id):
+def close_bridge(self, bridge_id, dissolver_role_id):
     if self.roles[dissolver_role_id].is_vacant:                    # ADDED
         raise VacantRoleError(f"Role {dissolver_role_id} is vacant")  # ADDED
     bridge = self.bridges[bridge_id]
@@ -215,18 +217,18 @@ def dissolve_bridge(self, bridge_id, dissolver_role_id):
 
 ## Scoring
 
-| Criterion                                                                                | Points |
-| ---------------------------------------------------------------------------------------- | ------ |
-| Shared state identified as `self.roles` (the role graph), not just "they share state"    | 1      |
-| Feature A invariant is falsifiable (names VacantRoleError and execution attempt)         | 1      |
-| Feature B invariant references vacancy, not just authorization                           | 1      |
-| Interaction test constructs the crossing scenario (vacate then approve)                  | 2      |
-| Test targets the seam (approve_bridge with a vacant role), not each feature in isolation | 1      |
-| Correct prediction that the test fails                                                   | 1      |
-| Missing guard identified in all 3 methods (approve, reject, dissolve), not just approve  | 1      |
-| Fix is the correct code (vacancy check before the bridge changes)                        | 1      |
-| Interaction test written before the fix, and not changed to make it pass                 | 1      |
-| **Total**                                                                                | **10** |
+| Criterion                                                                               | Points |
+| --------------------------------------------------------------------------------------- | ------ |
+| Shared state identified as `self.roles` (the role graph), not just "they share state"   | 1      |
+| Feature A invariant is falsifiable (names VacantRoleError and execution attempt)        | 1      |
+| Feature B invariant references vacancy, not just authorization                          | 1      |
+| Interaction test constructs the crossing scenario (vacate then approve)                 | 2      |
+| Test targets the seam (accept_bridge with a vacant role), not each feature in isolation | 1      |
+| Correct prediction that the test fails                                                  | 1      |
+| Missing guard identified in all 3 methods (approve, reject, dissolve), not just approve | 1      |
+| Fix is the correct code (vacancy check before the bridge changes)                       | 1      |
+| Interaction test written before the fix, and not changed to make it pass                | 1      |
+| **Total**                                                                               | **10** |
 
 ## Extensions
 

@@ -13,7 +13,7 @@ journal_evidence:
     quote: "The Nexus transport refactor deep analysis estimates 7 sessions internally but the dependency analysis compresses this to 2-3 sessions in WS-1C. Given that the deep analysis was produced by the same analytical process and examined every coupling point in the 2,436-line `core.py`, what justification exists for the compressed estimate -- and if none, should the dependency analysis document be considered unreliable on other estimates as well?"
   - path: loom/journal/0046-DECISION-downstream-proposal-guard.md
     polarity: POSITIVE
-    quote: 'The detection heuristic checks git remote for "kailash-py" or "kailash-rs" — if a downstream project happens to have "kailash-py" in its remote URL (e.g., a fork), would this produce a false positive?'
+    quote: 'The detection heuristic checks git remote for "kailash-py" or [a second repository name] — if a downstream project happens to have "kailash-py" in its remote URL (e.g., a fork), would this produce a false positive?'
   - path: loom/journal/0036-RISK-kailash-rl-redteam-round2.md
     polarity: POSITIVE
     quote: "If the 1-2 session estimate had been applied to a `kailash-align` package (without the serving integration and on-prem workflow), what critical capability gaps would have shipped as missing-on-day-one?"

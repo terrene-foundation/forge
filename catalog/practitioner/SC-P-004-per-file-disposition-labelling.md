@@ -12,12 +12,12 @@ journal_evidence:
   - path: loom/kaizen-cli-rs/workspaces/claude-code-analysis/journal/0014-DISCOVERY-existing-codebase-architecture.md
     polarity: POSITIVE
     quote: "Pre-implementation audit of what exists. Key finding: **solid foundation, needs extension not rewrite**."
-  - path: loom/kailash-rs/workspaces/kailash-ml-crate/journal/0001-DISCOVERY-architecture-doc-has-12-corrections.md
+  - path: private review notes, entry 15
     polarity: NEGATIVE
-    quote: "The existing `architecture.md` was written before codebase verification. After auditing the actual kailash-rs workspace, 12 corrections were identified"
-  - path: loom/kailash-rs/workspaces/nexus-parity/journal/0001-DISCOVERY-nexus-already-exceeds-python-b0.md
+    quote: "The architecture document was written before anybody checked the code. An audit of the actual code then found 12 corrections."
+  - path: private review notes, entry 7
     polarity: POSITIVE
-    quote: 'The estimated effort drops from "2 sessions" to **1 session** (approximately 4 hours). The primary deliverable shifts from "implementing parity" to "documenting how Rust already exceeds parity, plus implementing one small gap."'
+    quote: "The estimated effort drops from 2 sessions to 1 session. The main result is no longer new code for parity. It is a document that shows where the Rust edition is already ahead, plus one small addition."
 practice_modality: drill
 status: verified
 ---
@@ -31,7 +31,7 @@ Before writing a single line of implementation code, walk every source file in t
 Two trigger conditions:
 
 1. An implementation phase begins on an existing codebase (not greenfield). The signal is that the target directory already contains source files, and the brief or architecture document makes claims about those files' state.
-2. An effort estimate in a brief or todo disagrees with what a quick audit of the codebase reveals. The entry 0001 (nexus-parity) shows the most dramatic version: the brief estimated 2 sessions of work, but a pre-implementation audit showed 4 of 5 abstractions already exceeded parity, dropping the estimate to 1 session.
+2. An effort estimate in a brief or todo disagrees with what a quick audit of the codebase reveals. Review note 7 shows the most dramatic version: the brief estimated 2 sessions of work, but a pre-implementation audit showed 4 of 5 abstractions already exceeded parity, dropping the estimate to 1 session.
 
 ## What it serves
 
@@ -40,8 +40,8 @@ CO §33 (Phase — Analyze) defines the analyze phase as "research the problem s
 ## Evidence walkthrough
 
 - **0014-DISCOVERY-existing-codebase-architecture** (POSITIVE) — The entry is a worked example of per-file disposition labelling applied to 21 source files in kaizen-cli-rs. Every file gets a status (SOLID, NEEDS MIGRATION, EXTEND, ENHANCE, REWRITE, IMPLEMENT, COMPLETE, PARTIAL, REDEFINE) and a one-sentence rationale. The result: "solid foundation, needs extension not rewrite" — a finding that prevents wasteful rewrites of working code and focuses implementation on the 6 files that actually need change. The table also preserves architecture decisions already made (e.g., "LLM via callback, not HTTP client in loop") that an agent without this table would re-derive or contradict.
-- **0001-DISCOVERY-architecture-doc-has-12-corrections** (NEGATIVE) — The architecture document for kailash-ml was written before anyone audited the actual codebase. When the audit ran, 12 corrections surfaced — including 3 critical ones (polars version 14 minor behind, ndarray version mismatch at the tract boundary, ort pre-release semver issue). The disposition labelling move was NOT made before the architecture doc was written; it was made retroactively, and the cost was an entire audit session to fix what should have been caught before the first todo was drafted.
-- **0001-DISCOVERY-nexus-already-exceeds-python-b0** (POSITIVE) — The brief framed Nexus parity as a 2-session effort. A pre-implementation audit of 30 source files (21,835 lines) revealed that Rust already exceeded Python in 4 of 5 abstractions, with only a ~360-line gap remaining. The disposition labelling (implicit in the audit) cut the effort estimate in half and shifted the deliverable from "implement parity" to "document existing superiority plus one small addition." Without this audit, the practitioner would have spent a full session implementing features that already existed.
+- **Review note 15** (NEGATIVE) — The architecture document for the machine learning module of Stavora, a fictional Rust library, was written before anyone audited the actual codebase. When the audit ran, 12 corrections surfaced — including 3 critical ones (a data table library 13 minor versions behind, two different versions of an array library, and a pre-release version that Cargo does not choose by itself). The disposition labelling move was NOT made before the architecture doc was written; it was made retroactively, and the cost was an entire audit session to fix what should have been caught before the first todo was drafted.
+- **Review note 7** (POSITIVE) — The brief framed gateway parity between the two editions of Stavora as a 2-session effort. A pre-implementation audit of all source files revealed that Rust already exceeded Python in 4 of 5 abstractions, with only a gap of about 300 lines remaining. The disposition labelling (implicit in the audit) cut the effort estimate in half and shifted the deliverable from "implement parity" to "document existing superiority plus one small addition." Without this audit, the practitioner would have spent a full session implementing features that already existed.
 
 ## How to drill it
 

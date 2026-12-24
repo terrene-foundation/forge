@@ -10,9 +10,9 @@ spec_lineage:
   - CO §47 — Knowledge Curator
   - CO §17 — Single Source of Truth
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/kailash-rl/journal/0003-DECISION-codify-phase0.md
+  - path: private review notes, entry 19
     polarity: POSITIVE
-    quote: "## What was NOT codified (and why)\n- **RL algorithm implementations**: These are code, not institutional knowledge. The source is the authority.\n- **Environment physics**: CartPole/Pendulum/MountainCar physics match Gymnasium — this is established science, not a decision to capture.\n- **Prior art search results**: Already captured in journal 0002-DISCOVERY."
+    quote: "What was not codified, and why: the learning algorithms (this is code; the source is the authority), the physics of the practice environments (this is established science, not a decision), and the results of the search for prior art (already in an earlier journal entry)."
   - path: loom/kailash-py/workspaces/kailash/journal/0012-DECISION-codify-session7-ci-fixes.md
     polarity: POSITIVE
     quote: "## What Was NOT Codified (and why)\n- **SQLite read-back in Express.create()**: Implementation detail, not a pattern. The code handles it transparently — users don't need to know about the read-back.\n- **`id_type.__name__` AttributeError fix**: Bug fix in generated node code, not a recurring pattern.\n- **SQLite cursor leak fix in async_sql.py**: One-off bug, already fixed."
@@ -34,7 +34,7 @@ CO §39 (Layer 5 — Learning) is the structural reason — Layer 5 is the persi
 
 ## Evidence walkthrough
 
-- **0003-DECISION-codify-phase0** in kailash-rl (POSITIVE) — A clean worked example of all three NOT-codified reasons in a single session: code (RL algorithm implementations), established science (Gymnasium physics), and prior journal entry (prior art search). The entry reads as a checklist the next codify session can use directly.
+- **Review note 19** (POSITIVE) — A clean worked example of all three NOT-codified reasons in a single session: code (implementations of learning algorithms), established science (the physics of the practice environments), and prior journal entry (prior art search). The entry reads as a checklist the next codify session can use directly.
 - **0012-DECISION-codify-session7-ci-fixes** in kailash-py (POSITIVE) — The "one-off bug" reason in operation. Three items were excluded specifically because they were bugs, not patterns: SQLite cursor leak, `id_type.__name__` AttributeError, SQLite read-back. The entry illustrates the discrimination — three of the codified items were patterns (`__del__` super-call, `import warnings` inside `__del__`, PACT (primitives) bridge approval), and the three excluded items were bugs. Same session, same code base, the difference is whether the issue recurs and constrains future work.
 
 ## How to drill it

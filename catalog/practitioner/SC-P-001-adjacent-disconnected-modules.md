@@ -14,10 +14,10 @@ journal_evidence:
     quote: "The modules are structurally adjacent but functionally isolated. PACT manages organizational governance (D/T/R, envelopes, bridges) and emits its own audit trail. EATP manages trust lineage (genesis, capabilities, delegations) with cryptographic verification."
   - path: loom/kailash-py/workspaces/kailash/journal/0014-DISCOVERY-pact-spec-conformance-four-gaps.md
     polarity: NEGATIVE
-    quote: "A red team audit of the PACT governance module against PACT-Core-Thesis.md revealed 4 spec-conformance gaps, filed as GitHub issues #199-#202. All 4 are areas where the Rust SDK (`kailash-rs`) is already compliant but the Python SDK is not."
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0001-DISCOVERY-vacancy-asymmetric-enforcement.md
+    quote: "A red team audit of the PACT governance module against PACT-Core-Thesis.md revealed 4 spec-conformance gaps, filed as GitHub issues #199-#202. All 4 are areas where [the second implementation] is already compliant but the Python SDK is not."
+  - path: private review notes, entry 6
     polarity: NEGATIVE
-    quote: "`verify_action()` (action envelope path) has ZERO vacancy checks — a vacant role passes envelope verification"
+    quote: "`may_act()`, the path for actions, has no vacancy check at all. A vacant role passes the envelope check."
 practice_modality: case
 status: verified
 ---
@@ -41,8 +41,8 @@ PACT (spec) §40 (EATP Integration) is the direct normative requirement: "Every 
 ## Evidence walkthrough
 
 - **0015-CONNECTION-pact-eatp-bridge-never-wired** (NEGATIVE) — The PACT (primitives) governance module and the EATP trust chain module sit in the same `trust/` package tree, have zero cross-imports, and each maintain their own `AuditAnchor` class with different semantics. The move was entirely missed: the spec's Section 5.7 calls the mapping "normative," but no code implements it.
-- **0014-DISCOVERY-pact-spec-conformance-four-gaps** (NEGATIVE) — A systematic gap audit found four spec-conformance holes, all of which the Rust SDK already implemented. Gap 1 (EATP record emission) is the exact adjacent-but-disconnected pattern — the PACT (primitives) module builds its own audit chain but never emits the EATP record types the spec requires. The module-level isolation was invisible until someone read every "MUST" in the spec and grep'd for its implementation.
-- **0001-DISCOVERY-vacancy-asymmetric-enforcement** (NEGATIVE) — A different surface of the same pattern: `check_access()` enforces vacancy blocking but `verify_action()` does not, because the two code paths were developed independently. The invariant (vacant roles cannot execute) holds in one path and fails in the other, exactly because no one tested the cross-path interaction.
+- **0014-DISCOVERY-pact-spec-conformance-four-gaps** (NEGATIVE) — A systematic gap audit found four spec-conformance holes, all of which a second implementation of the same spec already covered. Gap 1 (EATP record emission) is the exact adjacent-but-disconnected pattern — the PACT (primitives) module builds its own audit chain but never emits the EATP record types the spec requires. The module-level isolation was invisible until someone read every "MUST" in the spec and grep'd for its implementation.
+- **Review note 6** (NEGATIVE) — A different surface of the same pattern, in Stavora, a fictional Rust library: `may_read()` enforces vacancy blocking but `may_act()` does not, because the two code paths were developed independently. The invariant (vacant roles cannot execute) holds in one path and fails in the other, exactly because no one tested the cross-path interaction.
 
 ## How to drill it
 

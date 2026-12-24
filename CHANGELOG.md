@@ -6,6 +6,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Case studies and drills about a Rust library now use a fictional library
+
 ### Fixed
 
 - 27 artifact and brokerage drills with their specs and atoms: wrong answer keys, numbers, code and

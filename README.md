@@ -86,7 +86,7 @@ A skill atom is the minimum teachable unit of practitioner craft. Each one has:
 
 - **A name** — imperative, describing what the practitioner _does_
 - **Spec lineage** — which CARE/EATP/CO/PACT concepts it derives from
-- **Journal evidence** — verbatim quotes from real craft journals, with polarity tags (POSITIVE/NEGATIVE/MIXED)
+- **Journal evidence** — verbatim quotes from real craft journals, with polarity tags (POSITIVE/NEGATIVE/MIXED). Entries from private review notes are retold with a fictional library, and some details are changed
 - **A drill** — a concrete exercise that makes the atom teachable
 - **A failure mode** — the most likely way practitioners skip or fake the move
 - **Related atoms** — how this atom composes with others

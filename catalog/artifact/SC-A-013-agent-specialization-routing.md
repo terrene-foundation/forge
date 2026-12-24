@@ -12,9 +12,9 @@ journal_evidence:
   - path: loom/kaizen-cli-rs/workspaces/claude-code-analysis/journal/0022-DECISION-entry-point-wiring-and-subagents.md
     polarity: POSITIVE
     quote: "Sub-agent protocol — src/agents/ module with AgentContext (tokio task-local), BuiltinAgentRegistry (5 agents), spawn_sync/spawn_background execution paths."
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0007-DECISION-codification-scope.md
+  - path: private review notes, entry 12
     polarity: POSITIVE
-    quote: "Codification covers 6 PRs across two domains: PACT governance extensions and Kaizen streaming bindings. The scope decision was to update existing skill files rather than create new ones, because the new features are extensions of existing documented patterns."
+    quote: "The codification covers six changes in two areas. The decision was to update existing skill files and not to create new ones, because the new features extend patterns that are already documented."
 practice_modality: build
 status: verified
 ---
@@ -34,7 +34,7 @@ CO §9 (Layer 1 — Intent) requires that the implementation "define at least tw
 ## Evidence walkthrough
 
 - **kaizen-cli-rs 0022** (POSITIVE) — The entry-point wiring session connected four subsystems (SystemPromptBuilder, MCP bridge, permission extraction, sub-agent protocol) into a production entry point. The sub-agent protocol used a BuiltinAgentRegistry with 5 named agents and two execution paths (spawn*sync, spawn_background). The routing was structural: each subsystem had a defined entry point and a defined dispatch path. The CompositeToolExecutor routed by `mcp*` prefix, making the routing rule explicit and inspectable rather than buried in conditional logic.
-- **kailash-rs 0007** (POSITIVE) — The codification scope decision demonstrates routing at the knowledge level: 6 PRs across two domains (PACT (primitives) governance and Kaizen streaming) were routed to existing skill files rather than new ones, because the new features were "extensions of existing documented patterns, not new architectural concepts." This is specialist-routing applied to knowledge artifacts — the question "which skill file owns this PR's documentation?" has the same structure as "which agent owns this request?" and the same answer: explicit, upfront, authored.
+- **Review note 12** (POSITIVE) — The codification scope decision demonstrates routing at the knowledge level: six changes across two areas (governance and streaming) were routed to existing skill files rather than new ones, because the new features extended documented patterns and brought no new architectural concept. This is specialist-routing applied to knowledge artifacts — the question "which skill file owns the documentation of this change?" has the same structure as "which agent owns this request?" and the same answer: explicit, upfront, authored.
 
 ## How to drill it
 

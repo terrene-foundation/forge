@@ -33,7 +33,7 @@ Use these rubrics when:
 
 ### SC-B-003 — Variant classification — single-sentence test rule
 
-**Novice**: Classifies artifacts by file location instead of by content — reasoning "it's in kailash-rs/.claude/rules/ so it must be a variant" — which would manufacture unnecessary variants and double the drift surface area for subsequent syncs.
+**Novice**: Classifies artifacts by file location instead of by content — reasoning "it's in the .claude/rules/ folder of the Rust repository, so it must be a variant" — which would manufacture unnecessary variants and double the drift surface area for subsequent syncs.
 **Developing**: Applies the single-sentence counterfactual test ("Does this rule apply if the user is NOT using Kailash?") when explicitly told to classify an artifact but does not independently invoke the test at authoring time or during Gate 1 sync reviews.
 **Proficient**: Independently runs the single-sentence counterfactual test before opening any directory when placing a new CC artifact into the variant overlay system, classifies global/variant-py/variant-rs/skip in under 30 seconds per artifact, and self-corrects when subsidiary tests (file size, sync convenience, author) were applied before the primary test.
 **Advanced**: Uses ablation data from SC-P-002 (model-vs-rule ablation) to inform the classification test with empirical evidence about which rules are model-native across all models versus model-specific, and validates classification consistency across both SDKs via SC-B-016 (bidirectional cross-language parity) without being prompted.
@@ -182,7 +182,7 @@ Use these rubrics when:
 
 ### SC-A-006 — Negative tests for deny-by-default
 
-**Novice**: Writes positive tests for all mapped routes and known roles, sees 100% pass, and declares enforcement complete — never exercising the deny path with an unmapped route or unrecognized role, so a `deny_by_default` flag that executes identical code in both branches goes undetected.
+**Novice**: Writes positive tests for all mapped routes and known roles, sees 100% pass, and declares enforcement complete — never exercising the deny path with an unmapped route or unrecognized role, so a `block_unlisted` flag that executes identical code in both branches goes undetected.
 **Developing**: Writes a negative test for the deny path when prompted but does not independently write the test FIRST (before reading the implementation) or assert both the HTTP status and the presence of a denial log entry.
 **Proficient**: Independently writes the negative test first for every enforcement point with deny-by-default semantics — confirming that unmapped routes, unrecognized roles, and unvalidated inputs are blocked — asserts both the denial response and the audit log entry, and runs the test before considering the enforcement complete.
 **Advanced**: Extends negative testing to cover timing-aware bypass paths by composing with SC-P-010 (timing race condition red team), and verifies that every enforcement surface in a SC-A-003 (defense-in-depth) stack independently blocks the denied case.

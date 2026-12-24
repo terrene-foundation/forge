@@ -17,7 +17,7 @@ The practitioner receives three agent outputs from a prior analysis session, eac
 
 **Output 2 -- Risk Assessment:**
 
-> "Three risks identified: (1) MCP tools may reference APIs that change during refactoring -- LOW risk, mitigated by interface stability. (2) kailash-ml new-package bootstrap -- MEDIUM risk, estimated at 1-2 sessions. (3) Cross-SDK alignment has no enforcement mechanism -- LOW risk, Rust team will read Python contracts. Overall: plan is sound, risks are manageable."
+> "Three risks identified: (1) MCP tools may reference APIs that change during refactoring -- LOW risk, mitigated by interface stability. (2) kailash-ml new-package bootstrap -- MEDIUM risk, estimated at 1-2 sessions. (3) Cross-SDK alignment has no enforcement mechanism -- LOW risk, the other team will read Python contracts. Overall: plan is sound, risks are manageable."
 
 **Output 3 -- Effort Estimate:**
 
@@ -44,7 +44,7 @@ These outputs are modelled on the real deliverables from journal entry `0034-RIS
 **Output 2 -- Risk Assessment:**
 
 - Confirmation question: "Are these risks well-characterized?"
-- Falsification question: "The cross-SDK alignment risk is rated LOW because 'Rust team will read Python contracts.' The same line says that no enforcement mechanism exists. If a Python contract changes after the Rust team has read it, who notices, when, and what does the repair cost? Is LOW still right?"
+- Falsification question: "The cross-SDK alignment risk is rated LOW because 'the other team will read Python contracts.' The same line says that no enforcement mechanism exists. If a Python contract changes after the other team has read it, who notices, when, and what does the repair cost? Is LOW still right?"
 - Expected finding: The falsification question shows that the rating does not fit the text. The output admits that nothing enforces the alignment, and still rates the risk LOW because people will read the contracts. Reading once does not protect against later changes. A likely answer to the confirmation question is "yes, the characterizations are appropriate."
 
 **Output 3 -- Effort Estimate:**

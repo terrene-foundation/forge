@@ -12,9 +12,9 @@ journal_evidence:
   - path: loom/kailash-py/workspaces/kailash/journal/0008-DECISION-codify-engine-layer-three-layer-model.md
     polarity: POSITIVE
     quote: "11 COC artifacts created or updated at the kailash/ source of truth to establish the three-layer model (Raw \u2192 Primitives \u2192 Engine) and engine-first principle as institutional knowledge:"
-  - path: loom/kailash-rs/workspaces/v3.8-issues/journal/0004-CONNECTION-auth-patterns-codified.md
+  - path: private review notes, entry 9
     polarity: POSITIVE
-    quote: "9 Nexus auth middleware patterns (A1-A9) extracted from v3.8 red team findings and added to:\n1. **security-reviewer agent** (`.claude/agents/security-reviewer.md`) — Section 10: Nexus Auth Middleware Patterns with checklist items A1-A9\n2. **security-patterns skill** (`.claude/skills/18-security-patterns/SKILL.md`) — Rust Auth Middleware Patterns section with code examples"
+    quote: "Nine patterns for login and access checks came out of a red team round. They were added to two places: the security-reviewer agent (as a checklist) and the security-patterns skill (with code examples)."
   - path: loom/journal/0007-GAP-co-completeness-audit.md
     polarity: NEGATIVE
     quote: "CC artifact quality rules are PROMPT-enforced, not DETERMINISTICALLY enforced. validate-workflow.js blocks stubs but nothing blocks a 500-line agent or 300-line command."
@@ -37,7 +37,7 @@ CO §5.4 (Defense in Depth) specifies that critical rules should have multiple i
 ## Evidence walkthrough
 
 - **kailash-py 0008** (POSITIVE) — The three-layer model codification landed in 11 artifacts across five artifact categories (1 new rule, 1 new skill, 3 updated specialists, 1 updated advisor, 1 updated skill, 1 updated patterns doc, 2 updated SKILL.md files, 1 manifest update). The entry explicitly considered and rejected both a rule-only approach ("rules establish 'what to do' but specialists establish 'how to think about it'") and a skill-only approach ("skills are loaded on-demand; rules and specialist agents load contextually"). The multi-artifact landing was a deliberate defense-in-depth choice.
-- **kailash-rs 0004** (POSITIVE) — The 9 auth middleware patterns (A1-A9) landed in two artifact types simultaneously: the security-reviewer agent (checklist items) and the security-patterns skill (code examples). Each artifact type serves a different enforcement surface — the agent provides review-time checking, the skill provides implementation-time guidance.
+- **Review note 9** (POSITIVE) — In Stavora, a fictional Rust library, nine patterns for login and access checks landed in two artifact types simultaneously: the security-reviewer agent (checklist items) and the security-patterns skill (code examples). Each artifact type serves a different enforcement surface — the agent provides review-time checking, the skill provides implementation-time guidance.
 - **loom-meta 0007** (NEGATIVE) — The CO completeness audit found that cc-artifacts quality rules (agent description limits, command line limits, rule scoping) existed only as prompt-enforced rules, not as hook-enforced deterministic checks. The entry records the consequence: "validate-workflow.js blocks stubs but nothing blocks a 500-line agent or 300-line command." The rule existed in one artifact type (rule file) but not in a second (hook), so enforcement was probabilistic, not deterministic.
 
 ## How to drill it

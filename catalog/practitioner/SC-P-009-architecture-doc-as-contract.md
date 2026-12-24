@@ -9,12 +9,12 @@ spec_lineage:
   - CO §29 — Evidence-Based Completion
   - CO §16 — Framework-First
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/kailash-ml-crate/journal/0001-DISCOVERY-architecture-doc-has-12-corrections.md
+  - path: private review notes, entry 15
     polarity: NEGATIVE
-    quote: "The existing `architecture.md` was written before codebase verification. After auditing the actual kailash-rs workspace, 12 corrections were identified:"
-  - path: loom/kailash-rs/workspaces/nexus-parity/journal/0003-DISCOVERY-issues-overstate-gaps.md
+    quote: "The architecture document was written before anybody checked the code. An audit of the actual code then found 12 corrections."
+  - path: private review notes, entry 16
     polarity: NEGATIVE
-    quote: 'The 5 Nexus issues claim capabilities are "missing" from the Rust core, but code audit reveals ~60% already exists:'
+    quote: "Five issues say that functions are missing from the Rust gateway. An audit of the code shows that about 60% of them already exist."
 practice_modality: drill
 status: verified
 ---
@@ -36,8 +36,8 @@ CO §29 (Evidence-Based Completion) requires evidence for completion claims, not
 
 ## Evidence walkthrough
 
-- **0001-DISCOVERY-architecture-doc-has-12-corrections** (NEGATIVE) -- The kailash-ml-rs architecture document was written before anyone audited the actual codebase. A verification pass found 12 corrections: 3 critical (polars 14 minor versions behind, ndarray version mismatch at the tract boundary, ort using pre-release semver that cargo does not resolve), 4 high (candle is NOT an ONNX backend as the doc implies, PyO3 binding submodule pattern is unprecedented, Arrow zero-copy code example is wrong, ndarray-linalg should be optional), and 5 medium. The 12-correction list became the ground truth for implementation. Without this audit, practitioners would have implemented against wrong dependency versions, built an ONNX backend for a library that does not support ONNX, and used a code pattern (Arrow IPC) that does not work. Each correction is a case of an architecture-document claim that was testable and was found to be false.
-- **0003-DISCOVERY-issues-overstate-gaps** (NEGATIVE) -- Five GitHub issues claimed Nexus capabilities were "missing" from the Rust core. A code audit revealed that approximately 60% already existed: auth plugin with JWT+RBAC+APIKey+RateLimit, CORS config with factories, rate limiting at both global and per-user levels, EventBus with pub/sub, session store with TTL, and a scheduler with cron expression parser. The genuine gaps were narrower: route-style endpoint registration, per-handler auth guards, convenience methods, and binding exposure. The scope shrank from "greenfield effort" to "40% new code, 30% wiring, 30% binding exposure." Without the code audit, the session would have estimated 2x the actual work and potentially reimplemented features that already existed.
+- **Review note 15** (NEGATIVE) -- The architecture document for the machine learning module of Stavora, a fictional Rust library, was written before anyone audited the actual codebase. A verification pass found 12 corrections: 3 critical (a data table library 13 minor versions behind, two different versions of an array library, and a pre-release version that Cargo does not choose by itself), 4 high (for example, a library named as the ONNX backend cannot read ONNX files, and a library named as required is optional), and 5 medium. The 12-correction list became the ground truth for implementation. Without this audit, practitioners would have implemented against wrong dependency versions and built an ONNX backend on a library that does not support ONNX. Each correction is a case of an architecture-document claim that was testable and was found to be false.
+- **Review note 16** (NEGATIVE) -- Five issues claimed that functions were "missing" from the Rust gateway of Stavora. A code audit revealed that approximately 60% already existed: login with several methods, settings for cross-origin requests, rate limits, an event hub, a session store, and a scheduler. The genuine gaps were narrower: routes in the settings, access checks for single handlers, shortcuts, and access from other languages. The scope shrank from "greenfield effort" to "40% new code, 30% wiring, 30% binding exposure." Without the code audit, the session would have estimated 2x the actual work and potentially reimplemented features that already existed.
 
 ## How to drill it
 
@@ -48,15 +48,15 @@ Provide the practitioner with a 2-page architecture document describing a module
 3. Produce a numbered correction list with the specific discrepancy for each CORRECTED claim.
 4. Revise the effort estimate based on the corrections (should decrease if capabilities already exist, should increase if dependency versions require migration).
 
-Score on the number of discrepancies found (target: all 5), the specificity of the corrections (vague corrections like "version is wrong" score zero; specific corrections like "doc says polars 0.39, codebase uses 0.53, 14 minor versions of API changes" score full), and whether the effort estimate revision is directionally correct.
+Score on the number of discrepancies found (target: all 5), the specificity of the corrections (vague corrections like "version is wrong" score zero; specific corrections like "doc says framequill 0.21, codebase uses 0.34, 13 minor versions of API changes" score full), and whether the effort estimate revision is directionally correct.
 
 ## Common failure mode
 
-The practitioner treats the architecture document as authoritative and proceeds directly to implementation. Mid-implementation, they discover that a dependency version in the code does not match the document, or that a feature described as missing already exists. Each discovery forces a pause, a re-investigation, and often a re-plan. The kailash-ml-crate entry shows the extreme case: 12 corrections including 3 critical ones that would have caused compilation failures. The nexus-parity entry shows the effort-estimation version: issues claimed 5 capabilities were missing, but 60% already existed, meaning the session would have been planned for 2x the actual scope.
+The practitioner treats the architecture document as authoritative and proceeds directly to implementation. Mid-implementation, they discover that a dependency version in the code does not match the document, or that a feature described as missing already exists. Each discovery forces a pause, a re-investigation, and often a re-plan. Review note 15 shows the extreme case: 12 corrections including 3 critical ones that would have caused compilation failures. Review note 16 shows the effort-estimation version: issues claimed 5 capabilities were missing, but 60% already existed, meaning the session would have been planned for 2x the actual scope.
 
 ## Related atoms
 
 - SC-P-004 (per-file disposition labelling) -- disposition labelling is the file-level version of this move; architecture-doc-as-contract is the document-level version. Both produce a ground-truth table that replaces assumptions with verified facts.
 - SC-P-007 (session completion state) -- a completion-state definition built on an unverified architecture document inherits the document's errors. This move ensures the completion definition is built on corrected claims.
 - SC-P-013 (estimate self-contradiction) -- architecture documents that contain internally inconsistent claims (e.g., "5 capabilities missing" when 3 already exist) are a source of estimate contradictions that propagate into plans.
-- SC-B-016 (bidirectional cross-language parity) -- the nexus-parity audit found that 60% of claimed-missing capabilities already existed; treating architecture docs as contracts catches this class of error before planning begins.
+- SC-B-016 (bidirectional cross-language parity) -- the audit in review note 16 found that 60% of claimed-missing capabilities already existed; treating architecture docs as contracts catches this class of error before planning begins.

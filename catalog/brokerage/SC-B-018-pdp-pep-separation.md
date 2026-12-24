@@ -12,9 +12,9 @@ journal_evidence:
   - path: loom/kailash-py/workspaces/data-fabric-engine/journal/0009-DECISION-trusted-code-boundary.md
     polarity: POSITIVE
     quote: "Product functions are written by the application developer — the same person who writes @app.handler(), has SSH access to the server, and manages the database credentials. Restricting their access to sources would add complexity without security benefit."
-  - path: loom/kailash-py/workspaces/gh-issues-consolidation/journal/0001-DISCOVERY-pact-security-gaps.md
+  - path: private review notes, entry 21
     polarity: NEGATIVE
-    quote: "Single-gate governance (#234) — verify_action() called once at submit, not per-node. Envelope constraints (blocked_actions, temporal, compartments) bypassed after gate."
+    quote: "The policy is checked by one function, once, when a workflow is submitted, and not again at each node. After this gate, the limits of the envelope (blocked actions, time windows, compartments) no longer have an effect."
 practice_modality: brokerage-rep
 status: verified
 ---
@@ -34,7 +34,7 @@ EATP §40 (Enforcement Model) requires that VERIFY produces a VerificationResult
 ## Evidence walkthrough
 
 - **data-fabric-engine 0009** (POSITIVE) — The entry records a deliberate PDP/PEP separation in the Data Fabric Engine. The PDP is the `trusted_code_patterns` list: a declarative policy that says "product functions written by the application developer are trusted code." The PEP is the DataFlow endpoint guard that decides at runtime whether a given function call is within the trusted boundary. The entry explicitly rejects merging these layers: hard access control (PEP blocking undeclared sources) was considered and rejected because the PDP already classifies product functions as trusted, and a hard block would add complexity without security benefit. The decision is clean because the two layers are reasoned about independently — the trust classification is one decision, the enforcement mechanism is another.
-- **gh-issues 0001** (NEGATIVE) — The entry documents four security invariant violations in the PACT (primitives) engine, the first of which is a textbook PDP/PEP merge failure. `verify_action()` is called once at submit time (acting as both PDP and PEP in a single gate), and then the workflow proceeds through multiple nodes without further enforcement. Envelope constraints — blocked_actions, temporal windows, compartment boundaries — are bypassed after the initial gate because no PEP exists at the per-node level. The PDP made its decision at submit; no PEP re-checks that decision as the execution proceeds through nodes that may violate the constraints the PDP evaluated. A properly separated architecture would have the PDP produce a verdict at submit and a PEP enforce that verdict at every node boundary.
+- **Review note 21** (NEGATIVE) — The notes describe a textbook PDP/PEP merge failure in a workflow engine. One check function is called once at submit time (acting as both PDP and PEP in a single gate), and then the workflow proceeds through multiple nodes without further enforcement. Envelope constraints — blocked actions, temporal windows, compartment boundaries — are bypassed after the initial gate because no PEP exists at the per-node level. The PDP made its decision at submit; no PEP re-checks that decision as the execution proceeds through nodes that may violate the constraints the PDP evaluated. A properly separated architecture would have the PDP produce a verdict at submit and a PEP enforce that verdict at every node boundary.
 
 ## How to drill it
 
@@ -42,11 +42,11 @@ Present the practitioner with a governance module that has a single `authorize_a
 
 ## Common failure mode
 
-Practitioner separates the PDP and PEP at the primary call site but leaves a secondary code path that calls the governed operation directly — typically an admin endpoint, a batch job, or a migration script. The secondary path bypasses the PEP entirely, meaning the PDP's verdict is irrelevant for that path. The fix is a code-level audit: grep for every call site of the governed operation and verify that each one passes through a PEP. The gh-issues 0001 per-node bypass is exactly this pattern at the workflow level.
+Practitioner separates the PDP and PEP at the primary call site but leaves a secondary code path that calls the governed operation directly — typically an admin endpoint, a batch job, or a migration script. The secondary path bypasses the PEP entirely, meaning the PDP's verdict is irrelevant for that path. The fix is a code-level audit: grep for every call site of the governed operation and verify that each one passes through a PEP. The per-node bypass in review note 21 is exactly this pattern at the workflow level.
 
 ## Related atoms
 
-- SC-B-005 (spec-to-code conformance) — a conformance audit would catch the single-gate bypass documented in gh-issues 0001; PDP/PEP separation is one of the specific checks that audit should include.
+- SC-B-005 (spec-to-code conformance) — a conformance audit would catch the single-gate bypass in review note 21; PDP/PEP separation is one of the specific checks that audit should include.
 - SC-B-017 (verification-gradient zone assignment) — zone assignment determines the verification policy (PDP); the enforcement point (PEP) must match the assigned zone's strictness level.
 - SC-A-006 (negative tests for deny-by-default) — the PEP's deny path must be tested with negative tests; a PEP that defaults to allow when the PDP is unreachable is a deny-by-default inversion.
 - SC-A-008 (rule classification critical vs advisory) — whether a rule is critical or advisory determines whether the PEP must be strict (block) or can be shadow (observe). The PDP/PEP separation is a prerequisite for making that distinction actionable.

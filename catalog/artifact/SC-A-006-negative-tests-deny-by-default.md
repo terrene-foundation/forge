@@ -9,9 +9,9 @@ spec_lineage:
   - CO §49 — Quality Criteria — Enforcement Reliability
   - PACT §23 — Blocked Zone
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/v3.8-issues/journal/0002-RISK-rbac-deny-bypass.md
+  - path: private review notes, entry 4
     polarity: NEGATIVE
-    quote: "In crates/kailash-nexus/src/auth/rbac.rs:296-305, when deny_by_default = true and a route had no explicit permission mapping and no default permission, the code allowed the request through instead of denying it. Both the deny_by_default = true and deny_by_default = false branches executed identical code (passing to inner handler), making the flag meaningless."
+    quote: "With block_unlisted = true, a route without a permission entry was still allowed. The branches for true and false ran identical code (both passed the request to the inner handler), so the flag had no meaning."
   - path: loom/kaizen-cli-py/workspaces/kz-foundation/journal/0002-RISK-security-findings-r1.md
     polarity: NEGATIVE
     quote: "--timeout and --warning-threshold CLI params not validated with math.isfinite(). Budget is validated but these two aren't. NaN could bypass governance thresholds."
@@ -33,12 +33,12 @@ CO §49 (Quality Criteria — Enforcement Reliability) defines the assessment me
 
 ## Evidence walkthrough
 
-- **kailash-rs 0002** (NEGATIVE) — The RBAC middleware in `crates/kailash-nexus/src/auth/rbac.rs` had a `deny_by_default` flag that was semantically meaningless: both the `true` and `false` branches executed identical code (passing the request to the inner handler). A route with no explicit permission mapping was accessible to any authenticated user regardless of role. The entry records: "An admin-only endpoint omitted from route_permissions by mistake would be wide open." The existing tests only verified mapped routes — no test confirmed that an unmapped route was blocked. This is the canonical case: the positive tests all passed, and the enforcement flag was inert.
+- **Review note 4** (NEGATIVE) — The RBAC middleware of Stavora, a fictional Rust library, had a `block_unlisted` flag that was semantically meaningless: both the `true` and `false` branches executed identical code (passing the request to the inner handler). A route with no explicit permission mapping was accessible to any authenticated user regardless of role. If a developer forgets to list an admin-only route, that route is open. The existing tests only verified mapped routes — no test confirmed that an unmapped route was blocked. This is the canonical case: the positive tests all passed, and the enforcement flag was inert.
 - **kaizen-py 0002** (NEGATIVE) — The security review found that `--timeout` and `--warning-threshold` CLI parameters were not validated with `math.isfinite()`, while `budget` was. A `NaN` value would bypass governance thresholds because `NaN` comparisons are always false — a deny condition expressed as `if value > threshold` silently passes when either operand is `NaN`. This is the same pattern at the input-validation level: the positive case (valid numbers) works, but the negative case (NaN, Inf) was never tested, and the enforcement silently inverts.
 
 ## How to drill it
 
-Give the practitioner a minimal auth middleware implementation (15-20 lines) with a `deny_by_default` flag and a route-permission map. The implementation has the kailash-rs 0002 bug: both branches of the flag execute the same code. The drill: (a) write a test that exercises an unmapped route with `deny_by_default = true` and expects denial, (b) run the test and observe it fail, (c) fix the implementation, (d) run the test and observe it pass, (e) write a second negative test for an unknown role on a mapped route. Score on: (a) the first test is written before reading the implementation (test-first, not test-after), (b) the test asserts both the HTTP status (403) and the presence of a denial log entry, (c) the fix changes only the `deny_by_default = true` branch, not both branches.
+Give the practitioner a minimal auth middleware implementation (15-20 lines) with a `block_unlisted` flag and a route-permission map. The implementation has the fault from CASE-14: both branches of the flag execute the same code. The drill: (a) write a test that exercises an unmapped route with `block_unlisted = true` and expects denial, (b) run the test and observe it fail, (c) fix the implementation, (d) run the test and observe it pass, (e) write a second negative test for an unknown role on a mapped route. Score on: (a) the first test is written before reading the implementation (test-first, not test-after), (b) the test asserts both the HTTP status (403) and the presence of a denial log entry, (c) the fix changes only the `block_unlisted = true` branch, not both branches.
 
 ## Common failure mode
 

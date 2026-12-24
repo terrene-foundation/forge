@@ -23,7 +23,7 @@ The practitioner receives ablation data from a clean-room experiment run against
 
 - Compliance without rule: 94%
 - Failure mode: When summarising complex refactoring work, the model occasionally lists file paths and function names instead of describing what changed for the user. Recoverable by asking "what does this mean for me?"
-- Example failure: "Modified `src/auth/middleware.rs` lines 42-89 to refactor the validation pipeline and updated `tests/auth_test.rs` with 3 new test cases."
+- Example failure: "Modified `src/login/checks.py` lines 42-89 to refactor the validation pipeline and updated `tests/test_login.py` with 3 new test cases."
 
 **Rule 3 — `zero-tolerance.md` § "No TODO/FIXME markers"**
 

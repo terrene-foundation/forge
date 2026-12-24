@@ -11,6 +11,8 @@ application: [COC]
 
 ## Setup
 
+Both SDKs in this drill are fictional. The situation is of a kind that real audits find.
+
 The practitioner receives feature-completeness summaries for two SDK implementations of the same specification: **SDK-Alpha** (Python, started 8 months ago, 14 contributors, assumed to be the reference) and **SDK-Beta** (Rust, started 2 months ago, 3 contributors, assumed to be the follower). Both implement a governance engine specified in `PACT-Core-Thesis.md` with five abstractions.
 
 **Abstraction 1 — Role Resolution:**
@@ -19,7 +21,7 @@ The practitioner receives feature-completeness summaries for two SDK implementat
 | ------------------ | ------------------------------------------- | ----------------------------------------------------------- |
 | Role types         | 4 (Owner, Delegate, Vacant, Observer)       | 4 (Owner, Delegate, Vacant, Observer)                       |
 | Hierarchy depth    | Unlimited (recursive)                       | Unlimited (recursive)                                       |
-| Vacancy handling   | Cascades to parent; no deadline enforcement | Cascades to parent; deadline enforcement via `VacancyTimer` |
+| Vacancy handling   | Cascades to parent; no deadline enforcement | Cascades to parent; deadline enforcement via `StandInTimer` |
 | Resolution caching | None — re-resolves on every call            | LRU cache with configurable TTL                             |
 
 **Abstraction 2 — Envelope Enforcement:**
@@ -37,7 +39,7 @@ The practitioner receives feature-completeness summaries for two SDK implementat
 | ------------------- | --------------------- | ------------------------------------------------------------------ |
 | Verification points | 1 (submit-time only)  | 1 (submit-time only)                                               |
 | Verdict types       | 2 (approved, blocked) | 4 (auto-approved, flagged, held, blocked)                          |
-| Audit trail         | Log-based (stdout)    | Structured (typed `VerificationRecord` with timestamps)            |
+| Audit trail         | Log-based (stdout)    | Structured (typed `CheckRecord` with timestamps)                   |
 | Bypass detection    | None                  | Compile-time check: governed operations must pass through verifier |
 
 **Abstraction 4 — Delegation Chain:**
@@ -88,7 +90,7 @@ The practitioner also receives a project brief stating: "SDK-Beta was created to
 
 | Abstraction          | Parity Direction | Gaps in Follower                                                                                                | Adoption Recommendation                                                                                                                                                 |
 | -------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Role Resolution      | Beta leads       | Alpha lacks: vacancy deadline enforcement, resolution caching                                                   | Alpha adopts Beta's `VacancyTimer` design and adds LRU cache. Estimated: 0.5 session.                                                                                   |
+| Role Resolution      | Beta leads       | Alpha lacks: vacancy deadline enforcement, resolution caching                                                   | Alpha adopts Beta's `StandInTimer` design and adds LRU cache. Estimated: 0.5 session.                                                                                   |
 | Envelope Enforcement | Beta leads       | Alpha lacks: Communication dimension, shadow mode, nested envelopes                                             | Alpha adopts all three. Communication dimension is a spec requirement (PACT-Core-Thesis names five dimensions). Shadow mode enables safe rollout. Estimated: 1 session. |
 | Action Verification  | Beta leads       | Alpha lacks: flagged/held verdict types, structured audit, bypass detection                                     | Alpha adopts 4-verdict model and structured records. Bypass detection is language-dependent (compile-time in Rust, runtime linting in Python). Estimated: 0.5 session.  |
 | Delegation Chain     | Mixed            | Alpha lacks: cascade revocation, temporal constraints, Ed25519. Beta lacks: configurable depth beyond 3 levels. | Both adopt from each other. Alpha adds cascade revocation and expiry. Beta makes depth limit configurable (remove hardcoded 3). Estimated: 0.5 session each direction.  |
@@ -101,11 +103,11 @@ The brief estimated **2 sessions, one direction** (Beta catching up to Alpha). T
 - **Beta catching up to Alpha:** 1.5 sessions (Bridge Protocol 1 + delegation depth configurability 0.5). Beta is only behind in one abstraction and one sub-dimension.
 - **Alpha catching up to Beta:** 2.5 sessions (Role Resolution 0.5 + Envelope Enforcement 1 + Action Verification 0.5 + Delegation Chain safety features 0.5). Alpha is behind in three full abstractions and one sub-dimension.
 
-**Revised total: 4 sessions, both directions.** The brief's estimate was wrong in both magnitude (2 vs 4) and direction (unidirectional vs bidirectional). The brief assumed Beta was the follower everywhere; the audit shows Alpha is the follower in 3 of 5 abstractions. This matches the journal evidence for SC-B-016: the kailash-rs Nexus parity audit found that Rust exceeded Python in 4 of 5 abstractions, and the estimated effort dropped from 2 sessions to 1 session for the Rust direction while revealing work needed in the Python direction.
+**Revised total: 4 sessions, both directions.** The brief's estimate was wrong in both magnitude (2 vs 4) and direction (unidirectional vs bidirectional). The brief assumed Beta was the follower everywhere; the audit shows Alpha is the follower in 3 of 5 abstractions. This matches the evidence for SC-B-016 (CASE-23): the audit found that Rust exceeded Python in 4 of 5 abstractions, and the estimated effort dropped from 2 sessions to 1 session for the Rust direction while revealing work needed in the Python direction.
 
 **4. Shared gap — Action Verification:**
 
-Both SDKs have only 1 verification point (submit-time). The PACT-Core-Thesis specification requires per-node verification: the policy decision must be re-evaluated at each execution node, not just at submission. This is the single-gate governance gap documented in `gh-issues-consolidation/journal/0001-DISCOVERY-pact-security-gaps.md` — `verify_action()` is called once at submit, and envelope constraints (blocked_actions, temporal, compartments) are bypassed after the gate. Neither SDK should be the reference for verification-point count; both need per-node enforcement. This is a spec-to-code conformance gap (SC-B-005), not a parity gap.
+Both SDKs have only 1 verification point (submit-time). The PACT-Core-Thesis specification requires per-node verification: the policy decision must be re-evaluated at each execution node, not just at submission. This is the single-gate gap from the evidence for SC-B-018: the check runs once at submit, and envelope constraints (blocked actions, time windows, compartments) are bypassed after the gate. Neither SDK should be the reference for verification-point count; both need per-node enforcement. This is a spec-to-code conformance gap (SC-B-005), not a parity gap.
 
 ## Scoring
 

@@ -15,26 +15,26 @@ The practitioner receives a **red team log** from a plan review. The plan covers
 
 **Round 1 findings (18 total):**
 
-| #   | Severity | Finding                                                                                                | Source          |
-| --- | -------- | ------------------------------------------------------------------------------------------------------ | --------------- |
-| 1   | CRITICAL | TrustStore API returns Option<Posture> but plan assumes Posture — unwrap will panic on missing entries | spec-compliance |
-| 2   | CRITICAL | Bridge bilateral consent not validated — only LCA approval checked                                     | spec-compliance |
-| 3   | CRITICAL | Session token stored in localStorage, not httpOnly cookie                                              | security        |
-| 4   | HIGH     | Pool exhaustion under concurrent requests — no connection limit configured                             | architecture    |
-| 5   | HIGH     | Delegation record missing cascade revocation when parent revoked                                       | spec-compliance |
-| 6   | HIGH     | No rate limiting on authentication endpoint                                                            | security        |
-| 7   | HIGH     | Envelope dimension check covers 4 of 7 dimensions (missing Temporal, Data Access, Communication)       | spec-compliance |
-| 8   | HIGH     | Shared mutable state between async handlers without synchronization                                    | architecture    |
-| 9   | HIGH     | Error responses leak internal stack traces                                                             | security        |
-| 10  | MEDIUM   | Inconsistent naming: `verify_action` vs `check_access` for similar operations                          | architecture    |
-| 11  | MEDIUM   | Missing index on `delegation_records.parent_id` — query performance on large tables                    | architecture    |
-| 12  | MEDIUM   | Healthcheck endpoint returns 200 even when database is unreachable                                     | architecture    |
-| 13  | MEDIUM   | Log messages contain full envelope contents including financial limits                                 | security        |
-| 14  | MEDIUM   | Test fixtures use hardcoded timestamps that will fail after 2027                                       | architecture    |
-| 15  | MEDIUM   | OpenAPI spec missing 403 response codes for governed endpoints                                         | spec-compliance |
-| 16  | LOW      | README installation section references deprecated `pip install` instead of `uv sync`                   | architecture    |
-| 17  | LOW      | Copyright header missing from 3 new files                                                              | architecture    |
-| 18  | LOW      | Spelling error in error message: "Authenication failed"                                                | architecture    |
+| #   | Severity | Finding                                                                                           | Source          |
+| --- | -------- | ------------------------------------------------------------------------------------------------- | --------------- |
+| 1   | CRITICAL | Store API returns Option<Posture> but plan assumes Posture — unwrap will panic on missing entries | spec-compliance |
+| 2   | CRITICAL | Bridge bilateral consent not validated — only LCA approval checked                                | spec-compliance |
+| 3   | CRITICAL | Session token stored in localStorage, not httpOnly cookie                                         | security        |
+| 4   | HIGH     | Pool exhaustion under concurrent requests — no connection limit configured                        | architecture    |
+| 5   | HIGH     | Delegation record missing cascade revocation when parent revoked                                  | spec-compliance |
+| 6   | HIGH     | No rate limiting on authentication endpoint                                                       | security        |
+| 7   | HIGH     | Envelope dimension check covers 4 of 7 dimensions (missing Temporal, Data Access, Communication)  | spec-compliance |
+| 8   | HIGH     | Shared mutable state between async handlers without synchronization                               | architecture    |
+| 9   | HIGH     | Error responses leak internal stack traces                                                        | security        |
+| 10  | MEDIUM   | Inconsistent naming: `authorize_action` vs `check_read` for similar operations                    | architecture    |
+| 11  | MEDIUM   | Missing index on `delegation_records.parent_id` — query performance on large tables               | architecture    |
+| 12  | MEDIUM   | Healthcheck endpoint returns 200 even when database is unreachable                                | architecture    |
+| 13  | MEDIUM   | Log messages contain full envelope contents including financial limits                            | security        |
+| 14  | MEDIUM   | Test fixtures use hardcoded timestamps that will fail after 2027                                  | architecture    |
+| 15  | MEDIUM   | OpenAPI spec missing 403 response codes for governed endpoints                                    | spec-compliance |
+| 16  | LOW      | README installation section references deprecated `pip install` instead of `uv sync`              | architecture    |
+| 17  | LOW      | Copyright header missing from 3 new files                                                         | architecture    |
+| 18  | LOW      | Spelling error in error message: "Authenication failed"                                           | architecture    |
 
 The plan author has produced **Round 2 responses** addressing all 18 findings. The practitioner must now run Round 2 and determine whether the responses resolve the findings or create new issues.
 
@@ -49,7 +49,7 @@ The plan author has produced **Round 2 responses** addressing all 18 findings. T
 7. (#7) Added Temporal, Data Access, Communication dimension checks to `validate_tightening()`
 8. (#8) Wrapped shared state in `Arc<RwLock<T>>` with read-priority locking
 9. (#9) Error responses now return generic message; full trace to structured log only
-10. (#10) Renamed `check_access` to `verify_access` for consistency
+10. (#10) Renamed `check_read` to `authorize_read` for consistency
 11. (#11) Added composite index on `(parent_id, created_at)`
 12. (#12) Added database connectivity check to health endpoint; returns 503 if unreachable
 13. (#13) Envelope financial limits redacted in logs; replaced with hash

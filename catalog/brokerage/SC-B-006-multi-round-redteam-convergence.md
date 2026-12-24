@@ -15,12 +15,12 @@ journal_evidence:
   - path: loom/journal/0039-DECISION-redteam-round3-convergence.md
     polarity: POSITIVE
     quote: "Round 3 verified all ~23 findings from Rounds 1-2 plus 9 specific consistency checks. Found 3 gaps. All resolved below."
-  - path: loom/kailash-rs/workspaces/kailash-ml-crate/journal/0003-RISK-kailash-ml-rs-redteam-round1.md
+  - path: private review notes, entry 13
     polarity: POSITIVE
-    quote: "Three red team agents attacked the 500KB analysis corpus from three angles: architecture gaps (contradictions/missing pieces), gradient boosting engine design (algorithmic correctness/features), and feasibility risks (practical implementation threats)."
-  - path: loom/kailash-rs/workspaces/kailash-ml-crate/journal/0005-DECISION-kailash-ml-rs-redteam-convergence.md
+    quote: "Three red team agents attacked the analysis documents from three sides: gaps in the architecture (contradictions, missing parts), the design of the learning engine (correct algorithms, features), and risks in practice."
+  - path: private review notes, entry 14
     polarity: POSITIVE
-    quote: "Red team Round 1 produced 34 findings (2 CRITICAL, 14 HIGH, 16 MEDIUM, 2 LOW). Eight architectural decisions were made to resolve them. Round 2 verified each finding against the decisions."
+    quote: "Round 1 of the red team gave 34 findings (2 CRITICAL, 14 HIGH, 16 MEDIUM, 2 LOW). Eight design decisions resolved them. Round 2 checked each finding against the decisions."
 practice_modality: brokerage-rep
 status: verified
 ---
@@ -41,8 +41,8 @@ CO §28 (Approval Gate) requires human judgment at structural transitions. Multi
 
 - **loom-meta 0034** (POSITIVE) — Round 1 of the terrene-stack-gaps red team. The entry names three critical and five major risks in the 17-workspace plan. The entry does not declare convergence; it opens the series.
 - **loom-meta 0039** (POSITIVE) — Round 3 of the same red team. Finding counts: Round 1 → 15, Round 2 → 8, Round 3 → 3. All three Round 3 gaps were resolved in the same entry. The entry explicitly declares "CONVERGED. Ready for /todos." The numeric monotonic decrease is the proof.
-- **kailash-rs 0003** (POSITIVE) — Round 1 of the kailash-ml-rs red team, independent of the loom-meta series. Three agents attacked from three angles (architecture gaps, algorithmic correctness, feasibility). Total: 2 CRITICAL, 14 HIGH, 16 MEDIUM, 2 LOW. The multi-angle attack is what makes the round comprehensive.
-- **kailash-rs 0005** (POSITIVE) — Round 2 convergence for kailash-ml-rs. Of the original 34 findings, 32 were resolved by eight architectural decisions; 2 remained partially resolved. The entry declares convergence and names the carry-forward items explicitly.
+- **Review note 13** (POSITIVE) — Round 1 of the red team on the machine learning module of Stavora, a fictional Rust library, independent of the loom-meta series. Three agents attacked from three angles (architecture gaps, algorithmic correctness, feasibility). Total: 2 CRITICAL, 14 HIGH, 16 MEDIUM, 2 LOW. The multi-angle attack is what makes the round comprehensive.
+- **Review note 14** (POSITIVE) — Round 2 convergence for the same module. Of the original 34 findings, 32 were resolved by eight architectural decisions; 2 remained partially resolved. The entry declares convergence and names the carry-forward items explicitly.
 
 ## How to drill it
 

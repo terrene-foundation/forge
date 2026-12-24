@@ -13,9 +13,9 @@ journal_evidence:
   - path: loom/kailash-py/workspaces/kailash/journal/0016-DECISION-pact-sprint-s12-todo-structure.md
     polarity: POSITIVE
     quote: "Organized the 4 PACT spec-conformance issues (#199-#202) into 14 todos across 5 milestones, ordered by dependency graph: [...] M1, M2, M4 can execute in parallel. M3 depends on M2 only because the interim envelope computation for vacant roles requires those roles to exist in the compiled org (TODO-05)."
-  - path: loom/kailash-rs/workspaces/nexus-parity/journal/0002-DECISION-granular-todo-decomposition.md
+  - path: private review notes, entry 11
     polarity: POSITIVE
-    quote: "Replaced TSG-602 with 10 granular todos (NP-001 through NP-010) organized into 6 milestones: [...] NP-009 (verification) -- depends on all above\nNP-010 (bindings) -- depends on NP-001 + NP-009"
+    quote: "One large todo was replaced with 10 small todos in 6 milestones. Todo 9 (verification) depends on all todos before it. Todo 10 (language bindings) depends on todos 1 and 9."
   - path: loom/kz-engage/workspaces/herald/journal/0007-DECISION-milestone-ordering.md
     polarity: POSITIVE
     quote: "8 milestones (M0-M7) with 35 todos, ordered by dependency: [...]\n- M4 (integration) is the convergence point — wires everything together\n- M6 and M7 run in parallel after integration works"
@@ -29,7 +29,7 @@ When decomposing a multi-session feature into milestones, every milestone must (
 
 ## When it fires
 
-When a feature spans more than one implementation session, or when the todo list exceeds 8-10 items. The trigger is complexity that exceeds single-pass execution: either the work has internal dependencies that force ordering, or the work has independent streams that should run in parallel but need a convergence point. A secondary trigger is a single high-level todo that covers an entire workspace — the 0002 entry's "TSG-602" is the canonical example of a todo that needs decomposition.
+When a feature spans more than one implementation session, or when the todo list exceeds 8-10 items. The trigger is complexity that exceeds single-pass execution: either the work has internal dependencies that force ordering, or the work has independent streams that should run in parallel but need a convergence point. A secondary trigger is a single high-level todo that covers an entire workspace — the single todo in review note 11 is the canonical example of a todo that needs decomposition.
 
 ## What it serves
 
@@ -38,7 +38,7 @@ CO §26 (Layer 4 — Instructions) requires "structured workflows with approval 
 ## Evidence walkthrough
 
 - **kailash-py 0016** (POSITIVE) — Four PACT (spec) conformance issues were decomposed into 14 todos across 5 milestones. The dependency graph was explicit: M1 (write-time tightening), M2 (compilation + bridges), and M4 (EATP record emission) could execute in parallel; M3 (vacancy interim) depended on M2 because vacant-head envelope computation required compiled org data from TODO-05. M5 (red team + close) was the convergence gate depending on all four prior milestones. The entry also shows the discipline of ordering by dependency rather than severity — CRITICAL issues (M4) ran in parallel with HIGH issues (M2) rather than being forced first.
-- **kailash-rs 0002** (POSITIVE) — A single high-level todo (TSG-602) was replaced with 10 granular todos in 6 milestones. The decomposition made the dependency chain inspectable: NP-001 (trait + registry) was the root; NP-002/003/004 depended on it; NP-009 (verification) depended on everything; NP-010 (bindings) depended on NP-001 and NP-009. Independent todos (NP-006 EventBus config, NP-007 MCP validation) were explicitly marked as parallelisable. The entry also shows the gate evidence pattern: NP-009 is a full-test-suite verification milestone with explicit acceptance criteria, not a "check it works" placeholder.
+- **Review note 11** (POSITIVE) — In Stavora, a fictional Rust library, a single high-level todo was replaced with 10 granular todos in 6 milestones. The decomposition made the dependency chain inspectable: todo 1 (the base interface and its registry) was the root; todos 2, 3 and 4 depended on it; todo 9 (verification) depended on everything before it; todo 10 (language bindings) depended on todos 1 and 9. Independent todos (event hub settings, input checks) were explicitly marked as parallelisable. The entry also shows the gate evidence pattern: todo 9 is a full-test-suite verification milestone with explicit acceptance criteria, not a "check it works" placeholder.
 - **kz-engage herald 0007** (POSITIVE) — The Herald project was decomposed into 8 milestones with 35 todos, with an explicit parallelisation map: M1 (knowledge), M2 (delegate), M3 (adapter), and M5 (governance) could all progress concurrently after M0 (project setup). M4 (Nexus integration) was identified as the convergence point that wired everything together. The entry explicitly names the parallelisation as "the highest-leverage parallelisation in the project" and maps it to the autonomous execution model (parallel agent sessions). The dependency structure prevents an agent from attempting integration (M4) before the components exist.
 
 ## How to drill it

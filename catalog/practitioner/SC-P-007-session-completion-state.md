@@ -14,7 +14,7 @@ journal_evidence:
     quote: "All findings fixed. No blocking issues."
   - path: loom/journal/0031-DECISION-stack-gaps-dependency-sequencing.md
     polarity: POSITIVE
-    quote: "The problem: ~35 items across 5 domains (DataFlow, Nexus, kailash-ml, MCP, kailash-rs) will be implemented by parallel autonomous agent teams. Without a dependency map, teams will block each other or build on interfaces that do not yet exist."
+    quote: "The problem: ~35 items across 5 domains (DataFlow, Nexus, kailash-ml, MCP, [a second implementation]) will be implemented by parallel autonomous agent teams. Without a dependency map, teams will block each other or build on interfaces that do not yet exist."
 practice_modality: drill
 status: verified
 ---

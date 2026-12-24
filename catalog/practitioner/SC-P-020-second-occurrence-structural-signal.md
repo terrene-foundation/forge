@@ -12,9 +12,9 @@ journal_evidence:
   - path: loom/journal/0014-DISCOVERY-drift-audit.md
     polarity: NEGATIVE
     quote: "- Only 15% of artifacts were truly shared (identical across all three)\n- 66% of skill files had drifted"
-  - path: loom/journal/0020-DISCOVERY-rs-skill-numbering-divergence.md
+  - path: private review notes, entry 5
     polarity: NEGATIVE
-    quote: "12 numbers had different meanings (e.g., 05=enterprise in rs vs 05=kailash-mcp globally). 14 directories were Rust-specific versions of globals at different numbers."
+    quote: "12 numbers had different meanings (for example, 08 was enterprise in the Rust repository, and mcp-server in the canonical scheme). 14 directories were Rust versions of global skills, but with different numbers."
   - path: loom/journal/0028-RISK-manifest-integrity-gaps.md
     polarity: NEGATIVE
     quote: "3 orphan py variant files — existed on disk but not in manifest, never synced to templates"
@@ -37,7 +37,7 @@ CO §3.2 (Convention Drift) warns that "the AI follows generic practices instead
 ## Evidence walkthrough
 
 - **0014-DISCOVERY-drift-audit** (NEGATIVE) — The first occurrence: a deep audit of py and rs COC templates revealed 85% artifact drift. 66% of skill files had diverged. The root cause was identified: "no mechanism existed to distinguish intentional (language-specific) from accidental (sync failure) drift." This led to the variant architecture decision, which was the mechanism-level fix.
-- **0020-DISCOVERY-rs-skill-numbering-divergence** (NEGATIVE) — The second occurrence of the same drift class in a different repo: kailash-rs had 24 skill directories using a completely different numbering scheme from the canonical one. 12 numbers had different meanings across repos. The root cause was the same class: `/codify` sessions created artifacts without reference to a global scheme, and no gate checked alignment. This was the same structural gap — no enforcement of single-source numbering — in a different manifestation.
+- **Review note 5** (NEGATIVE) — The second occurrence of the same drift class in a different repo: the Rust repository of Stavora, a fictional library, had 24 skill directories using a completely different numbering scheme from the canonical one. 12 numbers had different meanings across repos. The root cause was the same class: `/codify` sessions created artifacts without reference to a global scheme, and no gate checked alignment. This was the same structural gap — no enforcement of single-source numbering — in a different manifestation.
 - **0028-RISK-manifest-integrity-gaps** (NEGATIVE) — The third occurrence: red team found 3 orphan py variant files existing on disk but not in the manifest, plus 5 misclassified rs variants. Same class again: artifacts exist in one location but are invisible to the system that should track them. By this third occurrence, the journal explicitly recommended automated pre-sync validation — the mechanism-level fix that the second occurrence should have triggered.
 
 ## How to drill it

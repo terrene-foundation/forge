@@ -15,9 +15,9 @@ journal_evidence:
   - path: loom/kaizen-cli-py/workspaces/kz-foundation/journal/0002-RISK-security-findings-r1.md
     polarity: MIXED
     quote: "Strong security posture overall: SSRF protection on WebFetchTool, NaN/Inf budget defense, Seatbelt injection prevention, fail-closed governance, no eval/exec, command injection prevention, file permission hardening."
-  - path: loom/kailash-rs/workspaces/v3.8-issues/journal/0003-RISK-timing-sidechannel-apikey.md
+  - path: private review notes, entry 8
     polarity: NEGATIVE
-    quote: "`ApiKeyConfig::validate_key()` used `.any()` on the stored key hashes, which short-circuits on the first match. While each individual comparison used `subtle::ConstantTimeEq`, the iterator terminated early when a match was found at index 0 vs index N."
+    quote: "KeyList::accepts() used .any() on the stored key hashes. It stops at the first match. Each single comparison took constant time, but the loop ended earlier for a match at index 0 than for a match at index N."
 practice_modality: drill
 status: verified
 ---
@@ -38,7 +38,7 @@ CO §3.3 (Safety Blindness) states that AI systems optimize for the most direct 
 
 - **data-fabric-engine 0008** (NEGATIVE) — The Data Fabric Engine's zero-config mode (`await db.start()`) exposed write endpoints without authentication. The entry documents the three-part resolution: localhost binding, writes disabled by default, and production requiring explicit auth middleware. The failure was that zero-config optimized for the direct path (working API in one line) and deprioritized the safety measure (authentication) exactly as CO §3.3 predicts.
 - **kz-foundation 0002** (MIXED) — A red team of the kaizen-cli-py codebase found 5 HIGH vulnerabilities alongside a strong overall security posture. The pattern is instructive: the codebase had explicit security measures (SSRF protection, injection prevention) but missed implicit exposure paths (unbounded checkpoint records, symlink following, unvalidated CLI params). The mixed polarity shows that even security-conscious code has blind spots where the "direct path" bypasses the intended controls.
-- **v3.8-issues 0003** (NEGATIVE) — An API key validation function used constant-time comparison for each individual key but short-circuited across keys via `.any()`. The security mechanism was present at one level (per-comparison) and absent at the next level up (across-comparisons). This is the characteristic shape of a zero-config gap: the developer addressed the obvious threat and missed the structural one.
+- **Review note 8** (NEGATIVE) — In Stavora, a fictional Rust library, an API key validation function used constant-time comparison for each individual key but short-circuited across keys via `.any()`. The security mechanism was present at one level (per-comparison) and absent at the next level up (across-comparisons). This is the characteristic shape of a zero-config gap: the developer addressed the obvious threat and missed the structural one.
 
 ## How to drill it
 

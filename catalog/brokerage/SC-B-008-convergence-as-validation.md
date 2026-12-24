@@ -12,12 +12,12 @@ journal_evidence:
   - path: loom/kz-engage/workspaces/herald/journal/0009-DISCOVERY-redteam-convergence-findings.md
     polarity: POSITIVE
     quote: "Two independent red team agents (deep analyst + security reviewer) converged on the same 5 critical issues without coordination: [...] Convergence on 3/5 critical findings validates the multi-agent red team approach. The 2 non-overlapping findings justify running both perspectives."
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0008-RISK-cross-feature-vacancy-bridge.md
+  - path: private review notes, entry 2
     polarity: POSITIVE
-    quote: "Two independent red team agents (security-reviewer and deep-analyst) discovered that `approve_bridge()` and `reject_bridge()` did not check whether the approver/rejector role was vacant."
-  - path: loom/journal/0042-RISK-kailash-ml-rs-redteam-round1.md
+    quote: "Two independent red team agents (a security reviewer and a deep analyst) discovered that `accept_bridge()` and `refuse_bridge()` did not check whether the role of the approver was vacant."
+  - path: private review notes, entry 13
     polarity: POSITIVE
-    quote: "Three red team agents attacked the 500KB analysis corpus from three angles: architecture gaps (contradictions/missing pieces), gradient boosting engine design (algorithmic correctness/features), and feasibility risks (practical implementation threats)."
+    quote: "Three red team agents attacked the analysis documents from three sides: gaps in the architecture (contradictions, missing parts), the design of the learning engine (correct algorithms, features), and risks in practice."
 practice_modality: observation
 status: verified
 ---
@@ -37,8 +37,8 @@ CO §5.4 (Defense in Depth) requires multiple independent enforcement layers for
 ## Evidence walkthrough
 
 - **kz-engage 0009** (POSITIVE) — Two independent agents (deep analyst, security reviewer) converged on 3 of 5 critical findings in the Herald codebase: unbounded rate limiter dicts, SQLite audit thread safety, and health endpoint DoS. The two non-overlapping findings (null byte passthrough found only by the security reviewer; model fallback race found only by the deep analyst) demonstrate that each perspective contributes unique coverage. The entry names this explicitly: "The 2 non-overlapping findings justify running both perspectives."
-- **kailash-rs 0008** (POSITIVE) — Two independent agents both discovered that `approve_bridge()` and `reject_bridge()` failed to check vacancy status. The root cause was that vacancy enforcement (issue #107) and bridge approval (issue #106) were developed as independent features without cross-feature interaction testing. The convergent finding proved the gap was real, not an artifact of one agent's interpretation.
-- **loom-meta 0042** (POSITIVE) — Three red team agents attacked the kailash-ml-rs analysis from three different angles. The multi-angle approach produced 34 findings across architecture, algorithmic correctness, and feasibility. This is convergence-as-validation at the architecture level: three independent perspectives ensured that the analysis corpus was stress-tested from all relevant directions before implementation began.
+- **Review note 2** (POSITIVE) — In Stavora, a fictional Rust library, two independent agents both discovered that `accept_bridge()` and `refuse_bridge()` failed to check vacancy status. The root cause was that vacancy enforcement and bridge approval were developed as independent features without cross-feature interaction testing. The convergent finding proved the gap was real, not an artifact of one agent's interpretation.
+- **Review note 13** (POSITIVE) — Three red team agents attacked the analysis of Stavora's machine learning module from three different angles. The multi-angle approach produced 34 findings across architecture, algorithmic correctness, and feasibility. This is convergence-as-validation at the architecture level: three independent perspectives ensured that the analysis corpus was stress-tested from all relevant directions before implementation began.
 
 ## How to drill it
 

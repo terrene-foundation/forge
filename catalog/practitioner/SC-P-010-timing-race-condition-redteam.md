@@ -12,12 +12,12 @@ journal_evidence:
   - path: loom/kailash-py/workspaces/kailash/journal/0010-DISCOVERY-pypi-tag-push-race-condition.md
     polarity: NEGATIVE
     quote: "Session 5 claimed 4 packages were released to PyPI, but only kailash-kaizen 2.3.2 actually published. Three packages (kailash 2.3.0, kailash-dataflow 1.3.0, kaizen-agents 0.6.0) had tags created and pushed to GitHub but the `publish-pypi.yml` workflow never triggered for them."
-  - path: loom/kailash-rs/workspaces/v3.8-issues/journal/0003-RISK-timing-sidechannel-apikey.md
+  - path: private review notes, entry 8
     polarity: NEGATIVE
-    quote: "`ApiKeyConfig::validate_key()` used `.any()` on the stored key hashes, which short-circuits on the first match. While each individual comparison used `subtle::ConstantTimeEq`, the iterator terminated early when a match was found at index 0 vs index N."
-  - path: loom/kailash-rs/workspaces/sync-express/journal/0003-RISK-sync-transaction-drop.md
+    quote: "KeyList::accepts() used .any() on the stored key hashes. It stops at the first match. Each single comparison took constant time, but the loop ended earlier for a match at index 0 than for a match at index N."
+  - path: private review notes, entry 17
     polarity: NEGATIVE
-    quote: "When wrapped in a sync context without an active tokio runtime, the Drop path silently fails — the transaction is neither committed nor rolled back, potentially leaving the connection in a dirty state."
+    quote: "If the wrapper runs in synchronous code without an active tokio runtime, the Drop path fails silently. The transaction is neither committed nor rolled back, and the connection can stay in a dirty state."
 practice_modality: drill
 status: verified
 ---
@@ -41,8 +41,8 @@ CO §3.3 (Safety Blindness) states that "the AI optimizes for the most direct pa
 ## Evidence walkthrough
 
 - **0010-DISCOVERY-pypi-tag-push-race-condition** (NEGATIVE) -- A session claimed 4 packages were released to PyPI. Only 1 actually published. The root cause: all 4 tags pointed to the same merge commit and were pushed in a single `git push --tags` operation. GitHub Actions triggered the publish workflow for only one of the concurrent tag pushes. The failure was silent -- no error, no notification, just 3 packages that appeared to be released but were not on PyPI. The prevention is procedural: push tags one at a time with a delay, or use `workflow_dispatch` as the primary mechanism. GitHub documents the limit behind this: if more than three tags are pushed at once, it creates no event for them. (Here one run did start; the entry does not explain why.) The assumption "each tag triggers its own workflow, however many I push together" was wrong.
-- **0003-RISK-timing-sidechannel-apikey** (NEGATIVE) -- API key validation used `subtle::ConstantTimeEq` for each individual comparison (correct), but wrapped it in `.any()` which short-circuits on the first match (incorrect). With multiple API keys configured, an attacker could determine which key index matched based on response timing, revealing which service or user the key belongs to. The fix replaced `.any()` with a manual loop that always iterates ALL stored hashes, accumulating the result with bitwise OR. This is an authentication timing side-channel where the constant-time primitive was used correctly but the iteration strategy negated its protection.
-- **0003-RISK-sync-transaction-drop** (NEGATIVE) -- `DataFlowTransaction` implements RAII Drop semantics that call `Handle::try_current()` to roll back uncommitted transactions. In a sync wrapper context without an active tokio runtime, the Drop path silently fails: the transaction is neither committed nor rolled back, leaving the connection in a dirty state. The fix requires `DataFlowTransactionSync` to own an `Arc<Runtime>` so that Drop can use the owned runtime for rollback. This is a resource lifecycle failure where the cleanup mechanism depends on a runtime context that may not exist when cleanup fires.
+- **Review note 8** (NEGATIVE) -- API key validation in Stavora, a fictional Rust library, used `constant_time_eq` for each individual comparison (correct), but wrapped it in `.any()` which short-circuits on the first match (incorrect). With multiple API keys configured, an attacker could determine which key index matched based on response timing, revealing which service or user the key belongs to. The fix replaces `.any()` with a manual loop that always iterates ALL stored hashes, accumulating the result with bitwise OR. This is an authentication timing side-channel where the constant-time primitive was used correctly but the iteration strategy negated its protection. CASE-25 tells the whole story.
+- **Review note 17** (NEGATIVE) -- A database transaction type in Stavora implements RAII Drop semantics that look for the current tokio runtime to roll back uncommitted transactions. In a sync wrapper context without an active tokio runtime, the Drop path silently fails: the transaction is neither committed nor rolled back, leaving the connection in a dirty state. The fix requires the wrapper, `BlockingTransaction`, to own a runtime (`Arc<Runtime>`) so that Drop can use it for the rollback. This is a resource lifecycle failure where the cleanup mechanism depends on a runtime context that may not exist when cleanup fires.
 
 ## How to drill it
 

@@ -9,9 +9,9 @@ spec_lineage:
   - CO §17 — Single Source of Truth
   - CO §29 — Evidence-Based Completion
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/nexus-parity/journal/0001-DISCOVERY-nexus-already-exceeds-python-b0.md
+  - path: private review notes, entry 7
     polarity: POSITIVE
-    quote: "After auditing all 30 source files (21,835 lines) in kailash-nexus and the related event systems in kailash-core, the Rust Nexus does not merely match the Python model -- it exceeds it in 4 of 5 abstractions."
+    quote: "After an audit of all source files of the gateway, the Rust edition does not merely match the Python model. It exceeds it in 4 of 5 abstractions."
 practice_modality: brokerage-rep
 status: verified
 ---
@@ -30,7 +30,7 @@ CO §17 (Single Source of Truth) requires that institutional knowledge live in e
 
 ## Evidence walkthrough
 
-- **nexus-parity 0001-DISCOVERY** (POSITIVE) — The brief framed the audit as a parity concern: Rust's 4-abstraction Nexus model vs Python's 5-abstraction model, with an estimated 2 sessions to close the gap. The actual audit found that Rust exceeds Python in 4 of 5 abstractions: trait-based handler system is more type-safe, Rust has 3 channels vs Python's 2, Rust has two event systems (lightweight lifecycle bus + full domain event bus) while Python has one, and Rust adds dependency resolution and hot-reload to its plugin system. The only gap was BackgroundService (~360 lines). The entry explicitly records the consequence: "Python B2 will adopt Rust DomainEventBus semantics." The parity direction reversed — Rust became the reference for EventBus, not the follower. The estimated effort dropped from 2 sessions to 1 session because the audit discovered there was almost nothing to implement in the "follower" direction.
+- **Review note 7** (POSITIVE) — The brief framed the audit of Stavora, a fictional library, as a parity concern: a gateway model with 4 abstractions in Rust vs 5 in Python, with an estimated 2 sessions to close the gap. The actual audit found that Rust exceeds Python in 4 of 5 abstractions: its call table is more type-safe, Rust has 3 channels vs Python's 2, Rust has two event hubs (a small one for start and stop events, and a full `BusinessEventHub`) while Python has one, and Rust adds dependency resolution and reload without a restart to its plugin system. The only gap was the background job runner (about 300 lines). The review notes record the consequence: the Python edition will adopt the design of the `BusinessEventHub`. The parity direction reversed — Rust became the reference for event hubs, not the follower. The estimated effort dropped from 2 sessions to 1 session because the audit discovered there was almost nothing to implement in the "follower" direction.
 
 ## How to drill it
 

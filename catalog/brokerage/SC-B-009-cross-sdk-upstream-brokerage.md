@@ -12,16 +12,16 @@ journal_evidence:
   - path: loom/kz-engage/workspaces/herald/journal/0010-DISCOVERY-nexus-dedup-fingerprint-bug.md
     polarity: POSITIVE
     quote: "Herald's Telegram bot returned the same 'What is CO?' answer for every question. The user asked about anti-capture, CARE, EATP — all got the cached first response."
-  - path: loom/kailash-py/workspaces/kailash/journal/0013-DISCOVERY-cross-sdk-pseudo-posture-shared-bug.md
+  - path: private review notes, entry 20
     polarity: POSITIVE
-    quote: "kailash-rs#118 ('pseudo' posture rejected) DOES exist in kailash-py — `TrustPosture('pseudo')` raised ValueError because the enum value was `'pseudo_agent'`, not `'pseudo'`. All other CARE-spec L1-L5 names parsed correctly."
+    quote: "A bug that was reported for the Rust edition also exists in the Python edition: a short name from the specification is rejected, because the code knows only the long name. All other names from the specification work."
 practice_modality: brokerage-rep
 status: verified
 ---
 
 ## The move
 
-When a discovered bug crosses SDK language boundaries (the same defect exists in both the Python and Rust SDKs, or a defect in one SDK's shared framework component affects all consumers), file an issue against each affected repository rather than working around it locally. The upstream issue preserves the authority chain for the fix: the SDK maintainer decides the correct resolution, and all downstream consumers inherit it. A local workaround (disabling a feature, patching a single consumer) breaks the authority chain by silently diverging the consumer from the canonical SDK behaviour.
+When a discovered bug crosses SDK language boundaries (the same defect exists in two language editions of an SDK, or a defect in one SDK's shared framework component affects all consumers), file an issue against each affected repository rather than working around it locally. The upstream issue preserves the authority chain for the fix: the SDK maintainer decides the correct resolution, and all downstream consumers inherit it. A local workaround (disabling a feature, patching a single consumer) breaks the authority chain by silently diverging the consumer from the canonical SDK behaviour.
 
 ## When it fires
 
@@ -33,8 +33,8 @@ CO §17 (Single Source of Truth) requires that institutional knowledge — inclu
 
 ## Evidence walkthrough
 
-- **kz-engage 0010** (POSITIVE) — Demonstrates the move executed correctly. The Nexus `DurableWorkflowServer` had a dedup fingerprint bug: every POST to the same endpoint got an identical fingerprint because the request body stream was consumed by earlier middleware. The local fix was `enable_durability=False`, but the entry also filed kailash-py#175 and kailash-rs#110 to fix the root cause upstream. The dual filing (Python + Rust) ensures both SDKs address the shared design flaw rather than leaving one with the silent regression.
-- **kailash-py 0013** (POSITIVE) — Cross-SDK triage revealed that a Rust-filed issue (kailash-rs#118, "pseudo" posture rejected) also existed in Python. The Python `TrustPosture` enum accepted `"pseudo_agent"` but rejected the CARE-spec shorthand `"pseudo"`. The fix (adding a `_missing_` classmethod for alias resolution) was applied to kailash-py and filed as kailash-py#191. The entry also notes that three other cross-SDK issues (py#145-147) were already fixed, demonstrating the value of checking current codebase state rather than assuming filed issues are still live.
+- **kz-engage 0010** (POSITIVE) — Demonstrates the move executed correctly. The Nexus `DurableWorkflowServer` had a dedup fingerprint bug: every POST to the same endpoint got an identical fingerprint because the request body stream was consumed by earlier middleware. The local fix was `enable_durability=False`, but the entry also filed the issue upstream to fix the root cause. Review note 20 shows the second half of the move: check every other edition of the SDK for the same defect.
+- **Review note 20** (POSITIVE) — Cross-SDK triage in Stavora, a fictional library with a Rust and a Python edition, revealed that an issue filed for the Rust edition also existed in Python. An enum accepted the long name of a value but rejected the short name from the specification. The Python fix (a `_missing_` classmethod for alias resolution) got its own issue in the Python repository. The entry also notes that three other cross-SDK issues were already fixed, demonstrating the value of checking current codebase state rather than assuming filed issues are still live.
 
 ## How to drill it
 

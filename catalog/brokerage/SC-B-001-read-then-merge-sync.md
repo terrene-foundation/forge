@@ -13,9 +13,9 @@ journal_evidence:
   - path: loom/journal/0019-DECISION-sync-merge-not-copy.md
     polarity: POSITIVE
     quote: 'Both `/sync` (Gate 2) and `/sync-to-build` were rewritten to require reading the target before writing. Per-file merge decisions replace bulk "Apply all". Numbering conflicts require human intervention.'
-  - path: loom/journal/0020-DISCOVERY-rs-skill-numbering-divergence.md
+  - path: private review notes, entry 5
     polarity: NEGATIVE
-    quote: "kailash-rs BUILD repo had 24 BUILD-only skill directories using a numbering scheme completely different from the kailash/ canonical scheme. 12 numbers had different meanings (e.g., 05=enterprise in rs vs 05=kailash-mcp globally)."
+    quote: "The repository of the Rust edition of Stavora had 24 skill directories with numbers that were completely different from the canonical scheme. 12 numbers had different meanings (for example, 08 was enterprise there, and mcp-server in the canonical scheme)."
 practice_modality: brokerage-rep
 status: verified
 ---
@@ -34,8 +34,8 @@ CO §17 (Single Source of Truth) requires that institutional knowledge live in e
 
 ## Evidence walkthrough
 
-- **0019-DECISION-sync-merge-not-copy** (POSITIVE) — Records the decision to rewrite both `/sync` and `/sync-to-build` to inventory-then-merge after the original copy semantics damaged kailash-rs. The fix is the move; the entry names the alternatives considered (smarter exclusions, separate per-repo commands) and rejects them on the grounds that "the problem isn't which files to exclude, it's that overwriting without reading loses content."
-- **0020-DISCOVERY-rs-skill-numbering-divergence** (NEGATIVE) — Documents the 24 BUILD-only directories where numbering had drifted before the variant system existed. The skill atom is grounded in the specific failure: a sync that did not read the target first would have collapsed 14 Rust-specific directories into generic globals, destroying months of `/codify` work. The DISCOVERY entry is what made the DECISION in 0019 unavoidable.
+- **0019-DECISION-sync-merge-not-copy** (POSITIVE) — Records the decision to rewrite both `/sync` and `/sync-to-build` to inventory-then-merge after the original copy semantics damaged a target repository. The fix is the move; the entry names the alternatives considered (smarter exclusions, separate per-repo commands) and rejects them on the grounds that "the problem isn't which files to exclude, it's that overwriting without reading loses content."
+- **Review note 5** (NEGATIVE) — The repository of the Rust edition of Stavora, a fictional library, had 24 skill directories where numbering had drifted before a variant system existed. The skill atom is grounded in the specific failure: a sync that did not read the target first would have collapsed 14 Rust-specific directories into generic globals, destroying months of `/codify` work. A finding like this makes a decision like the one in 0019 unavoidable. CASE-16 tells the whole story.
 
 ## How to drill it
 
