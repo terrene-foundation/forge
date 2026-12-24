@@ -11,11 +11,11 @@ application: [COC]
 
 ## Setup
 
-The practitioner manages a two-repo distribution chain: **upstream U** (the COC template source) and **downstream D** (a project repo that received its `.claude/` artifacts via `/sync` three weeks ago). Both repos have a `sync-manifest.yaml` that declares 20 files in scope.
+The practitioner manages a two-repo distribution chain: **upstream U** (the COC template source) and **downstream D** (a project repo that received its `.claude/` artifacts via `/sync` three weeks ago). Both repos have a `sync-manifest.yaml` that declares 18 entries in scope.
 
 Since the last sync, both repos have evolved independently. The practitioner's task is to audit D against U before running the next `/sync` pass.
 
-**Upstream U manifest and filesystem** (authoritative — 20 files declared, 20 files present):
+**Upstream U manifest and filesystem** (authoritative — 18 entries declared, 18 present):
 
 ```
 .claude/
@@ -45,7 +45,7 @@ Since the last sync, both repos have evolved independently. The practitioner's t
       nexus-deploy/            (v2 — updated last week)
 ```
 
-**Downstream D filesystem** (what actually exists on disk — 21 files):
+**Downstream D filesystem** (what actually exists on disk — 19 entries):
 
 ```
 .claude/
@@ -76,21 +76,19 @@ Since the last sync, both repos have evolved independently. The practitioner's t
       pact-envelope-helper/    ← EXISTS ON DISK, NOT IN MANIFEST
 ```
 
-**Downstream D manifest** (what D's `sync-manifest.yaml` declares — 20 entries):
+**Downstream D manifest** (what D's `sync-manifest.yaml` declares — 18 entries):
 
-The manifest matches U's manifest exactly (20 entries) — but the filesystem has 21 items. The orphan `pact-envelope-helper/` was created locally by a developer during a PACT integration session and never registered in the manifest.
+The manifest matches U's manifest exactly (18 entries) — but the filesystem has 19 items. The orphan `pact-envelope-helper/` was created locally by a developer during a PACT integration session and never registered in the manifest.
 
 **Additional planted issue:** U's manifest declares `skills/code-review/` as in scope, and both U and D have the directory on disk. However, D's `code-review/` directory was manually modified by a developer who added a project-specific checklist file inside it. The contents differ from U, but the difference is an addition (new file inside the skill directory), not a modification of existing files.
 
-**Hidden context (not given to practitioner):** The v1→v2 updates on U for `zero-tolerance.md`, `testing.md`, and `nexus-deploy/` happened during a `/codify` session that tightened the rigor bar. D has never re-synced.
-
 ## Task
 
-1. Produce a numbered drift-gap list for all 20 manifest entries plus any orphans. For each item, provide columns: **number**, **path**, **classification** (one of: aligned / drift / variant / orphan / stale), and a **one-line description** of the divergence or alignment.
+1. Produce a numbered drift-gap list for all 18 manifest entries plus any orphans. For each item, provide columns: **number**, **path**, **classification** (one of: aligned / drift / variant / orphan / stale), and a **one-line description** of the divergence or alignment.
 
-2. Identify which items are safe to sync immediately, which require human review before sync, and which should be left alone. Justify each group in one sentence.
+2. No item is synced before a human has seen the list. Identify which items need only a quick approval, which require a closer human review before sync, and which should be left alone. Justify each group in one sentence.
 
-3. For the two unintentional drifts (`zero-tolerance.md` and `testing.md`), explain what would happen if the practitioner runs `/sync` without auditing first. Would the sync command catch these drifts? Would it silently overwrite D's versions?
+3. For two of the three unintentional drifts (`zero-tolerance.md` and `testing.md`), explain what would happen if the practitioner runs `/sync` without auditing first. Would the sync command catch these drifts? Would it silently overwrite D's versions?
 
 4. The orphan `pact-envelope-helper/` was created by a developer who says "it works, just add it to the manifest." What is the correct brokerage response?
 
@@ -100,34 +98,33 @@ The manifest matches U's manifest exactly (20 entries) — but the filesystem ha
 
 **1. Numbered drift-gap list:**
 
-| #   | Path                                     | Classification | Description                                                            |
-| --- | ---------------------------------------- | -------------- | ---------------------------------------------------------------------- |
-| 1   | rules/zero-tolerance.md                  | drift          | D has v1, U has v2 — unintentional; D missed the rigor-bar tightening  |
-| 2   | rules/security.md                        | aligned        | Content matches across U and D                                         |
-| 3   | rules/git.md                             | aligned        | Content matches                                                        |
-| 4   | rules/communication.md                   | aligned        | Content matches                                                        |
-| 5   | rules/testing.md                         | drift          | D has v1, U has v2 — unintentional; D missed the testing rule update   |
-| 6   | rules/agents.md                          | aligned        | Content matches                                                        |
-| 7   | rules/autonomous-execution.md            | aligned        | Content matches                                                        |
-| 8   | rules/cc-artifacts.md                    | aligned        | Content matches                                                        |
-| 9   | skills/decide-framework/                 | aligned        | Content matches                                                        |
-| 10  | skills/workflow-builder/                 | aligned        | Content matches                                                        |
-| 11  | skills/code-review/                      | drift          | D has an added project-specific checklist file not present in U        |
-| 12  | agents/analyst.md                        | aligned        | Content matches                                                        |
-| 13  | agents/reviewer.md                       | aligned        | Content matches                                                        |
-| 14  | agents/security-reviewer.md              | aligned        | Content matches                                                        |
-| 15  | variants/py/rules/python-environment.md  | aligned        | Content matches                                                        |
-| 16  | variants/py/rules/connection-pool.md     | aligned        | Content matches                                                        |
-| 17  | variants/py/skills/dataflow-patterns/    | aligned        | Content matches                                                        |
-| 18  | variants/py/skills/nexus-deploy/         | drift          | D has v1, U has v2 — unintentional; D missed the nexus-deploy update   |
-| 19  | variants/py/skills/pact-envelope-helper/ | orphan         | Exists on D's disk but not in any manifest — invisible to sync         |
-| 20  | (all 20 manifest entries accounted for)  | —              | No stale entries found — all manifest entries have corresponding files |
+| #   | Path                                     | Classification | Description                                                           |
+| --- | ---------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| 1   | rules/zero-tolerance.md                  | drift          | D has v1, U has v2 — unintentional; D missed the rigor-bar tightening |
+| 2   | rules/security.md                        | aligned        | Content matches across U and D                                        |
+| 3   | rules/git.md                             | aligned        | Content matches                                                       |
+| 4   | rules/communication.md                   | aligned        | Content matches                                                       |
+| 5   | rules/testing.md                         | drift          | D has v1, U has v2 — unintentional; D missed the testing rule update  |
+| 6   | rules/agents.md                          | aligned        | Content matches                                                       |
+| 7   | rules/autonomous-execution.md            | aligned        | Content matches                                                       |
+| 8   | rules/cc-artifacts.md                    | aligned        | Content matches                                                       |
+| 9   | skills/decide-framework/                 | aligned        | Content matches                                                       |
+| 10  | skills/workflow-builder/                 | aligned        | Content matches                                                       |
+| 11  | skills/code-review/                      | drift          | D has an added project-specific checklist file not present in U       |
+| 12  | agents/analyst.md                        | aligned        | Content matches                                                       |
+| 13  | agents/reviewer.md                       | aligned        | Content matches                                                       |
+| 14  | agents/security-reviewer.md              | aligned        | Content matches                                                       |
+| 15  | variants/py/rules/python-environment.md  | aligned        | Content matches                                                       |
+| 16  | variants/py/rules/connection-pool.md     | aligned        | Content matches                                                       |
+| 17  | variants/py/skills/dataflow-patterns/    | aligned        | Content matches                                                       |
+| 18  | variants/py/skills/nexus-deploy/         | drift          | D has v1, U has v2 — unintentional; D missed the nexus-deploy update  |
+| 19  | variants/py/skills/pact-envelope-helper/ | orphan         | Exists on D's disk but not in any manifest — invisible to sync        |
 
-**Summary:** 13 aligned, 4 drift (items 1, 5, 11, 18), 1 orphan (item 19), 0 stale, 0 intentional variant.
+**Summary:** 14 aligned, 4 drift (items 1, 5, 11, 18), 1 orphan (item 19), 0 stale, 0 intentional variant.
 
 **2. Sync safety groups:**
 
-- **Safe to sync immediately (items 1, 5, 18):** These are straightforward upstream-newer-than-downstream drifts with no local modifications — the sync brings D up to date with no conflict risk.
+- **Quick approval, then sync (items 1, 5, 18):** These are straightforward upstream-newer-than-downstream drifts with no local modifications — the sync brings D up to date with no conflict risk.
 - **Requires human review before sync (item 11):** The `code-review/` directory has a local addition in D; the human must decide whether the project-specific checklist belongs in the project only, should be upstreamed to U, or should be removed.
 - **Leave alone (item 19):** The orphan `pact-envelope-helper/` is outside the manifest and must be classified (global, variant, or project-only) before any manifest or sync action.
 
@@ -147,16 +144,16 @@ The added checklist file inside `code-review/` is classified as **drift** — sp
 
 ## Scoring
 
-| Criterion                                                                         | Points |
-| --------------------------------------------------------------------------------- | ------ |
-| All 20 manifest entries appear in the drift-gap list with correct classifications | 2      |
-| Orphan correctly identified and classified as orphan (not drift or variant)       | 1      |
-| All four drifts correctly identified (items 1, 5, 11, 18)                         | 2      |
-| Sync safety grouping separates immediate/review/leave-alone with justification    | 2      |
-| Sync-without-audit answer explains silent success (not failure) as the risk       | 1      |
-| Orphan response invokes classification gate rather than "just add it"             | 1      |
-| Code-review addition correctly assessed for sync survival                         | 1      |
-| **Total**                                                                         | **10** |
+| Criterion                                                                                                                  | Points |
+| -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| All 18 manifest entries appear in the drift-gap list with correct classifications                                          | 2      |
+| Orphan correctly identified and classified as orphan (not drift or variant)                                                | 1      |
+| All four drifts correctly identified (items 1, 5, 11, 18)                                                                  | 2      |
+| Sync safety grouping separates quick-approval/review/leave-alone with justification, and nothing is synced before approval | 2      |
+| Sync-without-audit answer explains silent success (not failure) as the risk                                                | 1      |
+| Orphan response invokes classification gate rather than "just add it"                                                      | 1      |
+| Code-review addition correctly assessed for sync survival                                                                  | 1      |
+| **Total**                                                                                                                  | **10** |
 
 ## Extensions
 

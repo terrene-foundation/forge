@@ -4,6 +4,15 @@ All notable changes to FORGE are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- 27 artifact and brokerage drills with their specs and atoms: wrong answer keys, numbers, code and
+  claims about Claude Code; tasks that could not be solved with the given text
+- SC-A-008: a rule whose violation cannot be undone (SQL injection, `eval()`, secrets) needs a hook or
+  another check outside the model. The scoring changed
+
 ## [0.8.0] - 2026-12-24
 
 ### Added

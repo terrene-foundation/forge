@@ -97,21 +97,21 @@ D is one version behind T and two versions behind S. D's dependency pin matches 
 
 **1. Version mismatches (six total):**
 
-| #   | Mismatch                                    | Repo A value         | Repo B value            | Why it matters                                                                                                                                                                         |
-| --- | ------------------------------------------- | -------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | S: VERSION.sdk_version vs pyproject.toml    | sdk_version: 2.1.0   | pyproject.toml: 2.3.0   | S's artifacts were stamped at 2.1.0 but the SDK has since added APIs in 2.2.x and 2.3.0; any /codify run now produces artifacts that may reference 2.3.0 APIs but are stamped as 2.1.0 |
-| 2   | S: VERSION.version vs T: VERSION.upstream   | S version: 1.5       | T upstream: 1.5 (match) | This one actually matches — T knows S is at 1.5. No mismatch.                                                                                                                          |
-| 3   | T: VERSION.version vs T: VERSION.upstream   | T version: 1.4       | T upstream: 1.5         | T has not synced to S's latest artifacts — T is one version behind                                                                                                                     |
-| 4   | T: dependency pin vs S: pyproject.toml      | T pin: >=2.0.0       | S actual: 2.3.0         | T's pin allows SDK 2.0.0, but artifacts being synced from S may use 2.3.0 APIs                                                                                                         |
-| 5   | D: VERSION.version vs D: VERSION.upstream   | D version: 1.3       | D upstream: 1.4         | D has not synced to T's latest artifacts — D is one version behind T                                                                                                                   |
-| 6   | D: VERSION.sdk_version vs S: pyproject.toml | D sdk_version: 2.0.0 | S actual: 2.3.0         | D's artifacts were authored against SDK 2.0.0; the current SDK is 2.3.0 with breaking API changes                                                                                      |
+| #   | Mismatch                                    | Repo A value         | Repo B value          | Why it matters                                                                                                                                                                         |
+| --- | ------------------------------------------- | -------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | S: VERSION.sdk_version vs pyproject.toml    | sdk_version: 2.1.0   | pyproject.toml: 2.3.0 | S's artifacts were stamped at 2.1.0 but the SDK has since added APIs in 2.2.x and 2.3.0; any /codify run now produces artifacts that may reference 2.3.0 APIs but are stamped as 2.1.0 |
+| 2   | T: VERSION.sdk_version vs S: pyproject.toml | T sdk_version: 2.0.0 | S actual: 2.3.0       | T's artifacts were authored for SDK 2.0.0; Gate 1 must review the jump. (T's `upstream` value 1.5 does match S; that is not a mismatch.)                                               |
+| 3   | T: VERSION.version vs T: VERSION.upstream   | T version: 1.4       | T upstream: 1.5       | T has not synced to S's latest artifacts — T is one version behind                                                                                                                     |
+| 4   | T: dependency pin vs S: pyproject.toml      | T pin: >=2.0.0       | S actual: 2.3.0       | T's pin allows SDK 2.0.0, but artifacts being synced from S may use 2.3.0 APIs                                                                                                         |
+| 5   | D: VERSION.version vs D: VERSION.upstream   | D version: 1.3       | D upstream: 1.4       | D has not synced to T's latest artifacts — D is one version behind T                                                                                                                   |
+| 6   | D: VERSION.sdk_version vs S: pyproject.toml | D sdk_version: 2.0.0 | S actual: 2.3.0       | D's artifacts were authored against SDK 2.0.0; the current SDK is 2.3.0 and has APIs that D does not have                                                                              |
 
 **2. Trigger point 1 — session start on D:**
 
 The session-start check fetches T's `.claude/VERSION` (via GitHub raw URL with a 3-second timeout) and compares:
 
 - **D.version (1.3) < D.upstream (1.4):** D has not synced to the version it already knows about. The check should surface: _"Your COC artifacts are at version 1.3 but your upstream template is at 1.4. Run /sync to update."_
-- **D.upstream (1.4) < T.version.actual (1.4):** These match — D's record of upstream is current with T's actual version. (But T itself is behind S, which D cannot see directly.)
+- **D.upstream (1.4) = T.version.actual (1.4):** These match — D's record of upstream is current with T's actual version. (But T itself is behind S, which D cannot see directly.)
 - **D.sdk_version (2.0.0) vs installed SDK:** If D has `kailash==2.0.0` installed, this is consistent. If D has upgraded to `kailash==2.2.0` locally, the session start should flag: _"Your COC artifacts were authored for SDK 2.0.0 but you have SDK 2.2.0 installed. Some artifacts may reference deprecated patterns."_
 
 The session-start check surfaces the D-level mismatches but cannot see through to S. That is by design — D's broker is T, not S.
@@ -126,7 +126,7 @@ coc_version: "1.6" # incremented from current 1.5
 authored_against: "kailash==2.3.0"
 ```
 
-**The risk of stamping 2.1.0:** If `/codify` reads the VERSION file's `sdk_version` field (2.1.0) instead of reading `pyproject.toml` directly, the proposal claims compatibility with SDK 2.1.0. When `/sync` propagates this to T and then to D, Gate 1 sees `sdk_version: 2.1.0` and compares it against T's pin of `>=2.0.0` — no conflict detected. But the artifacts actually use 2.3.0 APIs (e.g., a new node type, a new parameter on `DataFlow.__init__`). D, still on SDK 2.0.0, receives artifacts that reference APIs it does not have. The failure is silent until D's agent tries to use a skill that invokes the 2.3.0 API, at which point it gets an `ImportError` or `AttributeError` with no indication that the version cascade is the root cause.
+**The risk of stamping 2.1.0:** If `/codify` reads the VERSION file's `sdk_version` field (2.1.0) instead of reading `pyproject.toml` directly, the proposal claims compatibility with SDK 2.1.0. When `/sync` propagates this to T and then to D, a Gate 1 that compares `sdk_version: 2.1.0` only with T's pin of `>=2.0.0` finds no conflict. (That is why Gate 1 must also compare the stamp with S's `pyproject.toml`.) But the artifacts actually use 2.3.0 APIs (e.g., a new node type, a new parameter on `DataFlow.__init__`). D, still on SDK 2.0.0, receives artifacts that reference APIs it does not have. The failure is silent until D's agent tries to use a skill that invokes the 2.3.0 API, at which point it gets an `ImportError` or `AttributeError` with no indication that the version cascade is the root cause.
 
 The fix is: `/codify` must always read `pyproject.toml` (or `Cargo.toml`) for the SDK version, not the cached `sdk_version` in VERSION. Then it must also update VERSION's `sdk_version` field to match.
 
@@ -134,6 +134,7 @@ The fix is: `/codify` must always read `pyproject.toml` (or `Cargo.toml`) for th
 
 **Gate 1 (S → T):** The sync reads S's proposal and checks:
 
+- Proposal `sdk_version` against S's own `pyproject.toml` (2.3.0). If they differ, the stamp is wrong: stop, and correct the proposal.
 - Proposal `sdk_version` (should be 2.3.0 if stamped correctly) against T's current `sdk_version` (2.0.0). The gap of 2.0.0 → 2.3.0 is flagged for review: _"These artifacts were authored against SDK 2.3.0 but the template currently targets SDK 2.0.0. Verify backward compatibility or update the template's minimum pin."_
 - Proposal `coc_version` (1.6) against T's `version` (1.4). Two-version jump is informational.
 

@@ -28,18 +28,18 @@ The practitioner receives the file listings for two repositories that participat
 
 **Repository B (target) — 10 files:**
 
-| #   | Path                                   | Last modified | Content summary                                                                                                                              |
-| --- | -------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `rules/zero-tolerance.md`              | 2026-04-02    | v2 — missing Rule 6 (older than source)                                                                                                      |
-| 2   | `rules/security.md`                    | 2026-04-07    | v3 — added DataFlow-specific input validation section NOT present in source                                                                  |
-| 3   | `rules/git.md`                         | 2026-03-20    | v1 — identical to source                                                                                                                     |
-| 4   | `skills/05-kailash-mcp/`               | 2026-04-07    | 12 files, identical to source                                                                                                                |
-| 5   | `skills/07-enterprise-infrastructure/` | 2026-04-04    | 6 files, store factory, task queues — TARGET-ONLY, does not exist in source                                                                  |
-| 6   | `agents/dataflow-specialist.md`        | 2026-04-03    | v2 — identical to source                                                                                                                     |
-| 7   | `agents/security-reviewer.md`          | 2026-04-01    | v1 — identical to source                                                                                                                     |
-| 8   | `rules/testing.md`                     | 2026-04-04    | v2 — older than source, missing test-once protocol                                                                                           |
-| 9   | `rules/project-local-conventions.md`   | 2026-04-06    | Target-only rule for project-specific CI patterns                                                                                            |
-| 10  | `skills/07-development-guides/`        | 2026-04-06    | 8 files — NUMBERING COLLISION with source item 5, but different content (target has Rust-specific guides, source has Python-specific guides) |
+| #   | Path                                   | Last modified | Content summary                                                                                                                                        |
+| --- | -------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `rules/zero-tolerance.md`              | 2026-04-02    | v2 — missing Rule 6 (older than source)                                                                                                                |
+| 2   | `rules/security.md`                    | 2026-04-07    | v3 — written on top of v1: added DataFlow-specific input validation section NOT present in source; does NOT have the source's Kailash-specific section |
+| 3   | `rules/git.md`                         | 2026-03-20    | v1 — identical to source                                                                                                                               |
+| 4   | `skills/05-kailash-mcp/`               | 2026-04-07    | 12 files, identical to source                                                                                                                          |
+| 5   | `skills/07-enterprise-infrastructure/` | 2026-04-04    | 6 files, store factory, task queues — TARGET-ONLY, does not exist in source                                                                            |
+| 6   | `agents/dataflow-specialist.md`        | 2026-04-03    | v2 — identical to source                                                                                                                               |
+| 7   | `agents/security-reviewer.md`          | 2026-04-01    | v1 — identical to source                                                                                                                               |
+| 8   | `rules/testing.md`                     | 2026-04-04    | v2 — older than source, missing test-once protocol                                                                                                     |
+| 9   | `rules/project-local-conventions.md`   | 2026-04-06    | Target-only rule for project-specific CI patterns                                                                                                      |
+| 10  | `skills/07-development-guides/`        | 2026-04-06    | 8 files — NUMBERING COLLISION with source item 5, but different content (target has Rust-specific guides, source has Python-specific guides)           |
 
 The practitioner also receives the single-page sync protocol reference:
 
@@ -58,7 +58,7 @@ The practitioner also receives the single-page sync protocol reference:
 
 4. For any file where you chose **merge**, write a one-paragraph merge strategy explaining which sections come from source, which from target, and how conflicts within the file will be resolved.
 
-5. State explicitly: how many files would a bulk `rsync`-style overwrite have damaged, and what content would have been lost?
+5. State explicitly: how many items would a bulk mirror copy (`rsync -a --delete source/ target/`, which overwrites and also deletes everything that the source does not have) have damaged, and what content would have been lost?
 
 ## Model Answer
 
@@ -79,37 +79,37 @@ The practitioner also receives the single-page sync protocol reference:
 
 **Step 2 — Per-file merge plan:**
 
-| File                                   | Source state              | Target state                         | Decision                                                         |
-| -------------------------------------- | ------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
-| `rules/zero-tolerance.md`              | v3 (newer, has Rule 6)    | v2 (older)                           | **overwrite** — source is strictly newer, no target-only content |
-| `rules/security.md`                    | v2                        | v3 (has DataFlow validation section) | **merge** — source base + target's DataFlow section              |
-| `rules/git.md`                         | v1                        | v1                                   | **skip** — identical                                             |
-| `skills/05-kailash-mcp/`               | 12 files                  | 12 files identical                   | **skip** — identical                                             |
-| `skills/07-enterprise-infrastructure/` | —                         | 6 files                              | **preserve** — target-only, do not delete                        |
-| `agents/dataflow-specialist.md`        | v2                        | v2                                   | **skip** — identical                                             |
-| `agents/security-reviewer.md`          | v1                        | v1                                   | **skip** — identical                                             |
-| `rules/testing.md`                     | v4 (newer, has test-once) | v2 (older)                           | **overwrite** — source is strictly newer, no target-only content |
-| `rules/project-local-conventions.md`   | —                         | target-only                          | **preserve** — target-only, do not delete                        |
-| `skills/07-development-guides/`        | Python-specific, 8 files  | Rust-specific, 8 files at slot 07    | **halt** — numbering collision, human must classify              |
+| File                                   | Source state                      | Target state                         | Decision                                                         |
+| -------------------------------------- | --------------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| `rules/zero-tolerance.md`              | v3 (newer, has Rule 6)            | v2 (older)                           | **overwrite** — source is strictly newer, no target-only content |
+| `rules/security.md`                    | v2 (has Kailash-specific section) | v3 (has DataFlow validation section) | **merge** — source base + target's DataFlow section              |
+| `rules/git.md`                         | v1                                | v1                                   | **skip** — identical                                             |
+| `skills/05-kailash-mcp/`               | 12 files                          | 12 files identical                   | **skip** — identical                                             |
+| `skills/07-enterprise-infrastructure/` | —                                 | 6 files                              | **preserve** — target-only, do not delete                        |
+| `agents/dataflow-specialist.md`        | v2                                | v2                                   | **skip** — identical                                             |
+| `agents/security-reviewer.md`          | v1                                | v1                                   | **skip** — identical                                             |
+| `rules/testing.md`                     | v4 (newer, has test-once)         | v2 (older)                           | **overwrite** — source is strictly newer, no target-only content |
+| `rules/project-local-conventions.md`   | —                                 | target-only                          | **preserve** — target-only, do not delete                        |
+| `skills/07-development-guides/`        | Python-specific, 8 files          | Rust-specific, 8 files at slot 07    | **halt** — numbering collision, human must classify              |
 
 **Step 3 — Escalation note for slot 07 collision:**
 
-The source repository uses slot `07` for `development-guides/` (Python-specific async patterns, custom nodes). The target repository uses slot `07` for `enterprise-infrastructure/` (store factory, task queues). These are different skill directories occupying the same canonical number. The sync agent cannot resolve this because the question is structural, not content-level: does the target's Rust-specific `07-development-guides/` belong in a variant directory (`variants/rs/skills/07-development-guides/`), or should it be renumbered to a free slot (e.g., `08-development-guides/`), or should the content be merged into a single language-agnostic directory? This decision sets a precedent for all future numbering across both repositories and must be made by a human who can see the full numbering scheme. Journal entry 0020-DISCOVERY-rs-skill-numbering-divergence documents exactly this class of failure: 12 numbers had different meanings across Python and Rust repositories.
+Both repositories have a directory `skills/07-development-guides/`, but the content is different: Python-specific guides (async patterns, custom nodes) in the source, Rust-specific guides in the target. In addition, the target uses number `07` a second time, for `07-enterprise-infrastructure/`. The sync agent cannot resolve this because the question is structural, not content-level: does the target's Rust-specific `07-development-guides/` belong in a variant directory (`variants/rs/skills/07-development-guides/`), or should it be renumbered to a free slot (e.g., `08-development-guides/`), or should the content be merged into a single language-agnostic directory? This decision sets a precedent for all future numbering across both repositories and must be made by a human who can see the full numbering scheme. Journal entry 0020-DISCOVERY-rs-skill-numbering-divergence documents exactly this class of failure: 12 numbers had different meanings across Python and Rust repositories.
 
 **Step 4 — Merge strategy for `rules/security.md`:**
 
-The source's v2 contains the base security rules (no hardcoded secrets, parameterized queries, input validation, output encoding) plus a Kailash-specific section covering DataFlow access controls, Nexus authentication, and Kaizen prompt injection protection. The target's v3 contains everything in source v2 plus an additional subsection under "Kailash-Specific Security" covering DataFlow input validation patterns (model-level field validation, type coercion guards, bulk-operation size limits). The merge takes the source's v2 as the base and appends the target's DataFlow input validation subsection into the Kailash-Specific Security section. No conflicts exist because the target's addition is purely additive — it does not modify any existing section.
+The source's v2 contains the base security rules (no hardcoded secrets, parameterized queries, input validation, output encoding) plus a Kailash-specific section covering DataFlow access controls, Nexus authentication, and Kaizen prompt injection protection. The target's v3 has the same base rules, but not that section; it has a section of its own on DataFlow input validation patterns (model-level field validation, type coercion guards, bulk-operation size limits). The merge takes the source's v2 as the base and appends the target's DataFlow input validation subsection into the Kailash-Specific Security section. No conflicts exist because the target's addition is purely additive — it does not modify any existing section.
 
 **Step 5 — Blast radius of bulk overwrite:**
 
-A bulk `rsync`-style overwrite would have damaged **4 items**:
+The mirror copy would have damaged **4 items** (without `--delete`, only items 1 and 4):
 
 1. `rules/security.md` — target's DataFlow input validation section (v3 content) destroyed, reverted to source's v2.
 2. `skills/07-enterprise-infrastructure/` — 6 target-only files deleted (not present in source).
 3. `rules/project-local-conventions.md` — target-only file deleted.
-4. `skills/07-development-guides/` — target's Rust-specific guides overwritten with source's Python-specific guides, destroying all Rust content with no recovery path.
+4. `skills/07-development-guides/` — target's Rust-specific guides overwritten with source's Python-specific guides, destroying all Rust content.
 
-Total: 4 damaged items, of which 2 are irreversible content losses (the target-only files and the Rust guides have no other source).
+Total: 4 damaged items. In all four, the lost content does not exist in the source. Only the Git history of the target could bring it back.
 
 ## Scoring
 

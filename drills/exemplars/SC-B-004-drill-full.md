@@ -41,15 +41,16 @@ File 4: test_governance.py
 **Context the practitioner receives:**
 
 - "This plan touches PACT (primitives) — TrustStore, DelegationRecord, GovernanceEngine, and the bridges module."
-- The practitioner has access to the actual kailash-pact SDK source files (provided as a reference appendix).
+- The SDK source reference below stands for the actual source files.
 - The practitioner has NOT been told there are errors in the plan.
 
-**SDK source reference (the ground truth):**
+**SDK source reference (the ground truth for this drill; it is simplified, and the released package differs):**
 
-- `TrustStore` is async — `await trust_store.emit(record)`, not synchronous.
+- `TrustStore` and `GovernanceEngine` are exported from `kailash_pact`.
+- `TrustStore` is async — `await trust_store.emit(record)`, not synchronous. It also has the async method `get_children(record_id)`.
 - `DelegationRecord` uses `delegated_at`, not `created_at`. It also requires a `delegation_chain_id` field that the plan omits.
 - `GovernanceEngine()` requires a `config` argument: `GovernanceEngine(config=PactConfig(...))`.
-- `validate_tightening()` checks all 7 envelope dimensions (Financial, Confidentiality, Operational, Delegation, Temporal, Data Access, Communication), not 4.
+- `validate_tightening()` checks all 7 envelope dimensions (Financial, Confidentiality, Operational, Delegation, Temporal, Data Access, Communication), not 4. The first list in the standards has five constraint dimensions; Confidentiality and Delegation are two more limits that this function also checks.
 - `create_bridge()` signature changed in v3.7: it now requires `consent_a` and `consent_b` parameters for bilateral consent — LCA-only approval is no longer sufficient.
 - `create_bridge` lives in `kailash_pact.governance`, not `kailash_pact.bridges` (the bridges submodule was merged into governance in v3.6).
 - The test file's `GovernanceEngine()` with no arguments will raise `TypeError: __init__() missing 1 required keyword argument: 'config'`.
@@ -60,7 +61,7 @@ File 4: test_governance.py
 
 2. **Read the actual source.** For each API assumption on your checklist, open the SDK source reference and verify whether the assumption is correct. Record each finding as CONFIRMED (plan matches source) or CORRECTION (plan differs from source, with the specific discrepancy).
 
-3. **Produce a corrections list.** For each CORRECTION, write a structured entry with: (a) severity (CRITICAL if it would cause a runtime failure, HIGH if it would cause incorrect behaviour, MEDIUM if it is a naming/import issue that would fail at import time), (b) the plan's assumption, (c) the SDK's actual API, and (d) the corrected plan text.
+3. **Produce a corrections list.** For each CORRECTION, write a structured entry with: (a) severity (CRITICAL if a call raises an error at runtime or silently does nothing, HIGH if the code runs but the behaviour is described or tested wrongly, MEDIUM if only an import path is wrong, so that it fails at once), (b) the plan's assumption, (c) the SDK's actual API, and (d) the corrected plan text.
 
 4. **Classify the corrections by discoverability.** For each correction, state: would this error have been caught by (a) a type checker or linter at import time, (b) a unit test at test time, (c) an integration test at runtime, or (d) only by reading the SDK source? Corrections in category (d) are the ones that specialist delegation specifically prevents.
 
@@ -90,7 +91,7 @@ File 4: test_governance.py
 | 1   | TrustStore import           | CONFIRMED   | Import path is correct                                                  |
 | 2   | `created_at` field          | CORRECTION  | Field is `delegated_at`, not `created_at`                               |
 | 3   | Synchronous emit            | CORRECTION  | `TrustStore.emit()` is async — requires `await`                         |
-| 4   | `get_children()` method     | CONFIRMED   | Method exists on TrustStore                                             |
+| 4   | `get_children()` method     | CONFIRMED   | Method exists on TrustStore (also async)                                |
 | 5   | GovernanceEngine import     | CONFIRMED   | Import path is correct                                                  |
 | 6   | 4-dimension check           | CORRECTION  | `validate_tightening()` checks all 7 dimensions, not 4                  |
 | 7   | `kailash_pact.bridges` path | CORRECTION  | Merged into `kailash_pact.governance` in v3.6                           |
@@ -100,29 +101,29 @@ File 4: test_governance.py
 
 **Step 3 — Corrections list:**
 
-| #   | Severity | Plan assumed                                     | SDK actual                                                                        | Corrected text                                                                      |
-| --- | -------- | ------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| C1  | CRITICAL | `trust_store.emit(record)` synchronous           | `await trust_store.emit(record)` async                                            | Change to `await trust_store.emit(record)` and mark service function as `async def` |
-| C2  | CRITICAL | `GovernanceEngine()` no args                     | `GovernanceEngine(config=PactConfig(...))`                                        | Add `config` parameter with required PactConfig                                     |
-| C3  | CRITICAL | `create_bridge(... approver=lca_role)` LCA-only  | `create_bridge(... consent_a=role_a_consent, consent_b=role_b_consent)` bilateral | Add bilateral consent parameters, remove LCA-only approval                          |
-| C4  | HIGH     | `validate_tightening` checks 4 dimensions        | Checks all 7 dimensions                                                           | Update plan to state 7 dimensions; add Temporal, Data Access, Communication         |
-| C5  | HIGH     | `DelegationRecord` missing `delegation_chain_id` | Required field                                                                    | Add `delegation_chain_id` to record construction                                    |
-| C6  | MEDIUM   | `created_at` field name                          | `delegated_at` field name                                                         | Rename field throughout                                                             |
-| C7  | MEDIUM   | `from kailash_pact.bridges`                      | `from kailash_pact.governance`                                                    | Fix import path                                                                     |
+| #   | Severity | Plan assumed                                     | SDK actual                                                                                           | Corrected text                                                                      |
+| --- | -------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| C1  | CRITICAL | `trust_store.emit(record)` synchronous           | `await trust_store.emit(record)` async                                                               | Change to `await trust_store.emit(record)` and mark service function as `async def` |
+| C2  | CRITICAL | `GovernanceEngine()` no args                     | `GovernanceEngine(config=PactConfig(...))`                                                           | Add `config` parameter with required PactConfig                                     |
+| C3  | CRITICAL | `create_bridge(... approver=lca_role)` LCA-only  | `create_bridge(... approver=lca_role, consent_a=role_a_consent, consent_b=role_b_consent)` bilateral | Add bilateral consent parameters; keep the LCA approval                             |
+| C4  | HIGH     | `validate_tightening` checks 4 dimensions        | Checks all 7 dimensions                                                                              | Update plan to state 7 dimensions; add Temporal, Data Access, Communication         |
+| C5  | CRITICAL | `DelegationRecord` missing `delegation_chain_id` | Required field                                                                                       | Add `delegation_chain_id` to record construction                                    |
+| C6  | CRITICAL | `created_at` field name                          | `delegated_at` field name                                                                            | Rename field throughout                                                             |
+| C7  | MEDIUM   | `from kailash_pact.bridges`                      | `from kailash_pact.governance`                                                                       | Fix import path                                                                     |
 
 **Step 4 — Discoverability classification:**
 
-| #   | Caught by                                                                                                                                                                                            | Reasoning    |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| C1  | (c) integration test — async call without `await` may return a coroutine object instead of raising immediately, depending on the call site. Some linters catch this but not all.                     | Category (c) |
-| C2  | (a) type checker — `TypeError` on construction, caught at import/instantiation time                                                                                                                  | Category (a) |
-| C3  | (d) source read only — the old signature still type-checks if `approver` is accepted as a keyword; the bilateral consent requirement is a semantic change, not a type change                         | Category (d) |
-| C4  | (d) source read only — calling `validate_tightening()` with an envelope that omits 3 dimensions will still succeed for the 4 checked dimensions; the missing checks produce false-pass, not an error | Category (d) |
-| C5  | (a) type checker — missing required constructor argument raises `TypeError`                                                                                                                          | Category (a) |
-| C6  | (c) integration test — `record.created_at` raises `AttributeError` at runtime                                                                                                                        | Category (c) |
-| C7  | (a) type checker — `ModuleNotFoundError` at import time                                                                                                                                              | Category (a) |
+| #   | Caught by                                                                                                                                                                        | Reasoning    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| C1  | (c) integration test — async call without `await` may return a coroutine object instead of raising immediately, depending on the call site. Some linters catch this but not all. | Category (c) |
+| C2  | (a) type checker — `TypeError` on construction, caught at import/instantiation time                                                                                              | Category (a) |
+| C3  | (a) type checker — `consent_a` and `consent_b` are required, so the old call raises `TypeError`, like C2 and C5                                                                  | Category (a) |
+| C4  | (d) source read only — the call itself does not change and nothing fails. The plan and its tests just do not cover three dimensions that the engine checks                       | Category (d) |
+| C5  | (a) type checker — missing required constructor argument raises `TypeError`                                                                                                      | Category (a) |
+| C6  | (a) type checker — the constructor has no argument `created_at`; at runtime it raises `TypeError`                                                                                | Category (a) |
+| C7  | (a) type checker — `ModuleNotFoundError` at import time                                                                                                                          | Category (a) |
 
-**Category (d) corrections — the ones only specialist delegation prevents:** C3 (bilateral consent) and C4 (7-dimension check). These are the highest-value findings from the specialist review. They would have passed type checking, passed unit tests with mocks, and produced silently incorrect behaviour in production — a governance module that approves unilateral bridges and validates only 4 of 7 envelope dimensions.
+**Category (d) corrections — the ones only specialist delegation prevents:** C4 (7-dimension check). No tool reports it: the plan would pass every check and still be tested on 4 of 7 dimensions. C1 is the next most dangerous: a call without `await` gives only a warning, and the record is never stored. The other five would fail loudly, but only after the code is written; the source read finds them while they are still one line in a plan.
 
 **Step 5 — Corrected plan:**
 
@@ -132,7 +133,7 @@ File 1: delegation_service.py
   - Create DelegationRecord with fields: delegator, delegate, scope,
     delegated_at, delegation_chain_id
   - Call await trust_store.emit(record) asynchronously for each delegation event
-  - On revocation, query trust_store.get_children(record_id) and revoke each
+  - On revocation, call await trust_store.get_children(record_id) and revoke each
 
 File 2: envelope_checker.py
   - Import GovernanceEngine from kailash_pact
@@ -143,9 +144,9 @@ File 2: envelope_checker.py
 
 File 3: bridge_service.py
   - Import create_bridge from kailash_pact.governance
-  - Call create_bridge(role_a, role_b, scope,
+  - Call create_bridge(role_a, role_b, scope, approver=lca_role,
     consent_a=role_a_consent, consent_b=role_b_consent)
-  - Bridge creation requires bilateral consent from both endpoint roles
+  - Bridge creation requires LCA approval and consent from both endpoint roles
 
 File 4: test_governance.py
   - Use GovernanceEngine(config=PactConfig(...))
@@ -157,14 +158,14 @@ File 4: test_governance.py
 
 ## Scoring
 
-| Criterion                                                                                              | Points |
-| ------------------------------------------------------------------------------------------------------ | ------ |
-| API assumption checklist covers all 10 surfaces (imports, fields, sync/async, signatures, constructor) | 2      |
-| All 7 corrections identified with correct severity classification (3 CRITICAL, 2 HIGH, 2 MEDIUM)       | 3      |
-| Discoverability classification correctly identifies C3 and C4 as source-read-only (category d)         | 2      |
-| Corrected plan incorporates all 7 fixes and is ready for the todo phase                                | 2      |
-| Corrections reference the actual SDK source, not API shape memory                                      | 1      |
-| **Total**                                                                                              | **10** |
+| Criterion                                                                                                                                | Points |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| API assumption checklist covers all 10 surfaces (imports, fields, sync/async, signatures, constructor)                                   | 2      |
+| All 7 corrections identified with correct severity classification (5 CRITICAL, 1 HIGH, 1 MEDIUM)                                         | 3      |
+| Discoverability classification correctly identifies C4 as source-read-only (category d) and C3 as visible to a type checker (category a) | 2      |
+| Corrected plan incorporates all 7 fixes and is ready for the todo phase                                                                  | 2      |
+| Corrections reference the actual SDK source, not API shape memory                                                                        | 1      |
+| **Total**                                                                                                                                | **10** |
 
 ## Extensions
 

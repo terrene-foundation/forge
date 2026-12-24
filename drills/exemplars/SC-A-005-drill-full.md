@@ -134,7 +134,7 @@ def test_tampered_signature_rejected():
 
 2. Design the accessor API for the secured struct. Specify: (a) which fields get read-only properties, (b) what the single approved-construction path looks like (constructor, builder, or factory), and (c) how revocation works if `revoked` is no longer a publicly settable field.
 
-3. Write a **bypass test** that demonstrates the security failure with the current public-field design. The test must: clone or copy a signed record, mutate a security-sensitive field without re-signing, and show that the mutated record is accepted by `accept_delegation`. This test must PASS against the current code (proving the vulnerability exists).
+3. Write a **bypass test** that demonstrates the security failure with the current public-field design. The signature is checked once, when the record is accepted. Later code only reads the accepted record. The test must: sign a record, let `accept_delegation` accept it, clone it, widen a security-sensitive field on the clone without re-signing, and show that a later permission check grants the wider authority. Use this helper as the later check: `def can_act(record, dimension): return not record.revoked and dimension in record.dimension_scope`. This test must PASS against the current code (proving the vulnerability exists).
 
 4. Write a **fix test** that demonstrates the secured design blocks the bypass. This test must FAIL against the current code and PASS against the fixed code.
 
@@ -149,8 +149,8 @@ def test_tampered_signature_rejected():
 | `dimension_scope`     | Private (read-only)                            | Widening the scope set after signing grants the delegate authority over dimensions the delegator never authorized — a direct violation of monotonic tightening. |
 | `max_depth`           | Private (read-only)                            | Increasing depth after signing allows deeper re-delegation than authorized.                                                                                     |
 | `revoked`             | Private (approved-mutation: `revoke()` method) | Must be settable (revocation is a legitimate operation) but only through a method that re-signs the record, ensuring the revocation is cryptographically bound. |
-| `signature`           | Private (read-only)                            | Direct mutation of the signature field lets an attacker replace the signature with one computed from a tampered payload.                                        |
-| `signed_payload_hash` | Private (read-only)                            | Direct mutation of the hash lets an attacker make a tampered payload appear to match the original signing.                                                      |
+| `signature`           | Private (read-only)                            | No caller has a reason to set it. A changed signature makes a valid record fail verification.                                                                   |
+| `signed_payload_hash` | Private (read-only)                            | It is the evidence of what was signed. If callers can set it, the first check in `verify()` proves nothing; only the signature check remains.                   |
 | `created_at`          | Public (safe)                                  | Metadata field not included in the signed payload. Mutation does not affect governance invariants.                                                              |
 | `notes`               | Public (safe)                                  | Metadata field not included in the signed payload. Mutation does not affect governance invariants.                                                              |
 
@@ -214,14 +214,19 @@ Revocation MUST re-sign because `revoked` is part of the signed payload. Without
 
 ```python
 import copy
+
 from delegation import DelegationRecord, accept_delegation
 
 KEY = "test-signing-key-001"
 
 
+def can_act(record, dimension):
+    """Later code: reads the accepted record, does not verify it again."""
+    return not record.revoked and dimension in record.dimension_scope
+
+
 def test_bypass_scope_widening_without_resign():
-    """VULNERABILITY: clone a signed record, widen scope, accepted without re-signing."""
-    # Create a legitimately signed record with narrow scope
+    """VULNERABILITY: widen the scope after acceptance, without the signing key."""
     original = DelegationRecord(
         delegator_id="org-root",
         delegate_id="team-lead-alpha",
@@ -229,26 +234,21 @@ def test_bypass_scope_widening_without_resign():
         max_depth=1,
     )
     original.sign(KEY)
-    assert accept_delegation(original, KEY) is True  # legitimate record accepted
+    assert accept_delegation(original, KEY) is True  # verified once, here
 
-    # Clone and widen scope — adding dimensions the delegator never authorized
-    tampered = copy.deepcopy(original)
-    tampered.dimension_scope = {"financial", "operational", "data_access", "temporal"}
-    tampered.revoked = False
+    held = copy.deepcopy(original)  # the copy that later code works with
+    assert can_act(held, "data_access") is False
 
-    # Re-sign with the SAME key (attacker has access to signing key or
-    # the struct allows self-signing without authority verification)
-    tampered.sign(KEY)
+    held.dimension_scope = {"financial", "data_access"}  # no sign() call
 
-    # The widened record is accepted — monotonic tightening violated
-    assert accept_delegation(tampered, KEY) is True
-    assert tampered.dimension_scope == {"financial", "operational", "data_access", "temporal"}
-    assert original.dimension_scope == {"financial"}
+    assert can_act(held, "data_access") is True  # authority nobody granted
+    # The signature would show the change, but nobody checks it again
+    assert accept_delegation(held, KEY) is False
 ```
 
-This test passes against the current code because: (a) all fields are public, so `dimension_scope` can be set to any value; (b) `sign()` is a public method that re-signs whatever the current field state is; and (c) `accept_delegation` only checks that the signature matches the current state — it does not check whether the scope was widened relative to the original delegation.
+This test passes against the current code because: (a) all fields are public, so `dimension_scope` can be set to any value; and (b) the signature protects the record only at the moment when somebody verifies it. After acceptance, `can_act` trusts the fields.
 
-Note: this bypass is even worse than it appears. In a chain of delegations (root -> lead -> member), if the lead can widen their own scope and re-sign, they can grant themselves authority the root never delegated. The encapsulation fix prevents the field mutation, but a full chain-of-trust implementation would also need to verify that each record's scope is a subset of its parent's scope.
+Two limits of the fix. First, a person who has the signing key can still create and sign a new, wider record; to stop that, the consumer must also check that each record's scope is a subset of its parent's scope. Second, the leading underscore in Python is a convention: `record._dimension_scope = ...` still works. The accessors stop mistakes and ordinary code, not hostile code in the same process.
 
 **4. Fix test (fails against current code, passes against fixed code):**
 
@@ -294,17 +294,17 @@ This test fails against the current code because `record.dimension_scope = ...` 
 
 ## Scoring
 
-| Criterion                                                                                                               | Points |
-| ----------------------------------------------------------------------------------------------------------------------- | ------ |
-| All 5 governance-sensitive fields identified (`delegator_id`, `delegate_id`, `dimension_scope`, `max_depth`, `revoked`) | 2      |
-| Both cryptographic fields (`signature`, `signed_payload_hash`) identified as private                                    | 1      |
-| `created_at` and `notes` correctly classified as safe with payload-exclusion rationale                                  | 1      |
-| Approved-mutation path is constructor or builder, not a setter (no `set_scope()` method)                                | 1      |
-| `dimension_scope` uses `frozenset` or equivalent to prevent in-place mutation through the accessor                      | 1      |
-| Bypass test is executable (not a hypothetical description) and demonstrates actual scope widening                       | 2      |
-| Fix test fails against current code and passes against fixed code (both directions verified)                            | 1      |
-| Revocation design re-signs the record (cryptographically binds the revocation)                                          | 1      |
-| **Total**                                                                                                               | **10** |
+| Criterion                                                                                                                 | Points |
+| ------------------------------------------------------------------------------------------------------------------------- | ------ |
+| All 5 governance-sensitive fields identified (`delegator_id`, `delegate_id`, `dimension_scope`, `max_depth`, `revoked`)   | 2      |
+| Both cryptographic fields (`signature`, `signed_payload_hash`) identified as private                                      | 1      |
+| `created_at` and `notes` correctly classified as safe with payload-exclusion rationale                                    | 1      |
+| Approved-mutation path is constructor or builder, not a setter (no `set_scope()` method)                                  | 1      |
+| `dimension_scope` uses `frozenset` or equivalent to prevent in-place mutation through the accessor                        | 1      |
+| Bypass test is executable (not a hypothetical description) and widens the scope after acceptance, without the signing key | 2      |
+| Fix test fails against current code and passes against fixed code (both directions verified)                              | 1      |
+| Revocation design re-signs the record (cryptographically binds the revocation)                                            | 1      |
+| **Total**                                                                                                                 | **10** |
 
 ## Extensions
 

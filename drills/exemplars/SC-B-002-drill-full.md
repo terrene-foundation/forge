@@ -15,9 +15,9 @@ The practitioner is working in a USE template repository (`kailash-coc-claude-rs
 
 **The bug:** Skills reference `07-eatp-reference/` and `08-care-reference/` in their cross-reference links, but the actual directories in the repository are `26-eatp-reference/` and `27-care-reference/`. The skill files that contain the broken references are:
 
-- `skills/05-kailash-mcp/skill.md` — line 42: `"See 07-eatp-reference for trust lineage patterns"`
-- `skills/14-code-templates/skill.md` — line 18: `"CARE philosophy constraints are defined in 08-care-reference"`
-- `skills/29-pact/skill.md` — line 55: `"EATP integration patterns in 07-eatp-reference"`
+- `skills/05-kailash-mcp/SKILL.md` — line 42: `"See 07-eatp-reference for trust lineage patterns"`
+- `skills/14-code-templates/SKILL.md` — line 18: `"CARE philosophy constraints are defined in 08-care-reference"`
+- `skills/29-pact/SKILL.md` — line 55: `"EATP integration patterns in 07-eatp-reference"`
 
 **Context the practitioner knows:**
 
@@ -49,9 +49,9 @@ The practitioner is working in a USE template repository (`kailash-coc-claude-rs
 
 | File                                | Line | Old text                                                       | New text                                                       |
 | ----------------------------------- | ---- | -------------------------------------------------------------- | -------------------------------------------------------------- |
-| `skills/05-kailash-mcp/skill.md`    | 42   | `See 07-eatp-reference for trust lineage patterns`             | `See 26-eatp-reference for trust lineage patterns`             |
-| `skills/14-code-templates/skill.md` | 18   | `CARE philosophy constraints are defined in 08-care-reference` | `CARE philosophy constraints are defined in 27-care-reference` |
-| `skills/29-pact/skill.md`           | 55   | `EATP integration patterns in 07-eatp-reference`               | `EATP integration patterns in 26-eatp-reference`               |
+| `skills/05-kailash-mcp/SKILL.md`    | 42   | `See 07-eatp-reference for trust lineage patterns`             | `See 26-eatp-reference for trust lineage patterns`             |
+| `skills/14-code-templates/SKILL.md` | 18   | `CARE philosophy constraints are defined in 08-care-reference` | `CARE philosophy constraints are defined in 27-care-reference` |
+| `skills/29-pact/SKILL.md`           | 55   | `EATP integration patterns in 07-eatp-reference`               | `EATP integration patterns in 26-eatp-reference`               |
 
 **Step 2 — Authority chain trace:**
 
@@ -59,7 +59,7 @@ All three skill files live in `kailash-coc-claude-rs/.claude/skills/`. This is a
 
 Checking one level deeper: could `loom/` itself be receiving these files from `atelier/`? Skills are COC artifacts (framework-specific), not CC or CO artifacts. The authority chain rule is: `atelier/` authors CC+CO, `loom/` authors COC. Framework-specific skills are COC. Therefore `loom/` is the authoring layer, not `atelier/`.
 
-**The permanent fix must be landed in `loom/.claude/skills/`.**
+**The permanent fix must be landed in `loom/.claude/skills/`.** One check comes first: open the three files in `loom/`. If they contain `07-` and `08-`, the source is wrong: fix it there. If they are correct in `loom/`, the sync changed them: then the fix belongs in the `/sync` command, not in the files. The proposal below is for the first case.
 
 **Step 3 — Upstream proposal:**
 
@@ -75,17 +75,17 @@ slots 26/27.
 
 ## Affected files (in loom/.claude/skills/)
 
-- `05-kailash-mcp/skill.md` line 42 — references `07-eatp-reference`
-- `14-code-templates/skill.md` line 18 — references `08-care-reference`
-- `29-pact/skill.md` line 55 — references `07-eatp-reference`
+- `05-kailash-mcp/SKILL.md` line 42 — references `07-eatp-reference`
+- `14-code-templates/SKILL.md` line 18 — references `08-care-reference`
+- `29-pact/SKILL.md` line 55 — references `07-eatp-reference`
 
 ## Blast radius
 
 Every USE template that receives these skills via /sync inherits the broken references:
 
-- kailash-coc-claude-py (confirmed affected by deduction — same source files)
-- kailash-coc-claude-rs (confirmed affected by direct observation)
-- kailash-coc-claude-rb (confirmed affected by deduction — same source files)
+- kailash-coc-claude-rs (confirmed by direct observation)
+- kailash-coc-claude-py (probably affected — same source files; check before the sync)
+- kailash-coc-claude-rb (probably affected — same source files; check before the sync)
 - All downstream projects that sync from these templates
 
 ## Fix
@@ -115,7 +115,7 @@ The tourniquet annotation serves three purposes: (a) the next developer who sees
 
 **Step 5 — Revert prediction:**
 
-When the next `/sync` runs from `loom/`, all three local fixes will be overwritten. The sync reads `loom/.claude/skills/` as the source of truth and writes into `kailash-coc-claude-rs/.claude/skills/`, replacing the locally-fixed files with the (still-broken) loom originals. The tourniquet comments will also be removed.
+This drill uses a sync that overwrites. (A read-then-merge sync, as in SC-B-001, would stop and show the three differences instead.) When the next `/sync` runs from `loom/`, all three local fixes will be overwritten. The sync reads `loom/.claude/skills/` as the source of truth and writes into `kailash-coc-claude-rs/.claude/skills/`, replacing the locally-fixed files with the (still-broken) loom originals. The tourniquet comments will also be removed.
 
 The one condition that makes the revert safe: **the upstream fix has already landed in `loom/.claude/skills/` before the sync runs.** In that case, the sync overwrites the local tourniquet with the permanent fix from loom, and both the local and upstream versions are now correct. The tourniquet was successfully retired by the sync that would otherwise have reverted it.
 

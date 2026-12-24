@@ -47,7 +47,7 @@ Give the practitioner a bloated CLAUDE.md (400+ lines, restated rules, outdated 
 
 ## Common failure mode
 
-The practitioner treats CLAUDE.md as a documentation file rather than a machine-readable directive. Symptoms: prose paragraphs explaining the project for human readers, copy-pasted rule summaries "for convenience," and no index of subordinate artifacts. The result is a CLAUDE.md that is both too long (restated rules waste tokens) and too incomplete (missing artifact pointers mean the agent never discovers skills and commands). The 0001 entry shows the fix: rewrite from the agent's perspective, not the human reader's.
+The practitioner treats CLAUDE.md as a documentation file rather than a machine-readable directive. Symptoms: prose paragraphs explaining the project for human readers, copy-pasted rule summaries "for convenience," and no index of subordinate artifacts. The result is a CLAUDE.md that is both too long (restated rules waste tokens) and too incomplete (without pointers, the agent sees only short descriptions and does not know when to use which skill or command). The 0001 entry shows the fix: rewrite from the agent's perspective, not the human reader's.
 
 ## Related atoms
 

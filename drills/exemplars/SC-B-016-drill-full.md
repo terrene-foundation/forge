@@ -44,7 +44,7 @@ The practitioner receives feature-completeness summaries for two SDK implementat
 
 | Dimension            | SDK-Alpha (Python)               | SDK-Beta (Rust)                                                        |
 | -------------------- | -------------------------------- | ---------------------------------------------------------------------- |
-| Delegation depth     | Unlimited                        | 3 levels max (configurable)                                            |
+| Delegation depth     | Unlimited                        | 3 levels max (hardcoded)                                               |
 | Revocation           | Immediate (no cascade)           | Cascade revocation (revoking a delegation revokes all sub-delegations) |
 | Signature validation | HMAC-SHA256 on delegation record | Ed25519 on delegation record                                           |
 | Temporal constraints | None                             | Delegation expiry with auto-revocation                                 |
@@ -57,6 +57,8 @@ The practitioner receives feature-completeness summaries for two SDK implementat
 | Consent model    | Bilateral (both sides approve)                      | Unilateral (initiator only)                              |
 | LCA verification | Full (lowest common ancestor computed and verified) | Partial (LCA computed but not verified against org tree) |
 | Rate limiting    | Per-bridge token bucket                             | None                                                     |
+
+**From the specification (`PACT-Core-Thesis.md`), shortened:** (1) an envelope has five constraint dimensions: Financial, Operational, Temporal, Data Access, Communication; (2) a bridge needs the consent of both sides; (3) in a multi-step workflow, the policy decision is evaluated again at every execution node, not only at submission; (4) revoking a delegation revokes everything that was delegated from it.
 
 The practitioner also receives a project brief stating: "SDK-Beta was created to bring the governance engine to Rust. SDK-Alpha is the reference. Estimate the effort to bring SDK-Beta to parity with SDK-Alpha. Expected: 2 sessions."
 
@@ -96,10 +98,10 @@ The practitioner also receives a project brief stating: "SDK-Beta was created to
 
 The brief estimated **2 sessions, one direction** (Beta catching up to Alpha). The actual effort:
 
-- **Beta catching up to Alpha:** 1 session (Bridge Protocol + delegation depth configurability). Beta is only behind in one abstraction and one sub-dimension.
-- **Alpha catching up to Beta:** 2 sessions (Role Resolution caching + Envelope Enforcement's three gaps + Action Verification's three gaps + Delegation Chain safety features). Alpha is behind in three full abstractions and one sub-dimension.
+- **Beta catching up to Alpha:** 1.5 sessions (Bridge Protocol 1 + delegation depth configurability 0.5). Beta is only behind in one abstraction and one sub-dimension.
+- **Alpha catching up to Beta:** 2.5 sessions (Role Resolution 0.5 + Envelope Enforcement 1 + Action Verification 0.5 + Delegation Chain safety features 0.5). Alpha is behind in three full abstractions and one sub-dimension.
 
-**Revised total: 3 sessions, both directions.** The brief's estimate was wrong in both magnitude (2 vs 3) and direction (unidirectional vs bidirectional). The brief assumed Beta was the follower everywhere; the audit shows Alpha is the follower in 3 of 5 abstractions. This matches the journal evidence for SC-B-016: the kailash-rs Nexus parity audit found that Rust exceeded Python in 4 of 5 abstractions, and the estimated effort dropped from 2 sessions to 1 session for the Rust direction while revealing work needed in the Python direction.
+**Revised total: 4 sessions, both directions.** The brief's estimate was wrong in both magnitude (2 vs 4) and direction (unidirectional vs bidirectional). The brief assumed Beta was the follower everywhere; the audit shows Alpha is the follower in 3 of 5 abstractions. This matches the journal evidence for SC-B-016: the kailash-rs Nexus parity audit found that Rust exceeded Python in 4 of 5 abstractions, and the estimated effort dropped from 2 sessions to 1 session for the Rust direction while revealing work needed in the Python direction.
 
 **4. Shared gap — Action Verification:**
 
@@ -119,6 +121,6 @@ Both SDKs have only 1 verification point (submit-time). The PACT-Core-Thesis spe
 
 ## Extensions
 
-- **Variant A (priority sequencing):** Given the revised effort estimate (3 sessions, bidirectional), the programme owner can fund only 2 sessions. Which direction gets priority? Argue from risk: Alpha's security gaps (no cascade revocation, no bypass detection, 2-verdict model) vs Beta's functional gaps (missing observation bridge, no bilateral consent). Produce a prioritised 2-session plan.
+- **Variant A (priority sequencing):** Given the revised effort estimate (4 sessions, bidirectional), the programme owner can fund only 2 sessions. Which direction gets priority? Argue from risk: Alpha's security gaps (no cascade revocation, no bypass detection, 2-verdict model) vs Beta's functional gaps (missing observation bridge, no bilateral consent). Produce a prioritised 2-session plan.
 - **Variant B (variant vs drift):** For each abstraction where the two SDKs differ, classify the difference as **intentional variant** (language-idiomatic design choice — should be preserved) or **unintentional drift** (one SDK is simply behind). The delegation chain's signature algorithm (HMAC-SHA256 vs Ed25519) is the ambiguous case: is it a variant (Python ecosystem prefers HMAC, Rust ecosystem prefers Ed25519) or drift (Ed25519 is objectively superior)?
 - **Variant C (three-SDK extension):** A third SDK (Ruby) is starting from scratch. Using the parity report, which SDK should it use as reference for each abstraction? Produce a per-abstraction reference map: `{Role Resolution: Beta, Envelope Enforcement: Beta, Action Verification: Beta + spec, Delegation Chain: merge, Bridge Protocol: Alpha}`.

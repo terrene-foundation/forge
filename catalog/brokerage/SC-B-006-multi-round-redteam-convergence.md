@@ -39,7 +39,7 @@ CO §28 (Approval Gate) requires human judgment at structural transitions. Multi
 
 ## Evidence walkthrough
 
-- **loom-meta 0034** (POSITIVE) — Round 1 of the terrene-stack-gaps red team. Three CRITICAL, six HIGH, and five MEDIUM findings across the 17-workspace plan. The entry does not declare convergence; it opens the series.
+- **loom-meta 0034** (POSITIVE) — Round 1 of the terrene-stack-gaps red team. The entry names three critical and five major risks in the 17-workspace plan. The entry does not declare convergence; it opens the series.
 - **loom-meta 0039** (POSITIVE) — Round 3 of the same red team. Finding counts: Round 1 → 15, Round 2 → 8, Round 3 → 3. All three Round 3 gaps were resolved in the same entry. The entry explicitly declares "CONVERGED. Ready for /todos." The numeric monotonic decrease is the proof.
 - **kailash-rs 0003** (POSITIVE) — Round 1 of the kailash-ml-rs red team, independent of the loom-meta series. Three agents attacked from three angles (architecture gaps, algorithmic correctness, feasibility). Total: 2 CRITICAL, 14 HIGH, 16 MEDIUM, 2 LOW. The multi-angle attack is what makes the round comprehensive.
 - **kailash-rs 0005** (POSITIVE) — Round 2 convergence for kailash-ml-rs. Of the original 34 findings, 32 were resolved by eight architectural decisions; 2 remained partially resolved. The entry declares convergence and names the carry-forward items explicitly.

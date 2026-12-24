@@ -25,7 +25,7 @@ status: verified
 
 ## The move
 
-When building the Layer 2 institutional knowledge corpus for a project, place each piece of knowledge in the correct artifact type based on its load semantics, not its topic. The four artifact types are not interchangeable containers: **rules** are always-loaded behavioural constraints (fire on every turn, or on matching path). **Skills** are on-demand domain knowledge (loaded when the agent invokes the skill or CC's discovery mechanism surfaces it). **Agents** are specialist personas with their own context window (loaded when the agent is delegated to). **Commands** are workflow phases with explicit gates (loaded when the user invokes the slash command). Putting content in the wrong type breaks the load semantics — a skill masquerading as a rule wastes always-in-context tokens; a rule masquerading as a skill loses deterministic enforcement.
+When building the Layer 2 institutional knowledge corpus for a project, place each piece of knowledge in the correct artifact type based on its load semantics, not its topic. The four artifact types are not interchangeable containers: **rules** are always-loaded behavioural constraints (fire on every turn, or on matching path). **Skills** are on-demand domain knowledge (loaded when the agent invokes the skill or CC's discovery mechanism surfaces it). **Agents** are specialist personas with their own context window (loaded when the agent is delegated to). **Commands** are workflow phases with explicit gates (loaded when the user invokes the slash command). Putting content in the wrong type breaks the load semantics — a skill masquerading as a rule wastes always-in-context tokens; a rule masquerading as a skill may never be loaded when it is needed.
 
 ## When it fires
 
