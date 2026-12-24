@@ -37,27 +37,27 @@ The practitioner must configure all three approval gates for the instructor asse
 
 **1. Gate 1 — Calibration to Scoring**
 
-**Threshold**: Inter-rater agreement (Cohen's kappa) > 0.7 per course, calculated across all rubric dimensions. The 0.7 comes from the COE spec's Gate 1 criterion, which names no statistic; choosing kappa is this drill's decision, and it is stricter than percent agreement. Each course is calibrated independently because the rubrics differ.
+**Threshold**: Inter-rater agreement (weighted Cohen's kappa) > 0.7 per course, calculated over all ratings of that course (10 logs x N dimensions). The 0.7 comes from the COE spec's Gate 1 criterion, which names no statistic; choosing kappa is this drill's decision. Kappa corrects for agreement by chance, which percent agreement does not, and the weighted form fits because the levels have an order. With 10 logs the number is only a rough estimate, so the raters also look at each dimension. Each course is calibrated independently because the rubrics differ.
 
 **Calibration protocol**:
 
-- Sample 10 student logs per course (30 total), stratified by submission timestamp (early, mid, late) to avoid sampling bias from students who finish early vs late.
-- Each sample log is scored independently by the course instructor and one TA. Dr. Lim scores 3 logs per course (9 total) as a cross-course calibration anchor.
-- Calibration uses the full rubric: each rater scores every dimension, not just an overall mark. Agreement is calculated per dimension, not just overall — a course could have high overall agreement but poor agreement on one dimension, which would produce unreliable AI scores on that dimension.
+- Sample 10 student logs per course (30 total), chosen to cover weak, middle, and strong work. Nobody has graded the logs yet, so use a rough sign: the student's marks from earlier assignments, or the length of the log and the number of questions. Submission time says little about quality.
+- Each sample log is scored independently by the course instructor and one TA. With 2 TAs for 3 courses, one TA scores two courses (20 logs). Dr. Lim scores 3 logs per course (9 total) as a cross-course calibration anchor.
+- Calibration uses the full rubric: each rater scores every dimension, not just an overall mark. Agreement is checked per dimension, not just overall. For a single dimension with 10 logs, kappa is too imprecise, so count instead: at least 7 of 10 pairs are identical and none differs by more than one level. A course could have high overall agreement but poor agreement on one dimension, which would produce unreliable AI scores on that dimension.
 
 **Evidence artifacts at Gate 1**:
 
-- Per-course calibration matrix: 10 logs x N dimensions, with both raters' scores and the computed kappa per dimension
+- Per-course calibration matrix: 10 logs x N dimensions, with both raters' scores, the kappa of the course, and the count of identical pairs per dimension
 - Cross-course calibration summary: Dr. Lim's 9 anchor scores compared to course instructors' scores, identifying any systematic offset between courses
 - Calibration anchor document: for each rubric dimension, 3 exemplar logs (low / mid / high) with annotated scoring rationale — these anchors become the AI scoring model's reference points
 
 **Failure response**:
 
-- If kappa < 0.7 on any dimension: the two raters discuss the specific dimension, re-read the rubric descriptors together, and re-score the 10 samples on that dimension only. If kappa still < 0.7 after one re-calibration round: Dr. Lim adjudicates the dimension's rubric descriptors (they are likely ambiguous) and rewrites them before re-calibrating.
+- If kappa for the course is 0.7 or lower, or one dimension misses its count: the two raters discuss that dimension, write clearer anchor notes, and score 5 NEW logs on that dimension. A second score on logs that they have just discussed is not independent. If it still fails, humans score this dimension for the whole course. The published rubric does not change after students have submitted; Dr. Lim rewrites the unclear descriptor for the next semester.
 - If one course fails calibration but the others pass: scoring begins for the passing courses while the failing course re-calibrates. Scoring does NOT begin for the failing course. This prevents a cascade where a poorly calibrated course consumes review time in Phase 3 that should have been caught in Phase 1.
 - Failure response that is BLOCKED: lowering the threshold to 0.6 "because we're running out of time." The threshold protects scoring validity; the time budget absorbs calibration delays.
 
-**Time estimate**: 2 days. Day 1: independent scoring (each rater scores 10 logs, ~20 min per log = ~3.3 hours per rater). Day 2: agreement calculation, discussion of disagreements, anchor document assembly.
+**Time estimate**: 2 days. Day 1: independent scoring (10 logs x ~20 min = ~3.3 hours per instructor and for one TA; ~6.7 hours for the TA with two courses; 9 logs = 3 hours for Dr. Lim; together about 23 hours). Day 2: agreement calculation, discussion of disagreements, anchor document assembly.
 
 ---
 
@@ -65,9 +65,9 @@ The practitioner must configure all three approval gates for the instructor asse
 
 **Threshold**: Score distribution per course must satisfy three plausibility checks:
 
-- **Range check**: at least 80% of scores fall within 2 standard deviations of the cohort mean for that course. A distribution where 30% of students score at the extremes signals a calibration problem, not an extreme cohort.
-- **Shape check**: no more than 15% of scores in a single bin (on a 10-point scale). A spike at any score indicates the AI is defaulting to a particular score rather than discriminating.
-- **Outlier check**: every student whose score deviates more than 2.5 SD from the course mean is flagged for mandatory human review in Phase 3. The outlier list must include the AI's scoring rationale for each flagged student.
+- **Range check**: at most 25% of scores lie in the lowest two or the highest two points of the 10-point scale. More than that can be real, but someone must read a few of these logs. Do not use a limit such as "80% of scores within 2 standard deviations": at least 75% of the scores of ANY distribution lie there, and usually about 95%, so the check almost never fails.
+- **Shape check**: no more than 40% of scores in a single bin (on a 10-point scale). A spike at any score can mean that the AI is defaulting to a particular score rather than discriminating. In a normal class with a standard deviation of 1.5 points, the middle bin already has about 26%, so a limit such as 15% would stop every course.
+- **Flags**: every student whose score deviates more than 2 SD from the course mean (about 5%), whose total is just below a grade boundary, or whose score has no usable evidence quote is flagged for mandatory human review in Phase 3. The flag list must include the AI's scoring rationale for each flagged student.
 
 **Evidence artifacts at Gate 2**:
 
@@ -79,7 +79,7 @@ The practitioner must configure all three approval gates for the instructor asse
 **Failure response**:
 
 - Range or shape check failure: return to Phase 1 calibration for the affected course. Re-calibrate with additional anchor logs that specifically target the failing dimension or score range. This is a Gate 1 re-entry, not a Gate 2 fix.
-- Outlier count exceeds 10% of cohort: investigate whether the AI scoring model is systematically misapplying one or more rubric dimensions. If a systematic error is found, re-run scoring with corrected calibration — do not proceed to review with known systematic errors.
+- More than 25% of the cohort is flagged: investigate whether the AI scoring model is systematically misapplying one or more rubric dimensions. If a systematic error is found, re-run scoring with corrected calibration — do not proceed to review with known systematic errors.
 - One course fails, others pass: review begins for passing courses. Failing course returns to calibration.
 
 **Time estimate**: 0.5 days. AI scoring is automated (~5 min per student = ~17 hours compute time, parallelizable). The 0.5 days is for the team to review the distribution artifacts and make the gate decision.
@@ -104,10 +104,10 @@ No flagged case may have status "unreviewed" or "in progress" when Gate 3 is eva
 
 **Failure response**:
 
-- Unresolved flags remain: moderation does not begin. The review team has a 24-hour extension to resolve remaining flags. If flags remain after the extension, Dr. Lim triages: flags that affect grade boundaries (the student would cross from one grade band to another depending on resolution) are resolved immediately; flags that do not affect grade boundaries are resolved with a "default to AI score" disposition documented in the register.
-- Can moderation begin for cleared courses? Yes, if the cleared course has zero unresolved flags. Each course clears Gate 3 independently. This allows parallel processing: BUS1010 (80 students, likely fewer flags) may clear before ACC2020 (70 students, accounting tasks may produce more edge cases).
+- Unresolved flags remain: moderation does not begin. The review team has a 24-hour extension to resolve remaining flags. If flags remain after the extension, Dr. Lim sets the order (flags that can change a grade come first), moves reviewers from a finished course to the open one, and uses the time buffer. A person reads every flagged case. A disposition "default to AI score" is not allowed: it is "proceed anyway" under another name.
+- Can moderation begin for cleared courses? Yes, if the cleared course has zero unresolved flags. Each course clears Gate 3 independently. This allows parallel processing: MKT2030 (50 students, so probably the fewest flags) may clear before ACC2020 (70 students, accounting tasks may produce more edge cases).
 
-**Time estimate**: 5-7 days. This is the bottleneck phase. Assume 15% of 200 students are flagged (30 students). Each flagged case requires ~30 min of human review (read the deliberation log, compare to AI scoring rationale, apply rubric, write resolution note). That is 15 hours of review work distributed across 3 instructors and 2 TAs. Non-flagged students get a 10% random-sample spot check (~17 students, ~15 min each = ~4.25 hours). Total human review: ~19 hours, parallelizable across 5 people = ~4 working days plus buffer.
+**Time estimate**: 5-7 days. This is the bottleneck phase: it takes the longest time on the calendar, and it grows with the number of students. Calibration needs even more hours in this first semester (~23), but it depends on the number of courses, not of students. Assume 15% of 200 students are flagged (30 students). Each flagged case requires ~30 min of human review (read the deliberation log, compare to AI scoring rationale, apply rubric, write resolution note). That is 15 hours of review work distributed across 3 instructors and 2 TAs. Non-flagged students get a 10% random-sample spot check (~17 students, ~15 min each = ~4.25 hours). Total human review: ~19 hours, or about 4 hours for each of 5 people. The instructors and TAs still teach: the calibration day is blocked for them, but for review this plan assumes about one free hour per person per day. That gives 4 working days plus buffer. If people can work on it full time, review takes one day.
 
 ---
 
@@ -115,7 +115,7 @@ No flagged case may have status "unreviewed" or "in progress" when Gate 3 is eva
 
 | Gate   | Override Authority | Conditions for Override                                                                                                                                                                                                                                                                                                                                                      | Overridable?         |
 | ------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Gate 1 | Dr. Lim            | Only if re-calibration has been attempted once and kappa is between 0.65 and 0.70 (marginal miss). Override requires written rationale documenting which dimension is marginal and why the risk is acceptable. Override is logged in the calibration matrix.                                                                                                                 | Yes, with conditions |
+| Gate 1 | Dr. Lim            | Only if re-calibration has been attempted once, kappa is between 0.65 and 0.70 (marginal miss), and no pair of scores differs by more than one level. Override requires written rationale documenting which dimension is marginal and why the risk is acceptable. Override is logged in the calibration matrix.                                                              | Yes, with conditions |
 | Gate 2 | Dr. Lim            | Only if the distribution anomaly has a documented explanation (e.g., "BUS1010 has a bimodal distribution because the cohort includes 20 exchange students with different academic backgrounds — this is expected, not a scoring error"). Override requires the explanation to be verifiable against enrollment data.                                                         | Yes, with conditions |
 | Gate 3 | No one             | Gate 3 is non-overridable. Every flag must be resolved before moderation begins. Rationale: moderation is the last phase before grade submission. Unresolved flags that reach moderation become grade errors that can only be corrected through formal grade appeals — a process that is slower, more expensive, and more adversarial than resolving the flag during review. | No                   |
 
@@ -136,23 +136,23 @@ No flagged case may have status "unreviewed" or "in progress" when Gate 3 is eva
 | Phase 4: Moderation   | 2 days (Week 12 Thu - Week 13 Mon)   | Grade distributions reviewed; cross-course moderation; final grades             | Medium — depends on how many adjustments Gate 3 produced      |
 | **Total**             | **11-13 days**                       | Fits within the 3-week window (15 working days) with 2-4 days buffer            |                                                               |
 
-**Bottleneck mitigation**: Phase 3 review is the bottleneck because it requires human judgment on every flagged case. Mitigation: begin review on the first course to clear Gate 2 (likely BUS1010 — smallest cohort, simplest assignment) while Gate 2 is still being evaluated for the other two courses. This parallelizes Phases 2-3 across courses without compromising gate integrity — each course still clears each gate independently. The 2-4 day buffer absorbs one re-calibration cycle if a course fails Gate 1 or Gate 2.
+**Bottleneck mitigation**: Phase 3 review is the bottleneck because it requires human judgment on every flagged case. Mitigation: begin review on the first course to clear Gate 2 (likely MKT2030, the smallest cohort) while Gate 2 is still being evaluated for the other two courses. This parallelizes Phases 2-3 across courses without compromising gate integrity — each course still clears each gate independently. The 2-4 day buffer absorbs one re-calibration cycle if a course fails Gate 1 or Gate 2.
 
 ## Scoring
 
-| Criterion                                                                                                                                                                                                            | Points  |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Gate 1 configured with quantitative threshold (kappa > 0.7), named evidence artifacts (calibration matrix, anchor document), and specific failure response (re-calibrate, not lower threshold)                       | 2       |
-| Gate 2 configured with plausibility checks (range, shape, outlier), named evidence artifacts (histograms, outlier list, dimension distributions), and specific failure response (return to calibration, not proceed) | 2       |
-| Gate 3 configured with explicit resolution dispositions (confirmed / adjusted / escalated), named evidence artifacts (flag register, category breakdown), and specific failure response (block moderation)           | 2       |
-| Escalation paths distinguish overridable (Gates 1-2 with conditions) from non-overridable (Gate 3) with stated rationale                                                                                             | 2       |
-| Time budget identifies Phase 3 human review as bottleneck and proposes mitigation that does not bypass gates                                                                                                         | 2       |
-| Penalty: any gate whose failure response is "lower the threshold" or "proceed anyway"                                                                                                                                | -2 each |
-| **Total (before penalties)**                                                                                                                                                                                         | **10**  |
+| Criterion                                                                                                                                                                                                                             | Points  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Gate 1 configured with quantitative threshold (0.7 with a named statistic, such as weighted kappa), named evidence artifacts (calibration matrix, anchor document), and specific failure response (re-calibrate, not lower threshold) | 2       |
+| Gate 2 configured with plausibility checks (range, shape, flags), named evidence artifacts (histograms, outlier list, dimension distributions), and specific failure response (return to calibration, not proceed)                    | 2       |
+| Gate 3 configured with explicit resolution dispositions (confirmed / adjusted / escalated), named evidence artifacts (flag register, category breakdown), and specific failure response (block moderation)                            | 2       |
+| Escalation paths distinguish overridable (Gates 1-2 with conditions) from non-overridable (Gate 3) with stated rationale                                                                                                              | 2       |
+| Time budget identifies Phase 3 human review as bottleneck (or Phase 1, if the answer shows this with its own hours) and proposes mitigation that does not bypass gates                                                                | 2       |
+| Penalty: any gate whose failure response is "lower the threshold" or "proceed anyway"                                                                                                                                                 | -2 each |
+| **Total (before penalties)**                                                                                                                                                                                                          | **10**  |
 
 ## Extensions
 
-- **Variant A (scale challenge — 1000 students across 8 courses).** The same 3-week window now covers 5x the students. Which phases scale linearly (AI scoring), which scale super-linearly (calibration — more rubrics to calibrate), and which become the new bottleneck (Phase 3 review — 5x more flags with the same review team)? Redesign the time budget and propose structural changes (e.g., tiered review where TAs handle "score confirmed" dispositions and instructors handle "score adjusted" and "escalated" dispositions). Verify that the structural changes do not weaken Gate 3's non-overridable status.
+- **Variant A (scale challenge — 1000 students across 8 courses).** The same 3-week window now covers 5x the students. Which phases scale linearly (AI scoring), which scale with the number of courses and not of students (calibration — 8 rubrics instead of 3), and which become the new bottleneck (Phase 3 review — 5x more flags with the same review team)? Redesign the time budget and propose structural changes (e.g., tiered review where TAs handle "score confirmed" dispositions and instructors handle "score adjusted" and "escalated" dispositions). Verify that the structural changes do not weaken Gate 3's non-overridable status.
 
 - **Variant B (cross-semester calibration drift).** Dr. Lim runs the same three courses next semester. The calibration anchors from Semester 1 exist. Can they be reused? What Gate 1 evidence is needed to confirm that Semester 1 anchors are still valid for Semester 2 (different students, possibly different AI model version, possibly updated rubric)? Design a "calibration inheritance" protocol that saves time when anchors are stable and forces re-calibration when they have drifted. Reference COE § Layer 5 confidence thresholds: "Rubric calibration update requires 0.7 confidence and 3 cohorts."
 

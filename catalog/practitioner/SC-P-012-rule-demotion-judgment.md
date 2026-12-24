@@ -22,7 +22,7 @@ status: verified
 
 ## The move
 
-When ablation data shows that a rule is partially redundant — the model complies without the rule most of the time — make an explicit judgment call: demote the rule (move to on-demand, compress, or remove) if the model's baseline fully covers the rule's intent, OR strengthen the rule (add hard enforcement or defense-in-depth) if the model covers the common case but misses edge cases where failure is costly. The judgment hinges on the failure cost of the remaining uncovered percentage, not on the coverage percentage itself. A rule that the model follows 95% of the time but whose 5% failure mode is a security breach should be strengthened, not demoted.
+When ablation data shows that a rule is partially redundant — the model complies without the rule most of the time — make an explicit judgment call: demote the rule (move to on-demand, compress, or remove) if the model's baseline fully covers the rule's intent, OR strengthen the rule (add hard enforcement or defense-in-depth) if the model covers the common case but misses edge cases where failure is costly. The judgment hinges on the failure cost of the remaining uncovered percentage, not on the coverage percentage itself. A rule that the model follows 95% of the time but whose 5% failure mode is a security breach should be strengthened, not demoted. Rules about security (SQL injection, `eval()`, secrets) are never candidates for demotion to "advisory only", whatever the compliance rate: they always need a hook or another check outside the model.
 
 ## When it fires
 

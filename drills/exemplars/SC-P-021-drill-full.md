@@ -115,7 +115,7 @@ The practitioner is given two tasks to perform:
 
 1. Perform the delete and rename operations on the filesystem.
 
-2. Immediately after the structural changes, run a reference sweep across the entire repository. Construct a search that catches references in all formats present in this repo: prose mentions, markdown table cells, markdown links (`[text](path)`), YAML-style lists, and frontmatter references. Record every hit.
+2. Immediately after the structural changes, run a reference sweep across the entire repository. Construct a search that catches references in all formats present in this repo: prose mentions, markdown table cells, markdown links (`[text](path)`), inline lists, and YAML-style lists. (This repo has no references in frontmatter. A real repo often has.) Record every hit.
 
 3. Update every dangling reference found by the sweep. Each reference must be either updated (for the rename) or removed (for the delete) depending on which operation produced it. Every update must be in the same commit as the delete and rename -- no separate "cleanup" commit.
 
@@ -132,10 +132,10 @@ Delete `skills/12-testing/` and rename `skills/08-deployment/` to `skills/08-rel
 The sweep needs two search terms: the deleted name (`12-testing`) and the old name from the rename (`08-deployment`). A minimal effective sweep:
 
 ```bash
-grep -rn "12-testing\|08-deployment" .claude/
+grep -rn --exclude-dir=.git "12-testing\|08-deployment" .
 ```
 
-This returns the following hits:
+Search from the root of the repository (`.`), not only in `.claude/`: a README or a CI file can also use the old name. This returns the following hits:
 
 **Hits for `12-testing` (deleted -- must remove references):**
 
@@ -179,7 +179,7 @@ All dangling references updated in same commit.
 Run the same grep again:
 
 ```bash
-grep -rn "12-testing\|08-deployment" .claude/
+grep -rn --exclude-dir=.git "12-testing\|08-deployment" .
 ```
 
 Zero hits confirms all references are updated.
@@ -187,10 +187,10 @@ Zero hits confirms all references are updated.
 A more thorough verification also searches for partial matches that the exact-string grep might miss:
 
 ```bash
-grep -rn "12-test\|08-deploy" .claude/
+grep -rniE --exclude-dir=.git "testing|deploy" .
 ```
 
-This catches cases where a reference uses a substring (e.g., "the 08-deploy skill" or "12-test standards" without the full directory name). If any partial-match hits appear, they must be evaluated: some may be coincidental (a prose mention of "deployment" that is not a path reference), but each must be checked.
+This catches references without the number (e.g., "the deployment skill" or "our testing standards"). Here hits are normal and need a decision: "hand off deployment tasks" can stay, because it describes the work and not the directory. A sentence that sends the reader to the deleted testing skill must go.
 
 ## Scoring
 
@@ -209,4 +209,4 @@ This catches cases where a reference uses a substring (e.g., "the 08-deploy skil
 
 1. **Cross-repo sweep.** The practitioner is told that `sdk-py/` and `sdk-rs/` downstream repos also reference the template's skill directories in their own agent files. The delete and rename happened in the template. The practitioner must: extend the sweep to the downstream repos, identify which downstream references are now dangling, and explain why the downstream fix cannot be committed atomically with the template change (different repos, different git histories). The practitioner must propose a structural mechanism (a sync validation hook, a manifest check) to catch cross-repo dangling references automatically.
 
-2. **Ambiguous substring match.** Add a rule file `rules/naming.md` that contains the sentence: "Deployment-related skills should follow the naming convention in 08-deployment." After the rename, `grep` finds this hit. But the file also contains: "Testing coverage should target 12 testing scenarios per module." The practitioner must distinguish a true dangling reference ("08-deployment" is a path reference) from a false positive ("12 testing" is a prose phrase, not a reference to `12-testing/`). Score on whether the practitioner evaluates each hit rather than blindly updating all matches.
+2. **Ambiguous substring match.** Add a rule file `rules/naming.md` that contains the sentence: "Deployment-related skills should follow the naming convention in 08-deployment." After the rename, `grep` finds this hit. You also search for `12[- ]testing`, to catch spelling variants. This finds a second sentence in the file: "Testing coverage should target 12 testing scenarios per module." The practitioner must distinguish a true dangling reference ("08-deployment" is a path reference) from a false positive ("12 testing" is a prose phrase, not a reference to `12-testing/`). Score on whether the practitioner evaluates each hit rather than blindly updating all matches.

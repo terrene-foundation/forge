@@ -10,9 +10,9 @@ time_box_minutes: 15
 
 ## How to drill it
 
-Give the practitioner a system description with three components: (1) a CI publish pipeline that processes 3 artifacts triggered by git tags, (2) an auth middleware that validates bearer tokens against a list of valid tokens using an iterator, and (3) a database transaction wrapper that uses Drop for rollback. Each component has a timing bug embedded:
+Give the practitioner a system description with three components: (1) a CI publish pipeline that processes 4 artifacts triggered by git tags, (2) an auth middleware that validates bearer tokens against a list of valid tokens using an iterator, and (3) a database transaction wrapper that uses Drop for rollback. Each component has a timing bug embedded:
 
-1. The CI pipeline pushes all tags simultaneously (race condition).
+1. The CI pipeline pushes all tags in one push (GitHub creates no event for more than three tags).
 2. The auth middleware uses `.find()` which short-circuits (timing side-channel).
 3. The transaction Drop calls an async rollback from a sync context (runtime absence).
 

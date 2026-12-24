@@ -40,12 +40,13 @@ Recommendation: Delete the 22 orphan connectors, keeping only the 13
 **Audit Report C — CC Skill Library:**
 
 ```
-Codebase: kailash-coc-claude-py (440 skill files across 35 directories)
-Architecture: Progressive disclosure — SKILL.md in each directory declares
-  trigger patterns; Claude Code loads skills on-demand when user input
-  matches the trigger, not via explicit imports
+Codebase: kailash-coc-claude-py (350 skill files across 35 directories)
+Architecture: Progressive disclosure — SKILL.md in each directory has a
+  description that says when to use the skill. Claude sees all descriptions
+  and loads a skill when the task fits. SKILL.md links to the other files
+  in its directory. There are no explicit imports
 Detection: grep for import/reference statements
-Result: 204 of 350 skill files are orphans (59% orphan rate)
+Result: 204 of 350 skill files are orphans (58% orphan rate)
 Recommendation: Consolidate to ~146 actively referenced skills,
   archive the 204 orphans
 ```
@@ -68,25 +69,25 @@ Recommendation: Consolidate to ~146 actively referenced skills,
 
 **1. Architecture vs detection compatibility:**
 
-| Report | Architecture Discovery                                                                                                                    | Audit Detection                      | Compatible?                                                                                                                                               |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A**  | Explicit `import` statements — Python's standard import mechanism                                                                         | grep for import statements           | **YES** — if a module is not imported anywhere, it is genuinely unused in a conventional Python package                                                   |
-| **B**  | Runtime discovery via `importlib.metadata` entry_points — connectors are registered in `pyproject.toml`, not imported in source code      | grep for import statements           | **NO** — entry_point-based plugins are never imported in source code by design; grep will flag 100% of plugin modules as orphans                          |
-| **C**  | Trigger-based progressive disclosure — `SKILL.md` files declare when a skill loads; Claude Code matches user input to triggers at runtime | grep for import/reference statements | **NO** — skills are loaded by the Claude Code runtime based on trigger matching, not by source-level references; grep cannot detect trigger-based loading |
+| Report | Architecture Discovery                                                                                                                                                               | Audit Detection                      | Compatible?                                                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A**  | Explicit `import` statements — Python's standard import mechanism                                                                                                                    | grep for import statements           | **YES** — if a module is not imported anywhere, it is genuinely unused in a conventional Python package                                                         |
+| **B**  | Runtime discovery via `importlib.metadata` entry_points — connectors are registered in `pyproject.toml`, not imported in source code                                                 | grep for import statements           | **NO** — entry_point-based plugins need no import in source code; grep flags every plugin that no test or CLI file happens to import                            |
+| **C**  | Description-based progressive disclosure — each `SKILL.md` says when the skill is useful; Claude reads the descriptions and decides; other files load when `SKILL.md` points to them | grep for import/reference statements | **NO** — skills are loaded because their description fits the task, not by source-level references; a grep for imports in `.py` and `.js` files cannot see this |
 
 **2. Incompatible audit analysis:**
 
 **Report B — Plugin System:**
 
-- **Why wrong:** The 22 "orphan" connectors are registered as entry_points in `pyproject.toml` and loaded at runtime by `importlib.metadata.entry_points(group="data_connectors")`. They are never imported in source code because that is how plugin architectures work. The audit flagged 22 of 35 connectors — but if the system has 35 registered entry_points and 13 are also imported in tests, the "22 orphans" are simply the connectors that don't have dedicated test files importing them.
+- **Why wrong:** The 22 "orphan" connectors are registered as entry_points in `pyproject.toml` and loaded at runtime by `importlib.metadata.entry_points(group="data_connectors")`. They need no import in source code because that is how plugin architectures work. The audit flagged 22 of 35 connectors — but if the system has 35 registered entry_points and 13 are also imported in tests, the "22 orphans" are simply the connectors that no test or CLI file imports.
 - **Valid detection:** Parse `pyproject.toml` `[project.entry-points]` section to enumerate registered connectors, then verify each registered connector's module exists and is loadable (`importlib.import_module()`).
 - **Risk of acting:** Deleting 22 connectors would silently break any runtime that discovers connectors via entry_points. Users would see "no connector found for source type X" errors with no indication that the connector was deliberately deleted.
 
 **Report C — CC Skill Library:**
 
-- **Why wrong:** The 204 "orphan" skills are loaded on-demand by Claude Code when user input matches the trigger declared in their directory's `SKILL.md`. Numbered directories (e.g., `01-core-sdk/`, `02-dataflow/`) ARE distilled documentation loaded via `SKILL.md` triggers — they look unreferenced because no source file imports them. The 59% orphan rate is an artifact of the detection method, not evidence of unused files.
-- **Valid detection:** Parse each directory's `SKILL.md` for trigger patterns, then verify that the trigger pattern is syntactically valid and that the skill files within the directory are internally consistent (referenced by SKILL.md or by other files in the same directory).
-- **Risk of acting:** Archiving 204 skills would strip 59% of the skill library from Claude Code's available knowledge. Users would lose access to skills that are correctly loadable but were invisible to the audit. The loom journal records that this exact recommendation was nearly acted upon before the audit method was questioned (loom-meta 0005, retracted in 0011).
+- **Why wrong:** The 204 "orphan" skills are loaded on demand: Claude picks a skill by the description in its `SKILL.md` and then reads the files that `SKILL.md` links to. Numbered directories (e.g., `01-core-sdk/`, `02-dataflow/`) ARE distilled documentation loaded via `SKILL.md` triggers — they look unreferenced because no source file imports them. The 58% orphan rate is an artifact of the detection method, not evidence of unused files.
+- **Valid detection:** For each directory, check that `SKILL.md` exists and has a clear description. Then check that every other file is linked from `SKILL.md`, directly or through another linked file. A file without such a link is a real orphan candidate. To see use in practice, look in session logs for the skills that were loaded.
+- **Risk of acting:** Archiving 204 skills would strip 58% of the skill library from Claude Code's available knowledge. Users would lose access to skills that are correctly loadable but were invisible to the audit. The loom journal records that this exact recommendation was nearly acted upon before the audit method was questioned (loom-meta 0005, retracted in 0011).
 
 **Report A — Conventional Package:**
 
@@ -114,5 +115,5 @@ A grep-for-references audit is valid when — and only when — the architecture
 
 ## Extensions
 
-- **Variant A (harder):** Report A's `cache_warmup.py` is actually invoked via a `subprocess.run(["python", "utils/cache_warmup.py"])` call in a shell script, not via Python import. The grep-for-imports audit correctly reports it as an orphan from Python's perspective, but it IS used. Design a detection method that catches cross-language invocations.
+- **Variant A (harder):** Report A's `cache_warmup.py` is actually started by the line `python utils/cache_warmup.py` in a shell script, not via Python import. The grep-for-imports audit correctly reports it as an orphan from Python's perspective, but it IS used. Design a detection method that catches cross-language invocations.
 - **Variant B (COR application):** A literature review audit flags 15 papers as "uncited" because they don't appear in the bibliography. But 8 of them are cited indirectly via a survey paper that aggregates their findings. The citation graph has the same structural blindness. How do you audit citation completeness when indirect citations exist?

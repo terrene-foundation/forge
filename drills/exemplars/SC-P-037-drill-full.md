@@ -22,7 +22,7 @@ Professor Kamil wants to move to Level 3 (Full Freedom) for the capstone. She ha
 - **Duration**: 14-week semester, capstone is weeks 10-14
 - **Prerequisites**: Students have passed Level 2 assessments in weeks 1-9 (designed agent configurations, built knowledge bases, operated within instructor-set guardrails and workflows)
 - **Team composition**: 4 students per team, self-selected with instructor approval
-- **Available infrastructure**: University-provisioned Claude API access (Sonnet-class, $50/team token budget), university GitLab instance, shared compute cluster
+- **Available infrastructure**: University-provisioned Claude API access (all model tiers, $50/team token budget), university GitLab instance, shared compute cluster
 - **Domains students have proposed**: legal contract review, clinical trial monitoring, municipal budget analysis, student advising automation, supply chain risk assessment, journalism fact-checking
 
 **Professor Kamil's constraints** (she has decided these are non-negotiable):
@@ -30,7 +30,7 @@ Professor Kamil wants to move to Level 3 (Full Freedom) for the capstone. She ha
 1. Academic integrity: all work must be original, all AI assistance must be disclosed in the project report, and code must pass plagiarism detection
 2. Token budget: $50/team maximum API spend (prevents brute-force approaches and forces resource-allocation decisions)
 3. Submission deadline: end of week 14 with a mandatory midpoint check at end of week 12
-4. Ethical review: any project touching personal data (clinical trials, student advising) must have IRB exemption filed by week 11
+4. Ethical review: any project touching personal data (clinical trials, student advising) must have a decision from the IRB (the ethics board: approved, exempt, or no review needed) before the team touches the data. Teams ask in week 10; a team without a decision by the end of week 11 works with synthetic data
 
 **Professor Kamil's question to you**: "I want to let them design everything else — agents, knowledge bases, guardrails, workflows, learning mechanisms. But how do I grade the DESIGN, not just the output? And how do I make sure the freedom doesn't produce chaos?"
 
@@ -52,12 +52,12 @@ Professor Kamil wants to move to Level 3 (Full Freedom) for the capstone. She ha
 
 All four of Professor Kamil's constraints are genuine safety boundaries appropriate for Level 3:
 
-| Constraint                                      | Assessment                                                                                                                                                                                                                                                                                              | Rationale |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Academic integrity                              | **Retain** — genuine safety. Academic integrity is a university-level rule that cannot be delegated to students regardless of assessment level. Even at Level 4, academic integrity remains non-negotiable.                                                                                             |
-| Token budget ($50/team)                         | **Retain** — genuine safety AND pedagogically productive. The budget forces resource-allocation decisions (which tasks justify expensive API calls? where do cheap models suffice?) that are a real-world constraint-design skill. Removing the budget would eliminate a valuable learning opportunity. |
-| Deadline (week 14 + midpoint week 12)           | **Retain** — genuine safety. Without a deadline, teams with Level 3 freedom will scope-creep indefinitely. The midpoint provides a structural check without constraining the design.                                                                                                                    |
-| Ethical review (IRB for personal-data projects) | **Retain** — genuine safety AND regulatory compliance. IRB requirements are external constraints the student cannot opt out of. Level 3 freedom does not extend to regulatory bypass.                                                                                                                   |
+| Constraint                                      | Assessment                                               | Rationale                                                                                                                                                                                                                                     |
+| ----------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Academic integrity                              | **Retain** — genuine safety                              | Academic integrity is a university-level rule that cannot be delegated to students regardless of assessment level. Even at Level 4, academic integrity remains non-negotiable.                                                                |
+| Token budget ($50/team)                         | **Retain** — genuine safety AND pedagogically productive | The budget forces resource-allocation decisions (which tasks justify expensive API calls? where do cheap models suffice?) that are a real-world constraint-design skill. Removing the budget would eliminate a valuable learning opportunity. |
+| Deadline (week 14 + midpoint week 12)           | **Retain** — genuine safety                              | Without a deadline, teams with Level 3 freedom will scope-creep indefinitely. The midpoint provides a structural check without constraining the design.                                                                                       |
+| Ethical review (IRB for personal-data projects) | **Retain** — genuine safety AND regulatory compliance    | IRB requirements are external constraints the student cannot opt out of. Level 3 freedom does not extend to regulatory bypass.                                                                                                                |
 
 **Correctly released candidate**: "All teams must use the same model tier (Sonnet-class)." This should NOT be retained at Level 3. At Level 2, standardizing the model tier ensures fairness: all students operate within the same capability boundary. At Level 3, model selection is a design decision — a team doing legal contract review may allocate budget to Opus-class for complex reasoning tasks and Haiku-class for classification, while a team doing fact-checking may use Sonnet throughout. The token budget already constrains total spend; the model-tier choice is a resource-allocation decision the student should make and defend.
 

@@ -49,7 +49,8 @@ Status: EXISTS, compiled, linked, documented in the header
 Behaviour: Segfaults when sql parameter is NULL
 Reproducer: dataflow_query(NULL) → SIGSEGV
 Note: The function handles non-NULL inputs correctly. The NULL case
-      is the only defect.
+      is the only defect. The C ABI also exports working functions for
+      create, read, update, delete, upsert, and aggregate.
 ```
 
 **Issue 4 — WASM DataFlow bindings:**
@@ -155,5 +156,5 @@ Does evidence exist that the capability was attempted and is now broken? Look fo
 
 ## Extensions
 
-- **Variant A (harder):** Add a 7th issue: the Go low-level CGo wrapper's `dataflow_delete` function works correctly but uses `unsafe` pointer arithmetic that Miri flags as undefined behaviour. The function has never produced a wrong result in practice. Is this a FAILURE (undefined behaviour is a defect in shipped code) or a GAP (the function works, it just needs a safer implementation)? Defend the classification using the three-signal test from the decision rule.
+- **Variant A (harder):** Add a 7th issue: the Go low-level CGo wrapper's `dataflow_delete` function works correctly but uses `unsafe.Pointer` arithmetic that `go vet` reports as "possible misuse of unsafe.Pointer". The function has never produced a wrong result in practice. Is this a FAILURE (invalid pointer use is a defect in shipped code) or a GAP (the function works, it just needs a safer implementation)? Defend the classification using the three-signal test from the decision rule.
 - **Variant B (scope pressure):** The session has 45 minutes remaining. The three FAILURES are estimated at 20 minutes, 10 minutes, and 15 minutes respectively (45 minutes total). The practitioner cannot fix all three and complete the original sync task. How should they triage? Does zero-tolerance Rule 1 override the session's original scope, or does the session scope constrain how many failures are fixable? Design a triage protocol that respects both the rule and the constraint.

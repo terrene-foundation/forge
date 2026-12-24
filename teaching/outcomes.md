@@ -179,7 +179,7 @@ After drilling this, the practitioner can write a pre-execution completion check
 
 ### SC-P-008 — Trace deep dependency chains to find where a single broken link breaks the install path
 
-After drilling this, the practitioner can trace a transitive dependency tree of 8-12 packages, identify each fragility point that fails all three questions (single maintainer? / source compilation required? / API broken across pinned range?), propose tightened version bounds with specific rationale per bound, and describe a CI version-matrix test covering minimum and maximum of each tightened range.
+After drilling this, the practitioner can trace a transitive dependency tree of 8-16 packages, identify each fragility point and which of the three questions it fails (single maintainer? / source compilation required? / API broken across pinned range?), propose tightened version bounds with specific rationale per bound, and describe a CI version-matrix test covering minimum and maximum of each tightened range.
 
 ### SC-P-009 — Treat architecture documents as testable claims against the actual codebase
 
@@ -267,7 +267,7 @@ After drilling this, the practitioner can, for each of three specific claims in 
 
 ### SC-P-030 — Calibrate academic register with detection-bias awareness
 
-After drilling this, the practitioner can, given a 500-word draft paragraph, identify the target venue's register conventions, find at least three detection-flag patterns (parallel triads, smooth transitions, hedging phrases, uniform sentence length), rewrite the paragraph eliminating those patterns without replacing them with equally-detectable alternatives, and verify the rewrite preserves the argument while matching the venue.
+After drilling this, the practitioner can, given a draft passage of 300-500 words, identify the target venue's register conventions, find at least three detection-flag patterns (parallel triads, smooth transitions, hedging phrases, uniform sentence length), rewrite the paragraph eliminating those patterns without replacing them with equally-detectable alternatives, and verify the rewrite preserves the argument while matching the venue.
 
 ### SC-P-031 — Frame venue strategy as a constraint envelope for argument scope
 
@@ -291,7 +291,7 @@ After drilling this, the practitioner can identify every superlative or novelty 
 
 ### SC-P-035 — Configure a full-constraint assessment (Spectrum Level 1)
 
-After drilling this, the practitioner can define all five CO layers for a student assessment where the instructor controls everything and the student operates within constraints, write a rubric whose dimensions grade the student's deliberation quality (questioning strategy, redirections, constraint compliance) rather than the AI's output polish, and articulate why the assessment remains valid regardless of future model capability improvements.
+After drilling this, the practitioner can define all five CO layers for a student assessment where the instructor controls everything and the student operates within constraints, write a rubric whose dimensions grade the student's deliberation quality (questioning strategy, redirections, constraint compliance) rather than the AI's output polish, and argue why a more powerful model does not complete the assessment by itself, including what must be checked again when the model changes.
 
 ### SC-P-036 — Design a partial-freedom assessment (Spectrum Level 2)
 

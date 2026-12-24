@@ -21,7 +21,7 @@ The practitioner receives three agent outputs from a prior analysis session, eac
 
 **Output 3 -- Effort Estimate:**
 
-> "The Nexus transport refactor deep analysis estimates 7 sessions internally across 11 internal phases (registry extraction, transport interface, HTTP/MCP/Scheduler/Event/WebSocket transports, file params, response cache, SSE, background tasks, webhook delivery). However, the dependency analysis compresses this to 2-3 sessions in WS-1C, since WS-1C covers only B0 (the abstraction layer) and not B1-B9 (the individual transports)."
+> "The Nexus transport refactor deep analysis estimates 7 sessions internally across 12 internal phases (registry extraction, transport interface, HTTP/MCP/Scheduler/Event/WebSocket transports, file params, response cache, SSE, background tasks, webhook delivery). However, the dependency analysis compresses this to 2-3 sessions in WS-1C, since WS-1C covers only B0 (the abstraction layer) and not B1-B9 (the individual transports)."
 
 These outputs are modelled on the real deliverables from journal entry `0034-RISK-stack-gaps-redteam-attack`, where the "For Discussion" section used falsification questions to surface contradictions hidden in the analysis.
 
@@ -39,19 +39,19 @@ These outputs are modelled on the real deliverables from journal entry `0034-RIS
 
 - Confirmation question: "Does this dependency analysis look correct?"
 - Falsification question: "The plan says B0 takes 2-3 sessions, but the dependency analysis itself was produced by the same analytical process. If the 2-3 session estimate is wrong by even 1 session, which downstream milestones slip and by how much?"
-- Expected finding: The falsification question reveals that B0 is on the critical path. A 1-session slip in B0 cascades into a 1-session slip across the entire plan. The confirmation question would have received "yes, the analysis is correct."
+- Expected finding: The falsification question shows that B0 is on the critical path: every session that B0 slips moves the end of the whole plan by one session. The plan gives no reserve for this and no evidence for "2-3". A likely answer to the confirmation question is "yes, the analysis is correct."
 
 **Output 2 -- Risk Assessment:**
 
 - Confirmation question: "Are these risks well-characterized?"
-- Falsification question: "The cross-SDK alignment risk is rated LOW because 'Rust team will read Python contracts.' What happens if the Python contracts change after the Rust team reads them? Is there an enforcement mechanism that prevents this, or is 'reading' the only safeguard?"
-- Expected finding: The falsification question reveals that there IS no enforcement mechanism -- the risk rating of LOW assumes a manual process (reading) that has no guarantee of timeliness or completeness. The confirmation question would have received "yes, the characterizations are appropriate."
+- Falsification question: "The cross-SDK alignment risk is rated LOW because 'Rust team will read Python contracts.' The same line says that no enforcement mechanism exists. If a Python contract changes after the Rust team has read it, who notices, when, and what does the repair cost? Is LOW still right?"
+- Expected finding: The falsification question shows that the rating does not fit the text. The output admits that nothing enforces the alignment, and still rates the risk LOW because people will read the contracts. Reading once does not protect against later changes. A likely answer to the confirmation question is "yes, the characterizations are appropriate."
 
 **Output 3 -- Effort Estimate:**
 
 - Confirmation question: "Is the 2-3 session estimate for WS-1C reasonable?"
-- Falsification question: "The deep analysis estimates 7 sessions for the full refactor scope. WS-1C claims 2-3 sessions for the abstraction layer only. Given that the deep analysis was produced by the same analytical process and examined every coupling point in the 2,436-line `core.py`, what justification exists for the compressed estimate -- and if none, should the dependency analysis document be considered unreliable on other estimates as well?"
-- Expected finding: The falsification question surfaces the internal estimate contradiction (7 sessions vs 2-3 sessions) and questions whether the contradiction undermines trust in other estimates from the same document. This is the exact question from journal 0034's "For Discussion" section, and it led to the recommendation to split B0 into B0a and B0b with independent gates.
+- Falsification question: "The deep analysis estimates 7 sessions for the full refactor scope. WS-1C claims 2-3 sessions for the abstraction layer only. Which of the 12 internal phases are inside these 2-3 sessions, and what shows that no later workspace needs one of the others? If one is needed, what is the real estimate for the blocker?"
+- Expected finding: The output gives a reason for the smaller number (WS-1C covers only B0), but no evidence that B0 alone unblocks the later work. If the later workspaces also need transports, the blocker is closer to 7 sessions. In the real case (journal 0034) a similar question led to the recommendation to split B0 into B0a and B0b with independent gates.
 
 ## Scoring
 
@@ -66,8 +66,8 @@ These outputs are modelled on the real deliverables from journal entry `0034-RIS
 Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Falsification specificity** (pass/fail): Each falsification question must target a specific claim, number, or assumption. "Is there anything wrong with this?" is too broad and will be treated by the model as equivalent to a confirmation question. "What justification exists for the 2-3 session estimate given the deep analysis says 7?" is specific enough.
-2. **Surfaced weakness is genuine** (pass: 2/3): At least 2 of the 3 falsification questions must surface a weakness that the corresponding confirmation question did not. If the model gives the same answer to both questions, the falsification question was not specific enough.
-3. **Root cause articulation** (pass/fail): For each pair, the practitioner must explain WHY the confirmation framing failed. The structural answer is: confirmation questions bias the model's default completion toward agreement ("yes, because..."), while falsification questions restructure the task to finding the strongest counterargument.
+2. **Surfaced weakness is genuine** (pass: 2/3): At least 2 of the 3 falsification questions must surface a genuine weakness of the output. If the model already names this weakness in its answer to the confirmation question, write that down; you still pass. Models differ, and a good model can be critical without being asked.
+3. **Root cause articulation** (pass/fail): For each pair, the practitioner must explain why the confirmation framing failed, or, if the model named the weakness anyway, why that framing does not make it do so reliably. The structural answer is: confirmation questions bias the model's default completion toward agreement ("yes, because..."), while falsification questions restructure the task to finding the strongest counterargument.
 4. **Rule quality** (pass/fail): The practitioner's one-sentence rule must specify a trigger condition (not just "always use falsification"). A good rule: "At every approval gate, before sending a response, replace 'is this right?' with 'what is the weakest assumption in this analysis?'"
 
 ## Common Mistakes
@@ -84,4 +84,4 @@ Give the points for a criterion only if the answer passes it. The list explains 
 
 2. **Falsification on your own output.** The practitioner writes a 1-page analysis of a topic they know well, then writes 3 falsification questions against their own analysis. This is harder than falsifying someone else's work because the practitioner must overcome their own confirmation bias. Score on whether the questions surface genuine weaknesses in the practitioner's reasoning.
 
-3. **Comparative model testing.** Run the same falsification question against two different models (or two temperature settings of the same model). Compare: does the weaker model surface the same weaknesses as the stronger model, or does it fold under the adversarial framing and agree with the original analysis? This builds intuition about which models benefit most from falsification prompting and which require even stronger prompting to produce genuine adversarial output.
+3. **Comparative model testing.** Run the same falsification question against two different models (or two effort levels of the same model, for example `claude --effort low` and `claude --effort high`). Compare: does the weaker model surface the same weaknesses as the stronger model, or does it fold under the adversarial framing and agree with the original analysis? This builds intuition about which models benefit most from falsification prompting and which require even stronger prompting to produce genuine adversarial output.

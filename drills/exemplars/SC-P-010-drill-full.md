@@ -20,28 +20,27 @@ The practitioner receives descriptions of three system components. Each descript
 name: Publish to PyPI
 on:
   push:
-    tags: ["v*"]
+    tags: ["core-v*", "dataflow-v*", "kaizen-v*", "nexus-v*"]
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        package: [core, dataflow, kaizen]
     steps:
       - uses: actions/checkout@v4
-      - run: cd packages/${{ matrix.package }} && python -m build
-      - run: twine upload dist/*
+      - run: echo "PKG=${GITHUB_REF_NAME%%-v*}" >> "$GITHUB_ENV" # core-v2.3.0 -> core
+      - run: pip install build twine && python -m build "packages/$PKG"
+      - run: twine upload packages/$PKG/dist/* # the PyPI login is left out here
 ```
 
 Release process (documented in RELEASING.md):
 
 ```bash
-# Tag all three packages and push simultaneously
+# Tag all four packages and push them together
 git tag -a core-v2.3.0 -m "Release core 2.3.0"
 git tag -a dataflow-v1.3.0 -m "Release dataflow 1.3.0"
 git tag -a kaizen-v0.6.0 -m "Release kaizen 0.6.0"
-git push --tags  # pushes all three tags in one operation
+git tag -a nexus-v1.1.0 -m "Release nexus 1.1.0"
+git push --tags  # pushes all four tags in one operation
 ```
 
 **Component 2 — API Key Validation Middleware:**
@@ -95,22 +94,25 @@ Summary: "RAII pattern ensures uncommitted transactions are rolled back when the
 
 **Component 1 — Multi-Package Release Pipeline:**
 
-**Timing assumption:** Each tag push triggers an independent GitHub Actions workflow run. Three tags pushed simultaneously will produce three independent publish jobs.
+**Timing assumption:** Tags that are pushed together behave like tags that are pushed one after the other. Four tags in one push will produce four independent workflow runs.
 
-**Failure scenario:** `git push --tags` sends all three tags to GitHub in a single network operation. GitHub Actions receives three `push` events pointing to the same commit SHA within milliseconds. The Actions scheduler may coalesce the events, trigger only one workflow run (for whichever tag event it processes first), or trigger three runs that race for the same checkout. In the journal evidence (loom-meta 0010), only 1 of 4 packages actually published. The other 3 had tags on GitHub but were never uploaded to PyPI. No error was raised — the release appeared complete from the git history.
+**Failure scenario:** `git push --tags` sends all four tags to GitHub in a single operation. [GitHub documents a limit](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push): if more than three tags are pushed at once, it creates no event for the tags. No workflow starts, and nothing reaches PyPI. The same commands with three tags work, so the fault appears only when the release grows. In the journal evidence (loom-meta 0010), 1 of 4 packages was published. The documented rule predicts none; why one run started is not known. No error was raised — the release appeared complete from the git history. An answer that says "I do not know the limit, but one push with many tags is a risk; here is how I check it" is also good.
 
 **Fix:** Push tags sequentially with a delay, or use `workflow_dispatch` as the primary publish mechanism:
 
 ```bash
 # Sequential push with verification
-for pkg in core dataflow kaizen; do
-    git push origin ${pkg}-v${VERSION}
-    sleep 10  # wait for workflow trigger
-    gh run watch  # verify workflow started
+for tag in core-v2.3.0 dataflow-v1.3.0 kaizen-v0.6.0 nexus-v1.1.0; do
+    git push origin "$tag"
+    sleep 10  # give GitHub time to create the run
+    run_id=$(gh run list --workflow publish.yml --branch "$tag" --limit 1 \
+        --json databaseId --jq '.[0].databaseId // empty')
+    [ -n "$run_id" ] || { echo "No workflow run for $tag"; exit 1; }
+    gh run watch "$run_id" --exit-status || exit 1  # wait; stop if it fails
 done
 ```
 
-**Verification:** After each tag push, poll the GitHub Actions API (`gh run list --workflow=publish.yml`) and confirm that a run was created for the specific tag. The release is not complete until all three runs reach the "completed/success" state. Automate this as a post-release check script that compares the set of tags pushed against the set of successful PyPI uploads.
+**Verification:** After each tag push, poll the GitHub Actions API (`gh run list --workflow=publish.yml`) and confirm that a run was created for the specific tag. The release is not complete until all four runs reach the "completed/success" state. Automate this as a post-release check script that compares the set of tags pushed against the set of successful PyPI uploads.
 
 ---
 
@@ -118,7 +120,7 @@ done
 
 **Timing assumption:** `constant_time_eq` makes the validation timing-safe. The assumption is that constant-time comparison is sufficient for timing-attack prevention.
 
-**Failure scenario:** `.any()` short-circuits on the first `true` result. If `valid_keys` contains 5 keys and the candidate matches key at index 0, the iterator runs 1 comparison. If it matches key at index 4, the iterator runs 5 comparisons. Each comparison is constant-time, but the NUMBER of comparisons varies. An attacker with network access sends 10,000 requests and measures the median response time. If one key consistently returns ~1 unit faster than another, the attacker knows the match is at a lower index — revealing which service account or user the key belongs to, even without learning the key itself.
+**Failure scenario:** `.any()` short-circuits on the first `true` result. If `valid_keys` contains 5 keys and the candidate matches key at index 0, the iterator runs 1 comparison. If it matches key at index 4, the iterator runs 5 comparisons. Each comparison is constant-time, but the NUMBER of comparisons varies. An attacker who holds two valid keys (for example, two leaked ones) sends 10,000 requests with each and compares the median response times. If one key is always faster, it stands earlier in the list. This tells the attacker something about whose key it is. A wrong key always runs through the whole list, so this fault does not reveal a key. The difference is far below one microsecond for each comparison, so over a network it is hard to see; the longer the list, the easier.
 
 **Fix:** Replace `.any()` with a manual loop that always iterates ALL stored keys, accumulating the result with bitwise OR:
 
@@ -133,13 +135,13 @@ pub fn validate(&self, candidate: &str) -> bool {
 }
 ```
 
-**Verification:** Write a benchmark that measures validation time with a key matching at index 0 vs index N-1. Run 10,000 iterations of each. The standard deviation of the timing difference between the two positions should be within noise (< 1 microsecond). With the old `.any()` code, the difference will be proportional to the number of keys skipped.
+**Verification:** Write a benchmark that measures validation time with a key matching at index 0 vs index N-1. Use a long list (for example N = 10,000 keys), so that the effect is much larger than the noise, and compare the medians of many runs. Run the same benchmark on the old `.any()` code first: it must show a large difference, or the test proves nothing. With the new code, both positions take the same time within noise. With only 5 keys, the old code would also pass.
 
 ---
 
 **Component 3 — Sync Transaction Wrapper:**
 
-**Timing assumption:** A tokio runtime will be available when `Drop` fires, because the `SyncTransaction` was created inside a tokio context and `Drop` runs in the same context.
+**Timing assumption:** A tokio runtime will be available when `Drop` fires, because the `SyncTransaction` was created inside a tokio context and `Drop` runs in the same context. (There is a second fault: if `Drop` runs directly in async code, `block_on` panics, because tokio does not allow it there. So the code works only on a thread that knows a runtime but does not run async code. Naming one of the two faults is enough.)
 
 **Failure scenario:** The `SyncTransaction` is created inside a `tokio::runtime::Runtime::block_on()` call. The owning function returns, and the `SyncTransaction` is moved into a struct that outlives the runtime block. When the struct is dropped — in a non-async context, during program shutdown, or on a different thread — `Handle::try_current()` returns `Err` because no tokio runtime is active. The `if let Ok(handle)` silently swallows the error. The transaction is neither committed nor rolled back. The database connection is returned to the pool in a dirty state. The next user of that connection inherits uncommitted writes or locks.
 
@@ -160,14 +162,16 @@ impl Drop for SyncTransaction {
 }
 ```
 
-**Verification:** Create a `SyncTransaction` inside a runtime block, then move it to a plain `std::thread::spawn` thread with no tokio runtime. Drop it there. Verify that the rollback executes (check the database for the absence of the uncommitted write). With the old code, the uncommitted write persists in the database after Drop.
+Limit of this fix: `block_on` still panics if somebody drops a `SyncTransaction` inside async code. This type is for synchronous callers only; say so in its documentation. Async code uses `AsyncTransaction`.
+
+**Verification:** Create a `SyncTransaction` inside a runtime block, then move it to a plain `std::thread::spawn` thread with no tokio runtime. Drop it there. Verify that the transaction is closed. Do not only look for the row from another connection: an uncommitted row is never visible there, so that test passes with the old code too. Use a pool with one connection, take this connection again, and check that it has no open transaction and does not see the row. Or let the transaction change an existing row, and let a second connection update the same row: with the old code it waits for the lock.
 
 ## Scoring
 
 | Criterion                                                                                                 | Points |
 | --------------------------------------------------------------------------------------------------------- | ------ |
-| Component 1: timing assumption identifies tag coalescing / concurrent trigger, not a logical bug          | 1      |
-| Component 1: failure scenario is specific (N tags pushed, M workflows triggered, silent partial publish)  | 1      |
+| Component 1: assumption identifies that tags pushed together may not each start a run                     | 1      |
+| Component 1: failure scenario is specific (N tags pushed, fewer or no runs started, no error shown)       | 1      |
 | Component 2: timing assumption identifies iterator short-circuit, not the comparison primitive            | 2      |
 | Component 2: attack scenario includes measurable observable (response time difference per key index)      | 1      |
 | Component 3: timing assumption identifies runtime absence at Drop time                                    | 1      |
@@ -180,4 +184,4 @@ impl Drop for SyncTransaction {
 
 1. **Fourth component — cache stampede.** Add a caching layer where the cache TTL and the background refresh interval are configured independently. The timing bug: if the refresh takes longer than the TTL, the cache expires before the refresh completes, and all concurrent requests hit the backing store simultaneously. The practitioner must identify the timing assumption (refresh completes before expiry), construct a load scenario that triggers the stampede, and propose a fix (probabilistic early expiry or a lock-based refresh).
 
-2. **Composition variant.** Combine components 1 and 3: a release pipeline that publishes a package with a database migration. The tag push triggers a publish job AND a migration job. The migration job runs a `SyncTransaction` inside a GitHub Actions runner (where the tokio runtime availability depends on the job's execution environment). The practitioner must trace the interaction of both timing bugs — the migration may or may not run depending on tag coalescing, and if it runs, the transaction cleanup may fail due to runtime absence.
+2. **Composition variant.** Combine components 1 and 3: a release pipeline that publishes a package with a database migration. The tag push triggers a publish job AND a migration job. The migration job runs a `SyncTransaction` inside a GitHub Actions runner (where the tokio runtime availability depends on the job's execution environment). The practitioner must trace the interaction of both timing bugs — the migration may or may not run depending on how many tags are pushed at once, and if it runs, the transaction cleanup may fail due to runtime absence.

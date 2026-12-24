@@ -11,12 +11,12 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives two module directories from the same package tree and an extract from the governing spec that defines their integration contract.
+The practitioner receives two module directories from the same package tree and an extract from the governing spec that defines their integration contract. The code is not supplied: this is a paper exercise. The descriptions below name every class, function, field and import that matters. If a name is not listed, a search for it finds nothing.
 
 **Module A: `trust/pact/`** (governance engine, 4 files):
 
-1. `engine.py` (280 lines) -- GovernanceEngine with create_envelope, grant_clearance, compute_address, activate_bypass. Each method emits a `PactAuditAnchor` to the engine's internal audit trail.
-2. `models.py` (190 lines) -- Envelope, Clearance, Address, Bypass dataclasses. Each carries a `pact_audit_id: str` field.
+1. `engine.py` (280 lines) -- GovernanceEngine with create_envelope, grant_clearance, compute_address, activate_bypass. Each method emits a `PactAuditAnchor` to the engine's internal audit trail. Imports from `trust/pact/models.py` only.
+2. `models.py` (190 lines) -- Envelope, Clearance, Address, Bypass dataclasses. Each carries a `pact_audit_id: str` field. Also defines `PactAuditAnchor`. No imports from `trust/chain.py`.
 3. `bridges.py` (150 lines) -- BridgeManager with establish_bridge, approve_bridge, dissolve_bridge. Uses the role graph from `engine.py` but never imports from `trust/chain.py`.
 4. `__init__.py` (20 lines) -- exports GovernanceEngine, BridgeManager.
 
@@ -90,7 +90,7 @@ Per-module unit tests cannot catch any of these gaps. Both modules can have 100%
 
 **Step 5 — Summary:**
 
-0 of 6 normative requirements from PACT (spec) S5.7 are implemented. The modules are structurally adjacent (same `trust/` package tree, complementary spec domains, parallel audit trail classes) but functionally isolated (zero cross-module imports, independent ID namespaces, no shared state). The 1,139+ unit tests across both modules would all pass while every integration requirement is violated.
+0 of 6 normative requirements from PACT (spec) S5.7 are implemented. The modules are structurally adjacent (same `trust/` package tree, complementary spec domains, parallel audit trail classes) but functionally isolated (zero cross-module imports, independent ID namespaces, no shared state). All unit tests of both modules can pass while every integration requirement is violated. (In the real case, the PACT module alone had 1,139 tests.)
 
 ## Scoring
 

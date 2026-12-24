@@ -27,7 +27,7 @@ A working paper titled _"Digital Apprenticeship: How AI Pair Programming Restruc
 >
 > **MAJOR:** The survey instrument conflates self-reported productivity with actual productivity. Developers who report higher productivity with AI tools may simply be less aware of errors that AI introduced. Without objective code quality metrics (defect rates, code review rejection rates, production incident rates), the productivity claim is unverifiable.
 >
-> **MAJOR:** The "structured AI apprenticeship" recommendation in Section 5 is presented as derived from the findings, but it is actually a normative proposal with no empirical basis. None of the 12 interviewed companies had implemented anything resembling the proposed rotation scheme. The recommendation should be clearly labeled as speculative.
+> **MAJOR:** The "structured AI apprenticeship" recommendation in Section 5 is presented as derived from the findings, but it is actually a normative proposal with no empirical basis. None of the 4 companies had implemented anything resembling the proposed rotation scheme. The recommendation should be clearly labeled as speculative.
 >
 > **Strength:** The cognitive-shift framing (production to evaluation) is genuinely insightful and well-articulated. The interviews contain rich qualitative evidence for this shift. If the paper focused on documenting the cognitive restructuring and dropped the causal trajectory claim, it would be a strong qualitative contribution.
 
@@ -63,6 +63,7 @@ A working paper titled _"Digital Apprenticeship: How AI Pair Programming Restruc
    - **Converged-works:** All three reviewers accept this claim (explicitly or implicitly)
    - **Converged-fails:** All three reviewers reject this claim
    - **Contested:** Reviewers disagree (some accept, some reject)
+   - **Single point:** Only one reviewer speaks about it. Add these points as extra rows. They go in neither list of Task 2
 
    For each classification, cite the specific evidence from each review.
 
@@ -78,27 +79,28 @@ A working paper titled _"Digital Apprenticeship: How AI Pair Programming Restruc
 
 **1. Convergence classification:**
 
-| Claim                                                  | Review A                                                           | Review B                                                                            | Review C                                                                                | Classification                              |
-| ------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
-| **Cognitive shift (production to evaluation)**         | "genuinely insightful and well-articulated" — accepts              | "the paper's strongest observation" — accepts                                       | "the core insight is powerful and generalizable" — accepts                              | **Converged-works**                         |
-| **Competence debt trajectory (2-3 year timeline)**     | FATAL: "asserted without evidence, no longitudinal data" — rejects | FATAL: "wrong unit of analysis, treats expertise as individual attribute" — rejects | FATAL: "no formal model, claims are structural but unformalised" — rejects              | **Converged-fails**                         |
-| **Apprenticeship recommendation (rotation scheme)**    | MAJOR: "normative proposal with no empirical basis" — rejects      | MAJOR: "ignores deliberate practice, practice quality not quantity" — rejects       | MAJOR: "called optimal without optimization" — rejects                                  | **Converged-fails**                         |
-| **AI pair programming as monolithic**                  | Not addressed                                                      | Not addressed                                                                       | MAJOR: "different AI capability levels have different expertise implications" — rejects | **Contested** (only one reviewer raises it) |
-| **Engagement with organizational learning literature** | Not addressed                                                      | FATAL: "competence debt is a relabeling of competency trap" — rejects               | Not addressed                                                                           | **Contested** (only one reviewer raises it) |
+| Claim                                                  | Review A                                                      | Review B                                                                         | Review C                                                         | Classification                   |
+| ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------- |
+| **Cognitive shift (production to evaluation)**         | "genuinely insightful and well-articulated" — accepts         | "the paper's strongest observation" — accepts                                    | "The core insight ... is powerful and generalizable" — accepts   | **Converged-works**              |
+| **Competence debt trajectory (2-3 year timeline)**     | FATAL: "asserted without evidence" — rejects                  | FATAL: "The unit of analysis is wrong" — rejects                                 | FATAL: "The paper has no formal model" — rejects                 | **Converged-fails**              |
+| **Apprenticeship recommendation (rotation scheme)**    | MAJOR: "normative proposal with no empirical basis" — rejects | MAJOR: "ignores the deliberate practice literature" — rejects                    | MAJOR: "no optimization is performed" — rejects                  | **Converged-fails**              |
+| **AI pair programming as monolithic**                  | Not addressed                                                 | Not addressed                                                                    | MAJOR: different AI tools affect expertise differently — rejects | **Single point** (only Review C) |
+| **Engagement with organizational learning literature** | Not addressed                                                 | Introduction: "a relabeling of the well-established 'competency trap'" — rejects | Not addressed                                                    | **Single point** (only Review B) |
 
 **2. Convergent strengths and convergent failures:**
 
 **Convergent strengths (all three reviewers accept):**
 
 - The cognitive-shift observation: AI pair programming shifts cognitive demands from code production to code evaluation
-- The qualitative interview evidence for this shift is rich and well-articulated
-- The insight is generalizable beyond software engineering (Review C notes writing, diagnosis, trading)
+
+This is the only one. Two other strengths have one supporter each, so they are useful but not convergent: the rich interview evidence (Review A) and the use beyond software engineering (Review C).
 
 **Convergent failures (all three reviewers reject):**
 
 - The competence debt trajectory (2-3 year timeline) has no evidentiary, theoretical, or formal support
 - The apprenticeship recommendation is normative, unvalidated, and called "optimal" without optimization
-- The paper makes structural claims (trajectory, threshold, optimality) without the formal or empirical apparatus to support them
+
+Reviews A and C share one more point: the paper makes structural claims (trajectory, threshold, optimality) without data or a formal model. Review B does not say this, so it is a strong signal, but not convergent.
 
 **3. Minimal publishable model:**
 
@@ -109,10 +111,10 @@ The minimal model is NOT the original paper minus sections. It is a different pa
 **Claims:**
 
 - AI pair programming shifts the primary cognitive demand on developers from code production to code evaluation
-- This shift is documented through 12 semi-structured interviews with engineering managers and corroborated by survey data on self-reported task allocation changes
+- This shift is documented through 12 semi-structured interviews with engineering managers. The survey is only background: it asks about productivity, not about how developers divide their work
 - The shift has organizational implications: teams must develop new evaluation capabilities to match their increased production capacity
 
-**Evidence:** The existing interviews and survey, reframed as evidence for the cognitive shift (which all reviewers accept) rather than as evidence for a causal trajectory (which all reviewers reject).
+**Evidence:** The existing interviews, reframed as evidence for the cognitive shift (which all reviewers accept) rather than for a causal trajectory (which all reviewers reject). They show what managers perceive, and the paper must say so.
 
 **Explicitly does NOT claim:**
 
@@ -120,14 +122,14 @@ The minimal model is NOT the original paper minus sections. It is a different pa
 - Does not claim to have identified the optimal organizational response (the apprenticeship section is removed or reframed as a discussion of open questions)
 - Does not claim the shift is harmful — only that it changes what organizations need from developers
 
-This model preserves all convergent strengths and eliminates all convergent failures. It is a smaller contribution (a qualitative documentation of a cognitive shift, not a theory of competence debt), but it is a publishable contribution that no reviewer attacked.
+This model preserves the convergent strength and eliminates all convergent failures. It is a smaller contribution (a qualitative documentation of a cognitive shift, not a theory of competence debt), but its central claim is one that all three reviewers accept. Single objections remain, for example the unit of analysis (Review B) and the missing mechanism (Review C).
 
 **4. Viable revision paths:**
 
 **Path 1: Qualitative contribution (minimal model as described above).**
 
 - Changes: Drop competence debt trajectory and apprenticeship recommendation. Reframe as a qualitative investigation of how AI tools restructure expertise demands. Add engagement with competency trap literature (Levitt & March) as Review B demands, but as context, not as the contribution.
-- Stays: Interviews, cognitive shift framing, survey data on task allocation.
+- Stays: Interviews, cognitive shift framing. The survey stays only as background.
 - Risk: The paper becomes "smaller" — it documents a phenomenon without explaining its consequences. Some ISR reviewers may find this insufficient for a top venue.
 
 **Path 2: Formalized mechanism paper.**
@@ -150,9 +152,9 @@ This model preserves all convergent strengths and eliminates all convergent fail
 
 - The competence debt trajectory is removed entirely, resolving the converged-fail on evidentiary support
 - The apprenticeship recommendation is removed or reframed as an open research question, resolving the converged-fail on overclaiming
-- The structural claims (trajectory, threshold, optimality) are replaced with descriptive claims (the shift exists, it changes organizational demands), which match the available evidence
+- Beyond the convergent failures (Reviews A and C): the structural claims (trajectory, threshold, optimality) are replaced with descriptive claims (the shift exists, it changes organizational demands), which match the available evidence
 
-**Why this path preserves convergent strengths:**
+**Why this path preserves the convergent strength (first point) and two single-reviewer strengths:**
 
 - The cognitive shift insight — the one thing all three reviewers agreed was genuine — becomes the paper's entire contribution
 - The interview evidence, which Review A praised as "rich," becomes central rather than supporting

@@ -56,7 +56,7 @@ Score on the number of architecture-vs-codebase discrepancies found (target: all
 
 ## Common failure mode
 
-The practitioner reads the architecture document or brief, trusts its description of the codebase, and starts implementing. Mid-implementation, they discover that File X is labeled "needs rewrite" but is actually solid, or that File Y is labeled "complete" but has a critical version mismatch. Each discovery forces a context switch, a re-plan, and often a revert. The kaizen-kz entry (0014) shows the corrective: a 21-file pre-implementation audit that took one session but saved multiple sessions of mid-implementation re-derivation.
+The practitioner reads the architecture document or brief, trusts its description of the codebase, and starts implementing. Mid-implementation, they discover that File X is labeled "needs rewrite" but is actually solid, or that File Y is labeled "complete" but has a critical version mismatch. Each discovery forces a context switch, a re-plan, and often a revert. The kaizen-cli-rs entry (0014) shows the corrective: a 21-file pre-implementation audit that took one session but saved multiple sessions of mid-implementation re-derivation.
 
 ## Related atoms
 

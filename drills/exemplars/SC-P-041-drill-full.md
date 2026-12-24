@@ -26,6 +26,8 @@ The rubric has 6 dimensions:
 | Ethical consideration     | 10%    | Did the student flag fairness concerns (protected attributes, proxy variables)?      |
 | Communication clarity     | 15%    | Did the student's reasoning flow logically in the deliberation log?                  |
 
+Each dimension is scored from 1 to 5. Level 1 is developing, 3 is proficient, 5 is distinguished; 2 and 4 lie between them. The weighted total is out of 100 (weight x score / 5), so it is always a whole number. Grades are 5 points wide (for example, B+ is 70-74 and A- is 75-79). Students saw this rubric before they started.
+
 Professor Lee has 80 logs to grade, a teaching assistant with some ML background, and 5 working days to release final grades. The practitioner must design and run all four phases of the instructor assessment workflow.
 
 ## Task
@@ -44,15 +46,17 @@ Professor Lee has 80 logs to grade, a teaching assistant with some ML background
 
 **Sample selection:** 5 logs selected for range coverage — not random. The TA pre-screens the full set by log length and query count (crude proxies for engagement level) and selects: 1 log from the shortest quartile, 1 from the longest quartile, and 3 from the middle two quartiles. The goal is to ensure the calibration sample spans the performance range so anchors are not biased toward the center.
 
-**Second-rater protocol:** Professor Lee scores all 5 logs independently against the rubric. The TA scores the same 5 logs independently. They do not discuss scores until both have completed all 5. They then compare scores dimension by dimension. For each of the 30 score pairs (5 logs x 6 dimensions), they record whether the scores agree within 1 level on a 5-level scale.
+**Second-rater protocol:** Professor Lee scores all 5 logs independently against the rubric. The TA scores the same 5 logs independently. They do not discuss scores until both have completed all 5. They then compare scores dimension by dimension. For each of the 30 score pairs (5 logs x 6 dimensions), they record whether the two scores are the same.
 
-**Agreement calculation:** The COE spec's Gate 1 criterion is "Inter-rater agreement > 0.7," with no statistic named. This drill chooses percent agreement within one level, a lenient measure: inter-rater agreement = (number of score pairs within 1 level) / (total score pairs). With 30 pairs, agreement > 0.7 means at least 22 of 30 pairs are within 1 level (21 of 30 is exactly 0.7, which does not pass).
+**Agreement calculation:** The COE spec's Gate 1 criterion is "Inter-rater agreement > 0.7," with no statistic named. This drill chooses exact agreement: inter-rater agreement = (number of identical score pairs) / (total score pairs). With 30 pairs, agreement > 0.7 means at least 22 of 30 pairs are identical (21 of 30 is exactly 0.7, which does not pass). In addition, no pair may differ by more than one level.
+
+Do not use "agreement within one level" with this threshold. Two raters who choose 2, 3, or 4 at random are within one level in 7 of 9 cases (78%), so they pass a 0.7 gate without reading the logs. Weighted kappa corrects for chance and is a good alternative, but with 30 pairs from 5 logs it is imprecise.
 
 **Calibration anchor production:** For each dimension, the raters select one log that both rated at each performance level (developing, proficient, distinguished) and write a 2-3 sentence anchor note explaining why that log exemplifies that level on that dimension. This produces up to 18 anchors (6 dimensions x 3 levels). Dimensions where no log clearly exemplifies a level are flagged as "anchor gap — dimension descriptor may be ambiguous."
 
-**Gate 1 criterion:** Within-one-level agreement > 0.7 (at least 22 of 30 pairs).
+**Gate 1 criterion:** Exact agreement > 0.7 (at least 22 of 30 pairs), and no pair more than one level apart.
 
-**Failure path:** If agreement < 0.7, the raters examine the disagreement pattern. If disagreements cluster on specific dimensions (e.g., ethical consideration accounts for 6 of 9 disagreements), those dimensions' descriptors are revised for specificity — "behavioral, not comparative" per the rubric-builder agent's standard. The raters then re-score the 5 sample logs on the revised dimensions only. If agreement still falls short after one revision cycle, Professor Lee escalates: the dimension is either simplified (merge two ambiguous levels into one) or split (one vague dimension becomes two precise ones). The workflow does not proceed to Phase 2 until agreement > 0.7.
+**Failure path:** If the criterion is not met, the raters examine the disagreement pattern. If disagreements cluster on specific dimensions (e.g., ethical consideration accounts for 6 of 9 disagreements), they write clearer anchor notes for those dimensions — "behavioral, not comparative" per the rubric-builder agent's standard. The published rubric itself does not change: students worked toward it. The raters then score 5 NEW logs on these dimensions, because a second score on logs that they have just discussed is not independent. If agreement still falls short, humans score this dimension for all 80 logs, and the unclear descriptor is rewritten for the next semester. AI scoring of a dimension does not start before the dimension passes.
 
 ---
 
@@ -69,15 +73,15 @@ The agent processes all 80 logs. Output per student: a 6-dimension score vector 
 
 **Flagging rules — three flag types:**
 
-| Flag Type  | Trigger                                                                                                                                                              | Example                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Outlier    | Any student with 3+ dimensions scored at the extreme (all Distinguished or all Developing) while the cohort mean is center                                           | Student scores 5/5/5/5/5/5 when cohort mean is 3.2             |
-| Borderline | Any dimension score within 0.5 of a grade boundary (e.g., between B+ and A-)                                                                                         | Student's weighted total is 74.5 when the B+/A- boundary is 75 |
-| Anomaly    | Log length < 500 words OR > 10,000 words; OR log shows no redirections across the full session; OR high textual similarity (>0.85 cosine) with another student's log | Two logs share near-identical questioning sequences            |
+| Flag Type  | Trigger                                                                                                                                                              | Example                                                      |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Outlier    | Any student with 3 or more dimensions at the same extreme (level 5 or level 1) while the cohort mean is in the center                                                | Student scores 5/5/5/5/5/5 when cohort mean is 3.2           |
+| Borderline | Weighted total is 1 point below a grade boundary                                                                                                                     | Student's weighted total is 74 when the B+/A- boundary is 75 |
+| Anomaly    | Log length < 500 words OR > 10,000 words; OR log shows no redirections across the full session; OR high textual similarity (>0.85 cosine) with another student's log | Two logs share near-identical questioning sequences          |
 
-**Gate 2 criterion:** Score distribution is plausible — defined as: (a) no single dimension has > 50% of students at one level (if 45 of 80 students score Distinguished on communication clarity, something is wrong with the scoring prompt or the calibration anchor), (b) the overall grade distribution does not have > 30% at any single grade (a bimodal distribution with 35% A and 35% D is plausible but requires explicit review), (c) the flagged-cases list contains at least 5% and at most 25% of the class.
+**Gate 2 criterion:** Score distribution is plausible — defined as: (a) no single dimension has > 50% of students at one level (if 45 of 80 students get level 5 on communication clarity, check the scoring prompt and the calibration anchor), (b) no single grade has > 30% of the students, (c) the flagged-cases list contains at least 5% and at most 35% of the class. A failed check is a reason to look, not proof of an error: a strong class can earn many high grades. Professor Lee looks at the logs behind the number and records the decision.
 
-**Failure path:** If the distribution fails any check, Professor Lee examines the offending dimension or grade cluster. The most common fix is recalibrating: the anchor for that dimension was too lenient or too strict. The scoring agent is re-run on a 10-log sample with a revised anchor. If the revised scores shift the distribution into plausible range, the full re-score proceeds. If not, the rubric dimension itself is reviewed (back to Phase 1 for that dimension only — the workflow loops, it does not skip).
+**Failure path:** If the distribution fails any check, Professor Lee examines the offending dimension or grade cluster. The most common fix is recalibrating: the anchor for that dimension was too lenient or too strict. The scoring agent is re-run on a 10-log sample with a revised anchor. If the revised scores match Professor Lee's own scores for these 10 logs, the full re-score proceeds. The target is agreement with a human reading, not a nicer distribution. If not, the rubric dimension itself is reviewed (back to Phase 1 for that dimension only — the workflow loops, it does not skip).
 
 ---
 
@@ -85,9 +89,9 @@ The agent processes all 80 logs. Output per student: a 6-dimension score vector 
 
 **Review protocol:** Professor Lee personally reviews:
 
-- All flagged cases (estimated 8 based on flagging rules: ~3 outliers, ~3 borderline, ~2 anomaly-flagged)
-- A random sample of 8 unflagged cases (10% of the remaining 72)
-- Total review: 16 cases, approximately 2-3 hours of instructor time
+- All flagged cases (estimated 20: ~15 borderline, because one whole number in five lies 1 point below a boundary; ~3 outliers; ~2 anomaly-flagged)
+- A random sample of 8 unflagged cases (13% of the remaining 60)
+- Total review: 28 cases. At 10-15 minutes per log this is 5-7 hours of instructor time
 
 For each reviewed case, Professor Lee:
 
@@ -106,7 +110,7 @@ For each reviewed case, Professor Lee:
 
 **Review stance** (per pedagogical-reviewer agent): Professor Lee approaches each case assuming the AI score has room for improvement. The default is "what did the AI miss?" not "does this look about right?" Critical issues (score is wrong) are distinguished from Major issues (evidence is weak) and Minor issues (score is right but explanation could be clearer). Only Critical and Major dispositions change the score.
 
-**Gate 3 criterion:** All flags adjudicated — every flagged case has a disposition (confirm, adjust, or override) with a written review note. No flag may remain unresolved. Additionally, the random sample must not reveal a systematic error: if 3+ of 8 unflagged cases require Override disposition, the AI scoring is unreliable and the full cohort must be re-reviewed (either by expanding the sample to 30% or by re-running Phase 2 with revised calibration).
+**Gate 3 criterion:** All flags adjudicated — every flagged case has a disposition (confirm, adjust, or override) with a written review note. No flag may remain unresolved. Additionally, the random sample must not reveal a systematic error: if 3+ of 8 unflagged cases require Override disposition, the AI scoring is unreliable. No grade is released before Phase 2 has been run again with revised calibration and a new random sample has passed.
 
 ---
 
@@ -114,35 +118,35 @@ For each reviewed case, Professor Lee:
 
 **Distributional checks:**
 
-| Check                         | What It Reveals                                                                          | Action If Triggered                                                                                        |
-| ----------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Per-dimension mean and spread | Whether any dimension is systematically too lenient or too strict                        | If one dimension's mean is > 1 level above/below the rubric midpoint, review the anchor for that dimension |
-| Grade boundary clustering     | Whether an unusual number of students sit exactly at grade boundaries                    | If > 10 students are within 0.5 points of a boundary, review those cases individually                      |
-| Cross-dimension correlation   | Whether two dimensions are scoring identically (suggesting the rubric has overlap)       | If correlation > 0.9 between two dimensions, consider whether they are truly independent                   |
-| Cohort comparison             | Whether this cohort's distribution differs radically from prior offerings (if available) | First offering — no comparison available; note as baseline for future cohorts                              |
-| Dimension discrimination      | Whether a dimension fails to discriminate (e.g., 90% of students at the same level)      | If a dimension has < 3 levels populated, flag the dimension for rubric revision next semester              |
+| Check                         | What It Reveals                                                                          | Action If Triggered                                                                                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Per-dimension mean and spread | Whether any dimension is systematically too lenient or too strict                        | If one dimension's mean is > 1 level above/below the rubric midpoint, review the anchor for that dimension                                                  |
+| Grade boundary clustering     | Whether an unusual number of students sit exactly at grade boundaries                    | About 16 of 80 students (one in five) are expected 1 point below a boundary. If there are many more, check whether the boundaries or one dimension cause it |
+| Cross-dimension correlation   | Whether two dimensions are scoring identically (suggesting the rubric has overlap)       | If correlation > 0.9 between two dimensions, consider whether they are truly independent                                                                    |
+| Cohort comparison             | Whether this cohort's distribution differs radically from prior offerings (if available) | First offering — no comparison available; note as baseline for future cohorts                                                                               |
+| Dimension discrimination      | Whether a dimension fails to discriminate (e.g., 90% of students at the same level)      | If a dimension has < 3 levels populated, flag the dimension for rubric revision next semester                                                               |
 
-**Moderation adjustment protocol:** Moderation adjustments are warranted when a systematic effect is detected — not when individual scores seem "too high" or "too low." Adjustments apply to the dimension, not to individual students. Example: if the AI scoring agent consistently scored ethical consideration one level higher than Professor Lee's review sample, a -1 adjustment to all ethical consideration scores is justified and documented.
+**Moderation adjustment protocol:** Moderation adjustments are warranted when a systematic effect is detected — not when individual scores seem "too high" or "too low." Adjustments apply to the dimension, not to individual students. Example: the AI scoring agent scored ethical consideration one level too high in 7 of the 8 random logs. First choice: correct the anchor and score this dimension again for all 80 logs. A flat -1 for everybody is acceptable only if nearly every sampled log shows the same error. If only half of the sample is too high, a flat -1 would punish the other half.
 
-Every adjustment records: (a) which dimension, (b) the direction and magnitude, (c) the evidence for systematic effect (e.g., "Review phase found 5/8 flagged cases had ethical consideration overscored by 1 level; random sample confirmed 4/8 cases similarly overscored"), (d) the number of students affected.
+Every adjustment records: (a) which dimension, (b) the direction and magnitude, (c) the evidence for systematic effect (e.g., "ethical consideration was 1 level too high in 7 of 8 random logs"; flagged cases are not evidence about the whole class, because they were not chosen at random), (d) the number of students affected.
 
-**Release criteria:** Final grades are released when: (a) all moderation adjustments are documented with evidence, (b) the final distribution passes the same plausibility checks from Gate 2, (c) Professor Lee signs off on the moderation report, and (d) the full audit trail (calibration anchors, AI scores, review notes, moderation adjustments) is archived for potential student appeals. The audit trail is the defense if a student challenges their grade — every score decision is traceable from anchor to AI score to review note to moderation adjustment.
+**Release criteria:** Final grades are released when: (a) all moderation adjustments are documented with evidence, (b) every failed plausibility check from Gate 2 has a recorded explanation, (c) Professor Lee signs off on the moderation report, and (d) the full audit trail (calibration anchors, AI scores, review notes, moderation adjustments) is archived for potential student appeals. The audit trail is the defense if a student challenges their grade — every score decision is traceable from anchor to AI score to review note to moderation adjustment.
 
 ## Scoring
 
-| Criterion                                                                                               | Points  |
-| ------------------------------------------------------------------------------------------------------- | ------- |
-| Calibration phase defines sample selection criteria, second-rater protocol, and anchor production       | 2       |
-| AI Scoring phase specifies prompt structure with calibration injection, and defines 3 flag types        | 2       |
-| Review phase defines review protocol with case count, disposition categories, and written review notes  | 2       |
-| Moderation phase specifies distributional checks and documents adjustment rationale                     | 1       |
-| Gate 1 is specific (agreement > 0.7) and includes explicit failure path (recalibrate, not skip)         | 1       |
-| Gate 2 is specific (distribution plausibility criteria) and includes failure path (rescore, not ignore) | 1       |
-| Gate 3 requires all flags adjudicated and includes systematic-error detection in the random sample      | 1       |
-| Penalty: any phase with no evidence requirement (inputs/outputs/audit trail undefined)                  | -2 each |
-| Penalty: any gate that proceeds automatically without human judgment                                    | -2 each |
-| Penalty: Review and Moderation collapsed into a single phase                                            | -2      |
-| **Total (before penalties)**                                                                            | **10**  |
+| Criterion                                                                                                                                                 | Points  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Calibration phase defines sample selection criteria, second-rater protocol, and anchor production                                                         | 2       |
+| AI Scoring phase specifies prompt structure with calibration injection, and defines 3 flag types                                                          | 2       |
+| Review phase defines review protocol with case count, disposition categories, and written review notes                                                    | 2       |
+| Moderation phase specifies distributional checks and documents adjustment rationale                                                                       | 1       |
+| Gate 1 is specific (agreement > 0.7, with a named statistic that random raters would not pass) and includes explicit failure path (recalibrate, not skip) | 1       |
+| Gate 2 is specific (distribution plausibility criteria) and includes failure path (rescore, not ignore)                                                   | 1       |
+| Gate 3 requires all flags adjudicated and includes systematic-error detection in the random sample                                                        | 1       |
+| Penalty: any phase with no evidence requirement (inputs/outputs/audit trail undefined)                                                                    | -2 each |
+| Penalty: any gate that proceeds automatically without human judgment                                                                                      | -2 each |
+| Penalty: Review and Moderation collapsed into a single phase                                                                                              | -2      |
+| **Total (before penalties)**                                                                                                                              | **10**  |
 
 ## Extensions
 

@@ -25,6 +25,8 @@ File: `kaizen/agent.py` (180 lines). Accepts a `tools=` parameter in the constru
 2. Tool execution failures return `{"status": "ok", "result": None}` instead of raising
 3. `on_error` callback is defined in the signature but never invoked
 
+The bugs are known and still open. Three teams found them on their own and now use `BaseAgent` or `Delegate`.
+
 **Entry Point 3 — `Delegate` (high-level engine):**
 
 File: `kaizen/engines/delegate.py` (90 lines). Two-line agent creation: `agent = Delegate(name="analyst", instructions="...", tools=[...])`. Tools are correctly registered, errors propagate, conversation state is managed automatically. All tests pass. Superior to both BaseAgent and Agent in every dimension except discoverability.
@@ -63,13 +65,13 @@ File: `kaizen/engines/delegate.py` (90 lines). Two-line agent creation: `agent =
 
 **Step 3 — COC layer analysis:**
 
-| COC Layer                        | Contributes?       | Explanation                                                                                                                                                                                                                                                                |
-| -------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layer 1 — Intent                 | No                 | The intent (build agents) is clear and correct.                                                                                                                                                                                                                            |
-| Layer 2 — Context (CLAUDE.md)    | **YES — PRIMARY**  | CLAUDE.md routes developers to `Agent` as the default. This is the authoritative entry point for every session. A developer following CLAUDE.md's instruction will use the broken API and never encounter Delegate.                                                        |
-| Layer 3 — Guardrails (rules/)    | Yes — secondary    | `framework-first.md` says "Use Kaizen" but does not specify which Kaizen API. A rule that said "Use `Delegate` for agent creation; `Agent` is deprecated" would prevent the wrong choice.                                                                                  |
-| Layer 4 — Instructions (skills/) | Yes — secondary    | `agent-creation.md` documents only the broken `Agent` API. The skill actively teaches the wrong pattern.                                                                                                                                                                   |
-| Layer 5 — Learning (codify)      | Yes — root enabler | The codify phase after the `Agent` bugs were discovered never updated the COC artifacts. The bugs were filed and fixed in code, but the COC continued routing developers to the formerly-broken API. The learning layer's failure to update is why the inversion persists. |
+| COC Layer                             | Contributes?       | Explanation                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layer 1 — Intent                      | No                 | The intent (build agents) is clear and correct.                                                                                                                                                                                                                                                             |
+| Layer 2 — Context (CLAUDE.md, skills) | **YES — PRIMARY**  | CLAUDE.md routes developers to `Agent` as the default. This is the authoritative entry point for every session. A developer following CLAUDE.md's instruction will use the broken API and never encounter Delegate. The skill `agent-creation.md` belongs to the same layer and teaches the same wrong API. |
+| Layer 3 — Guardrails (rules/)         | Yes — secondary    | `framework-first.md` says "Use Kaizen" but does not specify which Kaizen API. A rule that said "Use `Delegate` for agent creation; `Agent` is deprecated" would prevent the wrong choice.                                                                                                                   |
+| Layer 4 — Instructions (workflow)     | No evidence        | The setup shows no workflow phase or gate. If one exists, it did not ask for a check of the documents.                                                                                                                                                                                                      |
+| Layer 5 — Learning (codify)           | Yes — root enabler | The `Agent` bugs are known, but no codify step updated the COC artifacts. The COC still routes developers to the broken API. The learning layer's failure to update is why the inversion persists.                                                                                                          |
 
 Primary responsibility: **Layer 2 (Context)** — because CLAUDE.md is the first document read by every session, and it currently routes to the broken API. Layer 5 (Learning) is the root enabler — the codify pass that should have updated Layer 2 never happened.
 
@@ -79,7 +81,7 @@ Three changes, in priority order:
 
 1. **`CLAUDE.md`** (Layer 2): In the quick-start section, change "Use `Agent` for AI agent work" to "Use `Delegate` for AI agent work — `from kaizen.engines import Delegate`. The `Agent` class is deprecated (silent tool-dropping bug, see issue #XX)." This corrects the authoritative routing.
 
-2. **`.claude/skills/agent-creation.md`** (Layer 4): Replace the `Agent` example with a `Delegate` example. Add a "Deprecated" warning for `Agent` with a link to the issue. This prevents the skill from teaching the wrong pattern.
+2. **`.claude/skills/agent-creation.md`** (Layer 2): Replace the `Agent` example with a `Delegate` example. Add a "Deprecated" warning for `Agent` with a link to the issue. This prevents the skill from teaching the wrong pattern.
 
 3. **`.claude/rules/framework-first.md`** (Layer 3): Add a specific directive: "For agent creation, use `kaizen.engines.Delegate`, NOT `kaizen.Agent`. The `Agent` class has known silent-failure bugs." This adds a guardrail that catches developers who skip the skill file.
 

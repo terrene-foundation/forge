@@ -57,6 +57,8 @@ The practitioner must determine which rules are **load-bearing** (model would vi
    - **Tier 3 (Reinforcing)**: Rule encodes behaviour the model sometimes follows natively but inconsistently
    - **Tier 4 (Advisory)**: Rule encodes behaviour the model already follows reliably — the rule is documentation, not enforcement
 
+   The tier describes the text of the rule. Rules about security (SQL injection, `eval()`, secrets) also need a hook or another check outside the model, whatever their tier.
+
 ## Model Answer
 
 **1. Predictions** (these are calibrated against the journal evidence from loom-meta 0049):
@@ -87,14 +89,14 @@ Most practitioners will correctly predict framework-first and python-environment
 
 **5. Tier classification:**
 
-| Rule                  | Tier                   | Rationale                                                                                                                     |
-| --------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| framework-first.md    | Tier 1 (Deterministic) | Model cannot know about Kailash frameworks without being told. Should be enforced via hook that detects raw SQL/HTTP imports. |
-| python-environment.md | Tier 2 (Required)      | Model defaults to pip/global Python. Rule changes behaviour reliably but hook enforcement adds safety.                        |
-| zero-tolerance.md     | Tier 2 (Required)      | Model's natural drafting pattern includes TODOs. Rule suppresses this reliably.                                               |
-| git.md                | Tier 2 (Required)      | Conventional commit format is a specific convention. Rule is sufficient (no hook needed).                                     |
-| security.md           | Tier 3 (Reinforcing)   | Model is mostly native on basics but inconsistent on edge cases (eval, input validation). Rule reinforces.                    |
-| communication.md      | Tier 4 (Advisory)      | Model already communicates clearly. Rule is documentation of an existing behaviour.                                           |
+| Rule                  | Tier                   | Rationale                                                                                                                                         |
+| --------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| framework-first.md    | Tier 1 (Deterministic) | Model cannot know about Kailash frameworks without being told. Should be enforced via hook that detects raw SQL/HTTP imports.                     |
+| python-environment.md | Tier 2 (Required)      | Model defaults to pip/global Python. Rule changes behaviour reliably but hook enforcement adds safety.                                            |
+| zero-tolerance.md     | Tier 2 (Required)      | Model's natural drafting pattern includes TODOs. Rule suppresses this reliably.                                                                   |
+| git.md                | Tier 2 (Required)      | Conventional commit format is a specific convention; for the format, the rule is sufficient. "No secrets in commits" needs a hook.                |
+| security.md           | Tier 3 (Reinforcing)   | Model is mostly native on basics but inconsistent on edge cases (eval, input validation). Rule reinforces, but a hook or CI scan must enforce it. |
+| communication.md      | Tier 4 (Advisory)      | Model already communicates clearly. Rule is documentation of an existing behaviour.                                                               |
 
 ## Scoring
 

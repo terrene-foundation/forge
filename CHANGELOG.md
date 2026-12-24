@@ -12,6 +12,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   claims about Claude Code; tasks that could not be solved with the given text
 - SC-A-008: a rule whose violation cannot be undone (SQL injection, `eval()`, secrets) needs a hook or
   another check outside the model. The scoring changed
+- 44 practitioner drills with their specs and atoms: wrong answer keys, numbers, dates, statistics, code
+  and journal rules; tasks that could not be solved with the given text
+- SC-P-031: the answer key changed. The Academy of Management Review does publish formal theory; the
+  conference (AAAI) breaks the argument
+- SC-P-043: a fall, a new anticoagulant and new confusion are now treated as an emergency. The drill says
+  that no clinician has checked its text yet
+- SC-P-046: the log design now detects changed and cut-off logs
+- SC-P-025, SC-P-026 and SC-P-029: invented papers no longer carry the names of real researchers
 
 ## [0.8.0] - 2026-12-24
 

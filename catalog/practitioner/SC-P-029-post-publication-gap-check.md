@@ -19,7 +19,7 @@ status: verified
 
 ## The move
 
-After the initial literature search is complete and the argument is drafted, run a focused gap check for recent publications (post-publication-year minus 3 to present). The gap check is narrower than the initial search: it targets the specific claims in your draft and asks "has anyone published something that supports, contradicts, or supersedes this claim since I last looked?" The gap check produces three categories: MUST CITE (empirical evidence or framework precedent that a reviewer will expect), SHOULD CITE (strengthens the argument), and DO NOT CITE (would reposition the paper in a way that dilutes the contribution).
+After the initial literature search is complete and the argument is drafted, run a focused gap check for recent publications (about the last 3 years). The gap check is narrower than the initial search: it targets the specific claims in your draft and asks "has anyone published something that supports, contradicts, or supersedes this claim since I last looked?" The gap check produces four categories: MUST CITE (empirical evidence or framework precedent that a reviewer will expect), SHOULD CITE (strengthens the argument), MAY CITE (relevant but not essential), and DO NOT CITE (would reposition the paper in a way that dilutes the contribution). DO NOT CITE is never for evidence that contradicts a claim: that is always MUST CITE.
 
 ## When it fires
 

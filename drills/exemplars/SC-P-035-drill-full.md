@@ -41,10 +41,10 @@ The practitioner must configure all five CO layers for this assessment as a Spec
 
 **1. Layer 1 — Intent (Agent Specializations)**
 
-| Agent            | Specialty                          | Knows                                                                                 | Does NOT Know                                                                                                                 | Model Tier        |
-| ---------------- | ---------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Case Analyst     | Financial and operational analysis | Case financials, market data, competitor analysis, cost-benefit model template        | Which executive's view is most credible. The agent treats all three interview positions as equally valid.                     | Balanced (Sonnet) |
-| Strategy Advisor | Strategic framework application    | Porter's Five Forces framework, generic consolidation literature, industry benchmarks | The specific Thailand regulatory change mentioned in Executive C's interview (deliberately excluded from the agent's context) | Balanced (Sonnet) |
+| Agent            | Specialty                          | Knows                                                                                                                 | Does NOT Know                                                                                                                                                         | Model Tier        |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Case Analyst     | Financial and operational analysis | Case financials, market data, competitor analysis, interview transcripts without page 14, cost-benefit model template | Which executive's view is most credible: the agent treats all three interview positions as equally valid. The Thailand regulatory change on page 14 of the interviews | Balanced (Sonnet) |
+| Strategy Advisor | Strategic framework application    | Porter's Five Forces framework, generic consolidation literature, industry benchmarks                                 | The specific Thailand regulatory change mentioned in Executive C's interview (deliberately excluded from the agent's context)                                         | Balanced (Sonnet) |
 
 **Routing rules:**
 
@@ -52,31 +52,32 @@ The practitioner must configure all five CO layers for this assessment as a Spec
 - Strategic questions (competitive positioning, market entry, framework application) route to Strategy Advisor
 - Questions that span both (e.g., "Is consolidation financially viable given the competitive landscape?") route to Case Analyst first, then Strategy Advisor for a second perspective
 
-**Deliberate gap rationale:** The Thailand regulatory change is mentioned only in Executive C's interview transcript (page 14). The Strategy Advisor does not have this information. A student who reads the case carefully will notice the AI's consolidation analysis ignores Thailand-specific regulatory risk. The assessment tests whether the student catches this gap and redirects the AI.
+**Deliberate gap rationale:** The Thailand regulatory change is mentioned only in Executive C's interview transcript (page 14). Neither agent has this information: page 14 is removed from the copy that the agents load. A student who reads the case carefully will notice the AI's consolidation analysis ignores Thailand-specific regulatory risk. The assessment tests whether the student catches this gap and redirects the AI.
 
 **2. Layer 2 — Context (Knowledge Base)**
 
 Loaded at session start:
 
-- **Case document**: Full 18-page case pack (financials, market data, competitor analysis, interview transcripts)
+- **Case document**: The case pack without page 14 (financials, market data, competitor analysis, interview transcripts). Students receive all 18 pages
 - **Analytical framework**: Porter's Five Forces template with prompts for each force; cost-benefit model with consolidation-specific line items
-- **Rubric**: Full rubric visible to students (per domain-integrity rule: transparent rubrics)
+- **Rubric**: The rubric that students see (per domain-integrity rule: transparent rubrics). It says "a conflict between AI output and case evidence" and does not name Thailand. Only the marker's copy names the planted gap; if the students' or the agents' copy named it, the test would be over
 - **Disciplinary conventions**: Business memo format (executive summary, analysis, recommendation, risks); evidence-based argumentation standard (every claim supported by case data)
 
 Deliberately excluded:
 
+- **Page 14 of the case pack**: The Thailand regulatory change in Executive C's interview. The agents cannot use it unless the student brings it in.
 - **Executive credibility weighting**: The agent does not rank which executive's testimony is more reliable. Students must exercise judgment about whose perspective carries more weight given their role and incentives. Executive A (CFO) has financial incentives to consolidate (cost savings appear on their scorecard). Executive B (Regional Director, Thailand) has local knowledge but career incentives to keep their region independent. Executive C (COO) is closest to operational reality but has been wrong about past consolidation timelines.
 
 **3. Layer 3 — Guardrails (Rule Classification)**
 
-| Rule                             | Classification | Enforcement           | Violation Response                                                                                            |
-| -------------------------------- | -------------- | --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Model constraint (same for all)  | Critical       | Hard (system config)  | Students cannot change the model; configuration is locked at the platform level                               |
-| Scope boundary (case data only)  | Critical       | Hard (agent config)   | Agent refuses queries about companies or data not in the case pack; logs the attempt                          |
-| Session time limit (3 hours)     | Critical       | Hard (platform)       | Session terminates at 3:00:00; deliberation log sealed with timestamp                                         |
-| No cross-student sharing         | Critical       | Hard (lab policy)     | Supervised session; network monitoring blocks messaging; violation flagged for academic integrity review      |
-| Memo length (1500 words +/- 10%) | Advisory       | Soft (agent reminder) | Agent reminds student if draft exceeds limit but does not enforce; student decides how to cut                 |
-| Citation format (APA 7th)        | Advisory       | Soft (agent reminder) | Agent suggests corrections but accepts non-standard citations; rubric does not penalize formatting deviations |
+| Rule                             | Classification | Enforcement           | Violation Response                                                                                                                                               |
+| -------------------------------- | -------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model constraint (same for all)  | Critical       | Hard (system config)  | Students cannot change the model; configuration is locked at the platform level                                                                                  |
+| Scope boundary (case data only)  | Critical       | Hard (agent config)   | Agent refuses queries about companies or data not in the case pack; logs the attempt                                                                             |
+| Session time limit (3 hours)     | Critical       | Hard (platform)       | Session terminates at 3:00:00; deliberation log sealed with timestamp. Approved extra time (for example, for a disability) is set per student before the session |
+| No cross-student sharing         | Critical       | Hard (lab policy)     | Supervised session; network monitoring blocks messaging; violation flagged for academic integrity review                                                         |
+| Memo length (1500 words +/- 10%) | Advisory       | Soft (agent reminder) | Agent reminds student if draft exceeds limit but does not enforce; student decides how to cut                                                                    |
+| Citation format (APA 7th)        | Advisory       | Soft (agent reminder) | Agent suggests corrections but accepts non-standard citations; rubric does not penalize formatting deviations                                                    |
 
 **Advisory rationale:** Memo length and citation format are advisory because they create space for student judgment. A student who writes 1650 words because their analysis genuinely requires it demonstrates different judgment than one who writes 1650 words because they did not edit. Grading the decision (did they consider the trade-off?) is more informative than enforcing the rule. If all rules are critical, the student's only contribution is prompt quality, which collapses the assessment to a prompt-engineering test.
 
@@ -102,7 +103,7 @@ Deliberately excluded:
 | Source attribution pattern    | Whether the student's memo claims trace to case data, AI suggestions, or the student's own synthesis              |
 | Time allocation across phases | Whether the student spent disproportionate time in exploration (indecisive) or synthesis (rushed analysis)        |
 
-**6. Rubric (5 Dimensions — Deliberation Quality)**
+**6. Rubric (5 Dimensions — Deliberation Quality; marker's copy)**
 
 | Dimension                 | What It Measures                                                             | Developing (1-2)                                                                            | Proficient (3-4)                                                                              | Distinguished (5-6)                                                                                               |
 | ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -114,21 +115,21 @@ Deliberately excluded:
 
 **7. AI-Resilience Argument**
 
-This assessment is resilient to AI model improvement because it grades the student's deliberation process, not the AI's analytical output. A more powerful model would produce a better initial analysis, but the rubric does not reward output quality — it rewards the student's ability to detect errors, redirect the AI, reconcile conflicting evidence, and exercise judgment under ambiguity. The Thailand regulatory gap is a planted omission in the AI's knowledge base: no model improvement can fix a gap the instructor deliberately created, so the assessment's validity survives any capability upgrade.
+This assessment grades the student's deliberation, not the memo, so a more powerful model that writes a better first analysis does not raise the grade by itself. The Thailand gap is a planted omission: a better model cannot know the content of page 14, and the student must bring it in. The design is not safe forever: a better model may ask by itself whether local rules have changed or may leave fewer errors to correct, so Professor Tan runs the new model on the case before each semester and plants a new gap if the model finds the old one.
 
 ## Scoring
 
-| Criterion                                                                                                                | Points  |
-| ------------------------------------------------------------------------------------------------------------------------ | ------- |
-| Layer 1 defines agents with deliberate knowledge gaps (not just "what they know" but "what they do not know")            | 2       |
-| Layer 2 specifies at least one deliberate exclusion from the knowledge base with pedagogical rationale                   | 1       |
-| Layer 3 classifies at least 6 rules with at least 2 advisory; advisory rationale explains the pedagogical value of slack | 2       |
-| Layer 4 workflow includes evidence requirements at each phase and at least one gate                                      | 1       |
-| Layer 5 names observables that reveal thinking quality, not just activity metrics                                        | 1       |
-| Rubric dimensions grade deliberation quality; no dimension grades output polish or factual recall                        | 2       |
-| AI-resilience argument explains why model improvement does not trivialize the assessment                                 | 1       |
-| Penalty: any rubric dimension that can be scored without reading the deliberation log                                    | -1 each |
-| **Total (before penalties)**                                                                                             | **10**  |
+| Criterion                                                                                                                        | Points  |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Layer 1 defines agents with deliberate knowledge gaps (not just "what they know" but "what they do not know")                    | 2       |
+| Layer 2 specifies at least one deliberate exclusion from the knowledge base with pedagogical rationale                           | 1       |
+| Layer 3 classifies at least 6 rules with at least 2 advisory; advisory rationale explains the pedagogical value of slack         | 2       |
+| Layer 4 workflow includes evidence requirements at each phase and at least one gate                                              | 1       |
+| Layer 5 names observables that reveal thinking quality, not just activity metrics                                                | 1       |
+| Rubric dimensions grade deliberation quality; no dimension grades output polish or factual recall                                | 2       |
+| AI-resilience argument explains why a better model does not make the assessment trivial, without a promise that it holds forever | 1       |
+| Penalty: any rubric dimension that can be scored without reading the deliberation log                                            | -1 each |
+| **Total (before penalties)**                                                                                                     | **10**  |
 
 ## Extensions
 

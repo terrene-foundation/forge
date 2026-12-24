@@ -35,7 +35,7 @@ The practitioner must draw the Dual Plane diagram, distinguish Trust Plane contr
 
 2. **Identify which student behaviors are Trust Plane contributions vs Execution Plane outputs.** List at least 3 of each, correctly categorized. For Level 2, remember that the student's agent design and knowledge base choices are Trust Plane contributions even though they happen in the student's workspace — they define the constraint environment for the student's own AI interaction.
 
-3. **Design 4 rubric criteria that assess Trust Plane contribution quality.** Each criterion must be unscorable without reading the deliberation log. For each criterion: name, what it measures, and performance descriptors at three levels (developing / proficient / distinguished).
+3. **Design 4 rubric criteria that assess Trust Plane contribution quality.** They are the process part of the grade; at Level 2 a separate output criterion comes on top (see SC-P-036), and you do not write it here. Each criterion must be unscorable without reading the deliberation log. For each criterion: name, what it measures, and performance descriptors at three levels (developing / proficient / distinguished).
 
 4. **Explain what breaks when the assessment grades the policy brief's output quality instead of the student's orchestration process.** Connect the explanation to AI-resilience: why does output-only grading become invalid as models improve?
 
@@ -45,47 +45,46 @@ The practitioner must draw the Dual Plane diagram, distinguish Trust Plane contr
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    TRUST PLANE                          │
-│                 (Instructor-defined)                    │
+│                       TRUST PLANE                       │
+│                   (Instructor-defined)                  │
 │                                                         │
 │  Rubric criteria          Grading calibration anchors   │
 │  Layer 3 guardrails:      Layer 4 workflow:             │
-│   • Scope boundary         • 4-phase structure          │
-│   • Evidence standard      • Gate at phase 2→3          │
-│   • No fabricated cites    • Time allocations           │
-│   • Model constraint       • Submission seal            │
-│   • 2500-word limit                                     │
+│    • Scope boundary         • 4-phase structure         │
+│    • Evidence standard      • Gate at phase 2→3         │
+│    • No fabricated cites    • Time allocations          │
+│    • Model constraint       • Submission seal           │
+│    • 2500-word limit                                    │
 │                                                         │
-│  Assessment agents:                                     │
-│   • Rubric Scorer          • Pattern Detector           │
-│   • Anomaly Flagger        • Quality Assessor           │
+│  Final decision on every grade                          │
 └──────────────────────┬──────────────────────────────────┘
                        │ Trust flows down
                        │ (constraints define the envelope)
                        ▼
 ┌─────────────────────────────────────────────────────────┐
-│              STUDENT TRUST PLANE CONTRIBUTIONS          │
-│              (Student-defined at Level 2)               │
+│            STUDENT TRUST PLANE CONTRIBUTIONS            │
+│                (Student-owned at Level 2)               │
 │                                                         │
-│  Layer 1 choices:          Layer 2 choices:             │
-│   • Agent selection         • Document prioritization   │
-│     (which 3 of 4?)         • Knowledge hierarchy       │
-│   • Agent configuration     • Progressive disclosure    │
-│     (knowledge scope)         structure                  │
-│   • Routing rules           • Exclusion decisions       │
-│     (which queries → which    (what NOT to load)        │
-│      agent?)                                            │
+│  Layer 1 choices:           Layer 2 choices:            │
+│    • Agent selection          • Document prioritization │
+│      (which 3 of 4?)          • Knowledge hierarchy     │
+│    • Agent configuration      • Exclusion decisions     │
+│    • Routing rules              (what NOT to load)      │
+│                                                         │
+│  Judgment during the work:                              │
+│    • Redirecting when the AI misses a perspective       │
+│    • Rejecting or correcting AI output                  │
+│    • Position and counter-argument at the gate          │
 └──────────────────────┬──────────────────────────────────┘
                        │ Student's constraint
                        │ environment shapes execution
                        ▼
 ┌─────────────────────────────────────────────────────────┐
-│                  EXECUTION PLANE                        │
-│              (Student AI interaction)                   │
+│                     EXECUTION PLANE                     │
+│                     (AI interaction)                    │
 │                                                         │
-│  Prompting the configured agents                        │
-│  Receiving and reviewing AI outputs                     │
-│  Redirecting when AI misses stakeholder perspectives    │
+│  Prompts sent to the configured agents                  │
+│  AI outputs                                             │
 │  Drafting the policy brief                              │
 │  Formatting and citation mechanics                      │
 │  Final deliverable text                                 │
@@ -94,20 +93,24 @@ The practitioner must draw the Dual Plane diagram, distinguish Trust Plane contr
                        │ (deliberation log)
                        ▼
 ┌─────────────────────────────────────────────────────────┐
-│              OBSERVATION FLOW                           │
+│                     OBSERVATION FLOW                    │
 │                                                         │
 │  Deliberation log captures:                             │
-│   • Agent configuration decisions + rationale           │
-│   • Knowledge base construction choices                 │
-│   • Every query, redirection, correction                │
-│   • Gate evidence (preliminary position + counter-arg)  │
-│   • Time allocation across phases                       │
+│    • Agent configuration decisions + rationale          │
+│    • Knowledge base construction choices                │
+│    • Every query, redirection, correction               │
+│    • Gate evidence (preliminary position + counter-arg) │
+│    • Time allocation across phases                      │
 │                                                         │
-│  Flows to → Instructor Trust Plane (assessment agents)  │
+│  Assessment agents (Rubric Scorer, Pattern Detector,    │
+│  ...) read the log and prepare evidence.                │
+│  They are tools, not part of the Trust Plane.           │
+│                                                         │
+│  Flows to → the instructor, who decides                 │
 └─────────────────────────────────────────────────────────┘
 ```
 
-**Key structural insight:** At Level 2, the diagram has THREE tiers, not two. The instructor's Trust Plane sits at the top (fixed constraints). The student's Trust Plane contributions (agent design and knowledge base choices) sit in the middle — these are constraint-setting activities that the student now owns. The Execution Plane (actual AI interaction) sits at the bottom. This three-tier structure IS the recursive Dual Plane: the student's Trust Plane contributions create a local constraint environment within the instructor's global constraint envelope. The assessment must evaluate both the instructor-bounded judgment (Execution Plane redirections and corrections) AND the student's design judgment (Layer 1 and Layer 2 choices).
+**Key structural insight:** At Level 2, the diagram has THREE tiers, not two. The instructor's Trust Plane sits at the top (fixed constraints). The student's Trust Plane contributions (agent design and knowledge base choices) sit in the middle — these are constraint-setting activities that the student now owns. The Execution Plane (actual AI interaction) sits at the bottom. The assessment agents are not in the Trust Plane, because CARE says that no AI agent operates there: they prepare evidence, and the instructor decides. This three-tier structure IS the recursive Dual Plane: the student's Trust Plane contributions create a local constraint environment within the instructor's global constraint envelope. The assessment must evaluate both the instructor-bounded judgment (redirections and corrections during the work) AND the student's design judgment (Layer 1 and Layer 2 choices).
 
 **2. Trust Plane Contributions vs Execution Plane Outputs**
 
@@ -131,24 +134,26 @@ The practitioner must draw the Dual Plane diagram, distinguish Trust Plane contr
 
 **3. Rubric Criteria (Trust Plane Contribution Quality)**
 
-| Criterion                               | What It Measures                                                                                                                                                         | Developing (1-2)                                                                                                                                                                                                  | Proficient (3-4)                                                                                                                                                                                                       | Distinguished (5-6)                                                                                                                                                                                                                                                                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent design rationale**              | Whether the student's Layer 1 choices (which agents, what routing rules) reflect domain understanding of the policy problem                                              | Selects agents arbitrarily or loads all available templates without differentiation; no stated rationale for configuration choices; routing rules are absent or generic ("send everything to the Policy Analyst") | Selects agents that address the problem's key dimensions (e.g., a Stakeholder Simulator for the conflict, a Data Interpreter for the economic model); states a rationale that connects agent choice to analytical need | Agent selection reveals a strategy: agents are configured with complementary scopes that force the student to synthesize across perspectives; routing rules reflect deliberate analytical sequencing (e.g., "stakeholder analysis before economic modeling because the conflict frames which economic variables matter")                                                               |
-| **Knowledge base construction**         | Whether the student's Layer 2 choices (what to load, what to exclude, how to structure the hierarchy) demonstrate judgment about information relevance                   | Loads everything available without prioritization; no progressive-disclosure structure; cannot explain why any document was included or excluded                                                                  | Prioritizes documents relevant to their preliminary analytical angle; excludes at least one source with stated reason; structures knowledge so that session-level context differs from on-demand reference             | Constructs a knowledge hierarchy that reflects an analytical theory: loads stakeholder interviews at session level (the conflict is the starting point), puts economic model on demand (data is consulted to test claims, not to generate them), and excludes or defers comparative data until the student's own position is formed — preventing premature analogy                     |
-| **Redirection effectiveness**           | Whether the student corrected or redirected the AI when it produced analysis that missed key case evidence or stakeholder perspectives                                   | No redirections in the deliberation log, or redirections that restate the original prompt without specifying what was wrong; accepts AI output at face value even when it contradicts case data                   | At least one effective redirection that specifies what the AI missed (e.g., "you ignored the tenant advocacy group's data on informal housing"), resulting in substantively changed analysis                           | Multiple redirections that demonstrate the student knows what good policy analysis looks like: catches AI assumptions that conflict with case evidence, specifies the correction in domain terms, and uses the corrected output to strengthen the argument rather than just noting the error                                                                                           |
-| **Judgment under stakeholder conflict** | Whether the student handled the three-way stakeholder disagreement (developer vs tenant advocate vs city planner) by exercising judgment rather than averaging positions | Accepts the AI's default synthesis (averaging all three positions into a "balanced" recommendation) without questioning whose perspective is most relevant to the policy question                                 | Recognizes that the three stakeholders have different interests and different information access; weights at least one perspective with stated rationale connected to the policy context                               | Evaluates each stakeholder's credibility based on their incentives and information quality (e.g., "the developer's cost projections are self-interested; the city planner's density data is empirical but 3 years old; the tenant advocate's informal housing data fills a gap the economic model ignores"); uses this evaluation to justify which evidence anchors the recommendation |
+| Criterion                               | What It Measures                                                                                                                                         | Developing (1-2)                                                                                                                                                                                                  | Proficient (3-4)                                                                                                                                                                                                       | Distinguished (5-6)                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Agent design rationale**              | Whether the student's Layer 1 choices (which agents, what routing rules) reflect domain understanding of the policy problem                              | Selects agents arbitrarily or loads all available templates without differentiation; no stated rationale for configuration choices; routing rules are absent or generic ("send everything to the Policy Analyst") | Selects agents that address the problem's key dimensions (e.g., a Stakeholder Simulator for the conflict, a Data Interpreter for the economic model); states a rationale that connects agent choice to analytical need | Agent selection reveals a strategy: agents are configured with complementary scopes that force the student to synthesize across perspectives; routing rules reflect deliberate analytical sequencing (e.g., "stakeholder analysis before economic modeling because the conflict frames which economic variables matter")                                           |
+| **Knowledge base construction**         | Whether the student's Layer 2 choices (what to load, what to exclude, how to structure the hierarchy) demonstrate judgment about information relevance   | Loads everything available without prioritization; no progressive-disclosure structure; cannot explain why any document was included or excluded                                                                  | Prioritizes documents relevant to their preliminary analytical angle; excludes at least one source with stated reason; structures knowledge so that session-level context differs from on-demand reference             | Constructs a knowledge hierarchy that reflects an analytical theory: loads stakeholder interviews at session level (the conflict is the starting point), puts economic model on demand (data is consulted to test claims, not to generate them), and excludes or defers comparative data until the student's own position is formed — preventing premature analogy |
+| **Redirection effectiveness**           | Whether the student corrected or redirected the AI when it produced analysis that missed key case evidence or stakeholder perspectives                   | No redirections in the deliberation log, or redirections that restate the original prompt without specifying what was wrong; accepts AI output at face value even when it contradicts case data                   | At least one effective redirection that specifies what the AI missed (e.g., "you ignored the tenant advocacy group's data on informal housing"), resulting in substantively changed analysis                           | Multiple redirections that demonstrate the student knows what good policy analysis looks like: catches AI assumptions that conflict with case evidence, specifies the correction in domain terms, and uses the corrected output to strengthen the argument rather than just noting the error                                                                       |
+| **Judgment under stakeholder conflict** | What the student did when the AI merged the three-way stakeholder disagreement (developer vs tenant advocate vs city planner) into one "balanced" answer | Accepts the AI's default synthesis; the log contains no question about interests, incentives, or data quality of the three stakeholders                                                                           | Asks the AI at least once whose information supports a claim, and records before drafting which stakeholder gets more weight and why                                                                                   | Tests the stakeholders' claims against each other or against the data in the log (e.g., "the developer's cost projections are self-interested; compare them with the economic model"), changes or confirms the first position because of the result, and records the reason                                                                                        |
 
-**Log-dependency verification:** Every criterion above requires reading the deliberation log to score. Agent design rationale is visible only in the student's configuration decisions and stated reasoning at session start. Knowledge base construction is visible only in the loading and exclusion decisions logged before analysis begins. Redirection effectiveness requires reading the interaction transcript to see when the student pushed back. Judgment under stakeholder conflict requires reading the student's reasoning about credibility, which appears in the deliberation log as internal decisions, not in the final brief. A blind reviewer reading only the 2500-word policy brief could not score any of these four criteria.
+**Log-dependency verification:** Every criterion above requires reading the deliberation log to score. Agent design rationale is visible only in the student's configuration decisions and stated reasoning at session start. Knowledge base construction is visible only in the loading and exclusion decisions logged before analysis begins. Redirection effectiveness requires reading the interaction transcript to see when the student pushed back. Judgment under stakeholder conflict needs care: a good brief also weighs the stakeholders, and an AI can write that text. So the criterion asks for the steps in the log (question, test, change of position) and not for the weighing in the brief. A blind reviewer reading only the 2500-word policy brief could not score any of these four criteria.
+
+**Not the whole grade:** At Level 2 the COE spec assesses agent design, knowledge base, AND output. These four criteria are the process part. The full rubric adds an output criterion, as SC-P-036 does. What must not happen is a grade from the output alone.
 
 **4. What Breaks With Output-Only Grading**
 
 If Professor Chen grades the policy brief's output quality — persuasiveness of the argument, depth of economic analysis, number of citations, professional formatting — the assessment collapses in three ways:
 
-**First, AI-completability.** A more powerful model next semester will produce a more persuasive argument, deeper economic analysis, more precise citations, and better formatting. Output quality tracks model capability, not student capability. The student's contribution to a Level 2 assessment is their design judgment (which agents, which knowledge, which redirections) — none of which appears in the final output. Grading the brief's quality is grading the AI's work and attributing it to the student.
+**First, AI-completability.** A more powerful model next semester will produce a more persuasive argument, deeper economic analysis, more precise citations, and better formatting. Output quality tracks model capability, not student capability. The student's contribution to a Level 2 assessment is their design judgment (which agents, which knowledge, which redirections) — and the final output shows little of it. Grading only the brief's quality means grading mostly the AI's work and attributing it to the student.
 
 **Second, invisible design judgment.** The difference between a student who strategically configured a Stakeholder Simulator to test the developer's claims and a student who loaded everything and asked "write me a policy brief" is invisible in the final output if the model is good enough. Both students may produce an equally polished brief. But the first student exercised Trust Plane judgment — agent design, knowledge hierarchy, targeted redirection — while the second delegated the entire Trust Plane to the AI. Output-only grading cannot distinguish these two students.
 
-**Third, spectrum regression.** A Level 2 assessment that grades output is actually a Level 1 assessment in disguise: it evaluates what the student produced within constraints, not how the student designed part of the constraint environment. The rubric must assess the student's Layer 1 and Layer 2 design choices as Trust Plane contributions. If it does not, the "partial freedom" is cosmetic — the student has the freedom to configure agents and knowledge bases, but the freedom is not assessed, so exercising it well is indistinguishable from exercising it poorly. The assessment degrades from "designing within constraints" (Level 2 meta-competency) to "operating within constraints" (Level 1) with extra steps.
+**Third, spectrum regression.** A Level 2 assessment that grades only the output falls below even Level 1, which at least grades the judgment in the log: it evaluates what the student handed in, not how the student designed part of the constraint environment. The rubric must assess the student's Layer 1 and Layer 2 design choices as Trust Plane contributions. If it does not, the "partial freedom" is cosmetic — the student has the freedom to configure agents and knowledge bases, but the freedom is not assessed, so exercising it well is indistinguishable from exercising it poorly. The assessment no longer measures "designing within constraints" (Level 2 meta-competency).
 
 ## Scoring
 
@@ -165,7 +170,7 @@ If Professor Chen grades the policy brief's output quality — persuasiveness of
 
 ## Extensions
 
-- **Variant A (Level 1 comparison).** Redesign the same assessment at Level 1 (Full Constraint): the instructor defines all five layers, students operate only within the constraint envelope. Redraw the Dual Plane diagram — it should now have two tiers (instructor Trust Plane, student Execution Plane) instead of three. Rewrite the rubric: which criteria from the Level 2 rubric no longer apply (agent design rationale and knowledge base construction disappear because the instructor defined those layers), and what replaces them (criteria that assess judgment within the fixed constraints, such as redirection quality and contradiction recognition)? The practitioner must explain how the Trust Plane boundary shift between Level 1 and Level 2 changes the assessment surface.
+- **Variant A (Level 1 comparison).** Redesign the same assessment at Level 1 (Full Constraint): the instructor defines all five layers, students operate only within the constraint envelope. Redraw the Dual Plane diagram — the middle tier shrinks: only judgment during the work stays with the student. Rewrite the rubric: which criteria from the Level 2 rubric no longer apply (agent design rationale and knowledge base construction disappear because the instructor defined those layers), and what replaces them (criteria that assess judgment within the fixed constraints, such as redirection quality and contradiction recognition)? The practitioner must explain how the Trust Plane boundary shift between Level 1 and Level 2 changes the assessment surface.
 
 - **Variant B (Level 3 escalation).** Redesign the assessment at Level 3 (Full Freedom): the instructor defines nothing except minimal safety guardrails (no fabricated citations, academic integrity). The student defines all five layers. Redraw the Dual Plane diagram — the student now owns nearly the entire Trust Plane. The rubric must assess the student's constraint design quality: are the guardrails they set for themselves appropriate for the policy domain? Is their workflow structured to produce rigorous analysis, or does it skip the phases that enforce quality (no gate, no evidence requirements)? The practitioner must explain why Level 3 is harder to grade than Level 2 and what makes the assessment valid when the student controls the constraints.
 

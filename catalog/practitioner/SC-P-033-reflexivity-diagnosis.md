@@ -19,7 +19,7 @@ status: verified
 
 ## The move
 
-When a researcher formalizes their own prior design, practice, or framework, diagnose the reflexivity: the model specification choices were made by someone who already knows the answer. This is not disqualifying — many important formalizations (Holmstrom formalizing Jensen & Meckling's verbal argument, Arrow formalizing moral hazard) followed the same pattern. But the reflexivity must be acknowledged explicitly and tested: do the results survive under alternative specifications that the author did NOT design the model to produce?
+When a researcher formalizes their own prior design, practice, or framework, diagnose the reflexivity: the model specification choices were made by someone who already knows the answer. This is not disqualifying: people often formalize a design because they have seen it work. But the reflexivity must be acknowledged explicitly and tested: do the results survive under alternative specifications that the author did NOT design the model to produce?
 
 ## When it fires
 
