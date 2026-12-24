@@ -59,7 +59,7 @@ Give the practitioner a course description (undergraduate, 200 students, busines
 6. **Write the rubric** — at least 4 dimensions, each grading deliberation quality (not output quality). Example dimensions: question quality, redirection effectiveness, constraint compliance, insight originality.
 7. **State the AI-resilience argument** — explain in 2-3 sentences why this assessment cannot be trivially completed by a more powerful model.
 
-Score: 2 points per layer correctly defined (10 total), 2 points for rubric dimensions that grade process not output, 2 points for the AI-resilience argument, minus 2 points for any rubric dimension that grades output polish or factual recall.
+Score (10 points): 2 points each for Layers 1 and 3, 1 point each for Layers 2, 4, and 5, 2 points for rubric dimensions that grade process not output, 1 point for the AI-resilience argument, minus 1 point for any rubric dimension that grades output polish or factual recall.
 
 ## Common failure mode
 

@@ -90,7 +90,7 @@ Give the practitioner a specific assessment scenario (e.g., a graduate course wh
 
 4. **Explain what breaks when the assessment grades output without grading process.** The practitioner must articulate the specific failure: output-only grading is trivially AI-completable because a more powerful model produces better output, and the student's contribution becomes invisible. The AI-resilience argument depends on grading Trust Plane contributions because no model improvement can substitute for the student's judgment.
 
-Score: 3 points for a correct Dual Plane diagram with all elements labeled and observation flow drawn, 3 points for accurately distinguishing Trust Plane contributions from Execution Plane outputs (at least 3 of each identified correctly), 3 points for rubric criteria that are genuinely unscorable without the deliberation log, 2 points for the failure-mode explanation that articulates the AI-resilience dependency on Trust Plane assessment. Minus 2 points for any rubric criterion that grades output polish, factual accuracy of the deliverable, or any property scorable from the final output alone.
+Score: 2 points for a correct Dual Plane diagram with all elements labeled and observation flow drawn, 3 points for accurately distinguishing Trust Plane contributions from Execution Plane outputs (at least 3 of each identified correctly), 3 points for rubric criteria that are genuinely unscorable without the deliberation log, 2 points for the failure-mode explanation that articulates the AI-resilience dependency on Trust Plane assessment. Minus 2 points for any rubric criterion that grades output polish, factual accuracy of the deliverable, or any property scorable from the final output alone.
 
 ## Common failure mode
 

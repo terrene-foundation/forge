@@ -92,7 +92,7 @@ Give the practitioner a scenario: a midterm assessment for 200 students using AI
 4. **Design the instructor review workflow for flagged cases** — specify what the instructor sees for each flag type (timing flag, similarity flag, anomaly flag), what evidence is presented, and what actions are available (dismiss, investigate, escalate to academic integrity).
 5. **State what is NOT an anti-gaming mechanism** — articulate why AI text detectors are not used, citing the COE evidence on unreliability and discrimination. Explain what would happen if the institution relied on AI text detection as the primary integrity mechanism for an assessment where AI use is permitted by design.
 
-Score: 2 points for seed randomization that specifies what varies and what remains constant, 3 points for timing thresholds with explicit false-positive rate and population baseline source, 2 points for similarity detection with threshold justification and sector-awareness, 2 points for instructor review workflow with per-flag-type evidence presentation, 2 points for the AI text detection exclusion with cited COE evidence. Minus 2 for proposing AI text detection as a mitigation.
+Score: 2 points for seed randomization that specifies what varies and what remains constant, 2 points for timing thresholds with explicit false-positive rate and population baseline source, 2 points for similarity detection with threshold justification and sector-awareness, 2 points for instructor review workflow with per-flag-type evidence presentation, 2 points for the AI text detection exclusion with cited COE evidence. Minus 2 for proposing AI text detection as a mitigation.
 
 ## Common failure mode
 

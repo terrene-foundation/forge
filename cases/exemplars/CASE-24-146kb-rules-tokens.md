@@ -14,42 +14,66 @@ application: COC
 
 ## 1. The Situation
 
-The Kailash COC artifact suite had grown organically over months of development. Rules covering zero-tolerance, autonomous execution, communication style, agent orchestration, independence, git workflow, security, framework-first, and 20+ more topics lived as individual markdown files in `.claude/rules/`. Each file was well-crafted and addressed a real concern. The total size: 146KB of rule files alone, before counting agents, skills, and guides.
+The Kailash COC artifact suite had grown over months of development. Rules on zero-tolerance, autonomous execution, communication style, agent orchestration, independence, git workflow, security, framework-first, and more than 20 other topics were separate markdown files in `.claude/rules/`. Each file was well written and addressed a real concern. The rule files alone had a total size of 146KB. Agents, skills, and guides came on top.
 
-Separately, an analysis of Claude Code's internal architecture (the `prompts.ts` source) revealed how Anthropic handles the same problem. Their entire system prompt -- including all behavioral directives, tool instructions, and output formatting -- compiles to approximately 54KB, producing roughly 13,580 tokens. It is baked into the binary, placed in the cacheable prefix of the context window, and contains zero redundancy.
+Every rule was loaded in every session. None was limited to certain files.
+
+At the same time, the team was building its own agent program, `kz`. In their own program they could choose where a rule lives: in a markdown file that users can edit, or compiled into the program.
 
 ## 2. The Trigger
 
-The token arithmetic made the problem concrete. The 146KB of external COC rules produced approximately 36,561 tokens injected into every turn. Claude Code's baked-in system prompt cost approximately 13,580 tokens. The COC rules alone were 2.7x more expensive than Claude Code's entire system prompt. And rules were only part of the COC artifact suite -- adding agents, skills, and guides pushed the ratio to 5-10x.
+The practitioner counted tokens instead of files. The 146KB of rules were about 36,561 tokens. All of them were part of every turn.
 
-The attentional skill is **token-budget-analysis**: translating file sizes into token counts and then into operational consequences. 36K tokens per turn multiplied by 20 turns equals 720K wasted input tokens per session. At $3 per million tokens, that is $2.16 per session just for rules. More critically, 36K tokens of rules plus 13K tokens of base system prompt consume 49K tokens before the conversation starts -- 25% of a 200K context window gone before a single user message. This accelerates compaction (context eviction fires earlier), which means the agent loses conversation history sooner.
+- In a context window of 200,000 tokens, the rules took about 18% before the user typed the first message.
+- When the window is full, the conversation is compacted: older messages are replaced by a summary. The more space the rules take, the earlier this happens, and the earlier the agent loses details.
+
+The attentional skill is **token-budget-analysis**: turn file sizes into token counts, and then into consequences for the work.
 
 ## 3. The Move
 
-The move is **external-vs-baked-tradeoff** analysis leading to a hybrid architecture recommendation. The journal entry did not simply report "our rules are too big" -- it decomposed the problem into five distinct costs (token waste, context pressure, compaction acceleration, redundancy, and cache-busting) and then analyzed three architectural options against those costs.
+The move is **external-vs-baked-tradeoff** analysis. The practitioner did not only report "our rules are too big". They compared three options:
 
-Option A (keep external) preserved ease of update and user visibility but accepted all five costs. Option B (bake everything into the binary, as Anthropic does) solved all five costs but required owning the binary and sacrificed visibility. Option C (hybrid) baked core behavioral directives into the binary's system prompt (cacheable, zero redundancy, ~13K tokens) while keeping project-specific instructions external (~5K tokens via CLAUDE.md) and loading skills and agents on demand rather than always in context. The total system prompt dropped from ~49K tokens to ~18K tokens -- a 63% reduction.
+- **Option A: keep everything external.** Easy to update, and users can read every rule. All 36K tokens stay in every turn.
+- **Option B: compile everything into the program.** One version for all users. But users can no longer see or change a rule, and every change needs a new release.
+- **Option C: hybrid.** Compile the few core rules that are the same for every project. Keep project rules in external files. Load skills, agents, and specialised rules only when they are needed.
 
-The non-obvious insight was the cache distinction: Anthropic's baked-in prompt sits in the static cacheable prefix (zero marginal cost after the first turn), while external COC rules are injected as dynamic content in the uncached suffix (full cost every turn). Anthropic's employee-only additions (~2K extra tokens via `USER_TYPE === 'ant'` compile-time gates) cost nothing at runtime because they are in the same cached prefix. The COC equivalent (~36K tokens) costs 18x more because it sits in the wrong part of the context window.
+**A first assumption was wrong.** The first analysis assumed that compiled rules are cached and cost nothing after the first turn, and that external rules are never cached. The public documentation of Claude Code describes it differently. CLAUDE.md and rules without a file scope are cached too, because they do not change during a session. And a cached token is cheaper, but it is not free. It also takes the same space in the context window as any other token ([prompt caching in Claude Code](https://code.claude.com/docs/en/prompt-caching)).
+
+An example shows how much this matters. It uses prices of 24 December 2026 for one model, Claude Sonnet 5.6: $2.00 per million input tokens, $2.50 for a cache write, and $0.10 for a cache read. Prices change, so check [the current price page](https://platform.claude.com/docs/en/about-claude/pricing).
+
+| 36,561 rule tokens in a session of 20 turns | Calculation                     | Cost      |
+| ------------------------------------------- | ------------------------------- | --------- |
+| Without a cache                             | 20 × 36,561 × $2.00 / 1,000,000 | $1.46     |
+| With a cache: first turn                    | 36,561 × $2.50 / 1,000,000      | $0.09     |
+| With a cache: 19 later turns                | 19 × 36,561 × $0.10 / 1,000,000 | $0.07     |
+| **With a cache: total**                     |                                 | **$0.16** |
+
+So the main cost is not money. It is space in the context window. Moving a rule into the program does not save this space. Only three things save it: remove a rule, shorten it, or load it only when it is needed.
 
 ## 4. The Outcome
 
-The analysis produced a clear recommendation: Option C (hybrid), with a concrete separation table specifying what gets baked in (core directives, zero-tolerance, communication style), what gets generated dynamically (tool usage instructions, permission guidance), and what stays external but loads on demand (project CLAUDE.md, agent definitions, skills). The 146KB-to-13K distillation was identified as requiring human judgment about which rules are load-bearing versus redundant. The analysis also identified that if rules are baked into the binary, the `/sync` mechanism from the COC template no longer applies for those rules, creating a new alignment challenge.
+The recommendation was Option C. Core directives, zero-tolerance, and communication style go into the program. The project's CLAUDE.md stays external. Agent definitions and skills stay external and load on demand.
+
+The corrected view of caching keeps this recommendation but changes the reason for it. Compiling rules gives control: every user has the same core rules. Loading on demand gives space.
+
+Two open problems remained. First, a person must decide which rules really matter and which only repeat others. Second, the `/sync` command updates markdown files. It cannot update rules inside a program, so these rules need another way to stay aligned.
 
 ## 5. The Spec Connection
 
-**CO §13 (Layer 2 -- Context)** defines the institutional-knowledge layer as the persistent context that the agent carries across turns. The 146KB rule suite is Layer 2 content. But §13 does not say "load everything always" -- it says the context layer provides what the agent needs. When the context layer consumes 25% of the available window before work begins, it is undermining its own purpose: the agent has institutional knowledge but insufficient room to apply it. The case shows that Layer 2 design must account for the carrying cost of context, not just its content.
+**CO §13 (Layer 2 -- Context)** defines the institutional-knowledge layer as the persistent context that the agent carries across turns. The 146KB rule suite is Layer 2 content. But §13 does not say "load everything always" -- it says the context layer provides what the agent needs. When the rules take a large part of the window before work begins, the agent has the knowledge but less room to apply it. Layer 2 design must count the space that context takes, not only its content.
 
-**CO §14 (Master Directive)** defines the top-level instruction that governs agent behavior. In the baked-in model, the master directive is a single crafted prompt with no redundancy. In the external-files model, the master directive is fragmented across 20+ files that overlap (zero-tolerance, no-stubs, and agents rules all restate "fix what you find"). §14 implies that the master directive should be coherent and non-redundant; fragmentation is a design smell, not just a token cost.
+**CO §14 (Master Directive)** defines the top-level instruction that governs agent behavior. Here the master directive was spread over 20+ files that overlap (zero-tolerance, no-stubs, and agents rules all restate "fix what you find"). §14 implies that the master directive should be coherent and non-redundant. Fragments that repeat each other are a design problem, not only a token cost.
 
-**CO §15 (Progressive Disclosure)** requires that information be loaded on demand based on context rather than all at once. The analysis recommended exactly this for skills and agents: load them when invoked, not always in context. The rule files themselves lacked progressive disclosure -- every rule was loaded on every turn regardless of relevance. A progressive-disclosure approach to rules would load security rules only during security-sensitive work and git rules only during commit operations.
+**CO §15 (Progressive Disclosure)** requires that information be loaded on demand based on context rather than all at once. The rule files did not do this: every rule was loaded on every turn, relevant or not. In Claude Code, a rule file can carry a `paths:` field, and then it loads only when the agent works with matching files.
 
-**CO §5 (Deterministic Enforcement)** requires that enforcement mechanisms produce consistent results. The token-budget problem creates a subtle enforcement failure: as rules consume more of the context window, the agent is more likely to lose conversation context during compaction, which means earlier instructions may be evicted. Rules that are "always loaded" can paradoxically cause the agent to forget what it was asked to do. Deterministic enforcement requires that the enforcement mechanism (rules) does not degrade the enforcement target (agent behavior).
+**CO §5 (Deterministic Enforcement)** requires that enforcement mechanisms produce consistent results. When rules fill the window, compaction comes earlier, and earlier instructions from the conversation can be lost. Rules that are "always loaded" can in this way cause the agent to forget what it was asked to do. The enforcement mechanism (rules) must not weaken the enforcement target (agent behavior).
 
 ## 6. Discussion Questions
 
-1. The hybrid approach bakes behavioral rules into the binary, which means they can no longer be updated by editing markdown files and running `/sync`. What governance mechanism replaces `/sync` for baked-in rules? Is the trade-off (cheaper tokens, harder updates) worth it, or does it create a maintenance debt that eventually exceeds the token savings?
+1. In the hybrid, core rules are compiled into the program, so they can no longer be updated by editing markdown files and running `/sync`. What governance mechanism replaces `/sync` for these rules? Is more control worth slower updates?
 
-2. If you had to reduce the 146KB rule suite to 13K tokens (roughly a 10x compression), which rules would you keep, which would you merge, and which would you drop? What principle distinguishes a rule that must be in the always-loaded prompt from one that can be loaded on demand?
+2. If you had to reduce the 146KB rule suite to one tenth of its size, which rules would you keep, which would you merge, and which would you drop? What principle distinguishes a rule that must always be loaded from one that can be loaded on demand?
 
-3. The analysis found that many rules overlap ("fix what you find" appears in zero-tolerance, no-stubs, and agents rules). Is redundancy in rules always a cost, or does it serve a reinforcement purpose -- making the agent more likely to follow a directive if it appears in multiple places? How would you test whether removing redundancy degrades compliance?
+3. Many rules overlap ("fix what you find" appears in zero-tolerance, no-stubs, and agents rules). Is redundancy in rules always a cost, or does it make the agent more likely to follow a directive? How would you test whether removing redundancy reduces compliance?
+
+4. The first analysis was wrong about caching, but its recommendation was still useful. What if nobody had checked the assumption? Which decision could have gone wrong, and how would you find such an assumption earlier?

@@ -125,7 +125,7 @@ After drilling this, the practitioner can classify any CC artifact into exactly 
 
 ### SC-A-010 — Token budget — baked-in vs external boundary decision
 
-After drilling this, the practitioner can classify each rule in a 20+ rule external set as "bake" or "keep external" using the three-axis test (project-variance / cache-position / editability-need), estimate the resulting token budget and per-session cost difference between all-external and hybrid architectures, and identify which rules sit in the cacheable prompt prefix vs the dynamic suffix.
+After drilling this, the practitioner can classify each rule in a 20+ rule external set as "bake" or "keep external" using the three-axis test (project-variance / load-need / editability-need), estimate how much of the context window an all-external and a hybrid architecture use, and explain why scoping saves tokens while baking only changes who controls the rule.
 
 ### SC-A-011 — Framework-first check before building new functionality
 
@@ -155,7 +155,7 @@ After drilling this, the practitioner can audit a pair of module directories for
 
 ### SC-P-002 — Run empirical model-vs-rule ablation in a clean-room environment
 
-After drilling this, the practitioner can set up a clean-room directory (`mkdir /tmp/ablation-drill && git init`), run `claude -p` in it with zero loaded rules, execute scenario prompts that would trigger a violation for each of five rules, compare the model's response against their prior prediction, and explain each prediction error in one sentence — without resorting to in-session "ignore the rules" ablation.
+After drilling this, the practitioner can set up a clean-room directory (`mkdir /tmp/ablation-drill && git init`), run `claude --safe-mode -p` in it with zero loaded rules, execute scenario prompts that would trigger a violation for each of five rules, compare the model's response against their prior prediction, and explain each prediction error in one sentence — without resorting to in-session "ignore the rules" ablation.
 
 ### SC-P-003 — Write cross-feature interaction tests before individual feature tests
 

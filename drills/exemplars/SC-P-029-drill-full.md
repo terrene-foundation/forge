@@ -40,7 +40,7 @@ The practitioner's current literature base includes 23 papers, all published bef
 
 1. **Define search categories.** For each of the three claims, define 3-4 narrow search categories that target papers published between April 2023 and April 2026 (the last 3 years). The categories must be narrower than the initial search — they target the specific claims, not the general topic. For each category, write one sentence explaining what finding would threaten the claim.
 
-2. **Simulate the gap check.** For each search category, identify 1-3 plausible fictional papers that a systematic search would surface. For each paper, record: citation (authors, year, title, venue), one-sentence summary, and how it relates to the specific claim.
+2. **Simulate the gap check.** For each search category, identify 1-3 plausible invented papers (mark each one as **INVENTED**) that a systematic search would surface. For each paper, record: citation (authors, year, title, venue), one-sentence summary, and how it relates to the specific claim.
 
 3. **Classify each paper.** Assign one of four categories:
    - **MUST CITE** — empirical evidence or framework precedent that a reviewer will expect. Omitting it is a reviewable gap.
@@ -83,6 +83,8 @@ The practitioner's current literature base includes 23 papers, all published bef
 | C4. Repeated adoption failure dynamics (2023-2026)                     | A paper studying organizations that rejected a technology multiple times would provide direct evidence for or against the lock-in mechanism |
 
 **2. & 3. Simulated search results with classification:**
+
+> **Do not cite these papers.** All entries in the three tables below are **INVENTED** for this drill, also their findings and numbers. Some carry the names of real researchers or companies, who did not publish them.
 
 **Claim 1 search results:**
 
@@ -131,7 +133,7 @@ The practitioner's current literature base includes 23 papers, all published bef
 | Hammond & Iyengar (2024)            | TIER 2      | Experimental evidence supporting persistence mechanism                       |
 | Ågerfalk, Conboy & Myers (2023)     | TIER 3      | Research agenda; does not fill any gap but signals community awareness       |
 
-**Assessment:** The gap check found 6 new TIER 1 papers — all published after the initial search — that collectively falsify two of the three claims and require qualification of the third. This is not a failure of the initial search; it is the literature moving under the argument during the 7-month gap. The revision cannot proceed without integrating these papers, and the contribution statement must be substantially rewritten.
+**Assessment:** The gap check found 6 new TIER 1 papers. Together they falsify two claims and qualify the third. Those from 2023-2024 were missed by the first search; the 2025 ones may be newer. The revision cannot proceed without integrating these papers, and the contribution statement must be substantially rewritten.
 
 ## Scoring
 

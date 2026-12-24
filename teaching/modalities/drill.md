@@ -82,4 +82,4 @@ The Extensions section of each drill exemplar is well-suited for assessment use 
 
 ## Atoms using this modality
 
-See `catalog/README.md` Index 4 (Practice Modality) for the full list. ~32 atoms across all three craft layers use the drill modality.
+See `catalog/README.md` Index 4 (Practice Modality) for the full list. 41 atoms use the drill modality.

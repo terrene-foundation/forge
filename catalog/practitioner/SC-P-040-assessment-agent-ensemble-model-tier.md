@@ -83,9 +83,9 @@ Give the practitioner a scenario: a 150-student undergraduate course with a deli
 2. **Assign model tiers with justification** — for each agent, name the tier (reasoning-heavy / balanced / speed-critical), state the cognitive demand that justifies it, and explain what goes wrong if the tier is one level too high or one level too low.
 3. **Write routing rules** — for at least 5 assessment task types, specify which agent handles the task and why.
 4. **Identify routing edge cases** — name at least 2 task types that could plausibly route to two different agents, and specify the tiebreaker rule.
-5. **Calculate cost implications** — given illustrative per-token cost ratios (for example, Opus at 15x Haiku and Sonnet at 3x Haiku; check current prices), estimate the cost distribution across the ensemble for 150 students and show how the ensemble design controls costs relative to an "all Opus" baseline.
+5. **Calculate cost implications** — given illustrative per-token cost ratios (look up the current prices; the ratios between models change), estimate the cost distribution across the ensemble for 150 students and show how the ensemble design controls costs relative to an "all Opus" baseline.
 
-Score: 2 points for agent specializations with clear boundaries, 3 points for tier justifications that name the cognitive demand and the failure mode in both directions, 2 points for routing rules that prevent tier misallocation, 2 points for edge cases with tiebreaker rules, 2 points for cost calculation that demonstrates ensemble advantage over uniform tier. Minus 2 for any agent assigned to a tier without a cognitive-demand justification.
+Score: 2 points for agent specializations with clear boundaries, 2 points for tier justifications that name the cognitive demand and the failure mode in both directions, 2 points for routing rules that prevent tier misallocation, 2 points for edge cases with tiebreaker rules, 2 points for cost calculation that demonstrates ensemble advantage over uniform tier. Minus 2 for any agent assigned to a tier without a cognitive-demand justification.
 
 ## Common failure mode
 

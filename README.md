@@ -2,7 +2,40 @@
 
 A Terrene Open Academy programme. 82 skill atoms. 82 drills. 25 teaching cases. The canonical practitioner library for the CO ecosystem.
 
-FORGE distils the four Terrene Foundation standards — **CARE** (philosophy), **EATP** (protocol), **CO** (methodology), **PACT** (governance) — into concrete, drillable skills grounded in 232 journal entries of real practitioner craft. It is a library, not a course. Downstream courses in `lyceum/courses/` pull atoms from here and sequence them for specific audiences.
+FORGE turns the four Terrene Foundation standards into short exercises. The standards are **CARE** (philosophy), **EATP** (protocol), **CO** (methodology) and **PACT** (governance). The exercises are based on 232 journal entries from real practitioner work. FORGE is a library, not a course. The courses that use it are in other repositories, and some of those are private.
+
+## New Here?
+
+### I want to learn
+
+Start with these three drills, in this order. Each one takes about 15 minutes. You need no earlier drill and you install nothing.
+
+1. [Find two estimates that disagree](drills/exemplars/SC-P-013-drill-full.md). You read a short project plan.
+2. [Ask a question that can prove the answer wrong](drills/exemplars/SC-P-015-drill-full.md). You need any AI chat assistant.
+3. [Test the place where two features meet](drills/exemplars/SC-P-003-drill-full.md). You read about 60 lines of Python and write one test on paper.
+
+In each drill, read **Setup** and **Task** first. Write down your answer. Only then read the **Model Answer** and give yourself points from the **Scoring** table. The [drill guide](teaching/modalities/drill.md) explains this method. Next, choose from the "beginner" table in the [drill index](drills/README.md).
+
+### I want to teach
+
+1. Read [the teaching guide](teaching/README.md). It lists all the support material.
+2. Choose a theme in [the clusters](teaching/clusters.md).
+3. Check in [the prerequisite graph](teaching/prereqs.md) which atoms must come first.
+4. Do each drill yourself before the session. For a case, read [how to run a case](teaching/modalities/case.md) and the notes for that case in [the facilitation notes](teaching/facilitation.md).
+5. Assess with [the rubrics](teaching/rubrics.md).
+
+### What do I need to install?
+
+Nothing, for almost all drills and for all 25 cases. You can do them on paper. These drills are the exceptions:
+
+| Drill                                                               | What you need                                                               |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| [SC-P-015](drills/exemplars/SC-P-015-drill-full.md) falsification   | Any AI chat assistant                                                       |
+| [SC-P-002](drills/exemplars/SC-P-002-drill-full.md) rule ablation   | Claude Code with a login. The test prompts use your plan or your API credit |
+| [SC-P-019](drills/exemplars/SC-P-019-drill-full.md) cold start      | Bash and Node.js. Claude Code only if you also want to ask the model        |
+| [SC-B-012](drills/exemplars/SC-B-012-drill-full.md) manifest check  | Bash and [uv](https://docs.astral.sh/uv/), which runs the Python script     |
+| [SC-P-021](drills/exemplars/SC-P-021-drill-full.md) reference sweep | Bash and Git, to build the small example repository and search it           |
+| [SC-A-002](drills/exemplars/SC-A-002-drill-full.md) mock data check | Node.js, only if you want to run your code                                  |
 
 ## What's in the Box
 
@@ -37,15 +70,15 @@ FORGE treats all four Foundation standards as peers. Every skill atom cites spec
 
 CO is a domain-agnostic methodology. FORGE covers all seven formalised applications, built in usage-weight order:
 
-| Application                | Atoms                    | Status                                               |
-| -------------------------- | ------------------------ | ---------------------------------------------------- |
-| **COC** (CO for Codegen)   | 57                       | Complete — primary layer, 232 journal entries        |
-| **COR** (CO for Research)  | 10 new + 18 cross-tagged | Complete — initial pass                              |
-| **COE** (CO for Education) | 15 new + 24 cross-tagged | Draft — design sources only, no field evidence yet   |
-| Compliance                 | --                       | Queued                                               |
-| Finance                    | --                       | Queued                                               |
-| Governance                 | --                       | Queued                                               |
-| Learners                   | --                       | Queued                                               |
+| Application                | Atoms                    | Status                                             |
+| -------------------------- | ------------------------ | -------------------------------------------------- |
+| **COC** (CO for Codegen)   | 57                       | Complete — primary layer, 232 journal entries      |
+| **COR** (CO for Research)  | 10 new + 18 cross-tagged | Complete — initial pass                            |
+| **COE** (CO for Education) | 15 new + 24 cross-tagged | Draft — design sources only, no field evidence yet |
+| Compliance                 | --                       | Queued                                             |
+| Finance                    | --                       | Queued                                             |
+| Governance                 | --                       | Queued                                             |
+| Learners                   | --                       | Queued                                             |
 
 ## What is a Skill Atom?
 
@@ -66,9 +99,9 @@ Example: **SC-B-005 Spec-to-code conformance audit** maps 8 normative spec state
 forge/
   catalog/               82 skill atoms (brokerage/, artifact/, practitioner/)
     README.md            Production index with 5 views
-    teaching-sequences.md    5 ordered atom sequences
+    teaching-sequences.md    7 ordered atom sequences
     routing-manifest.yaml    Dual-destination routing (forge / co-codegen / both)
-    co-codegen-variants/     13 variants for atelier/co-codegen/
+    co-codegen-variants/     13 variants for the wider CO ecosystem
     co-codegen-staging.md    Sync staging manifest
     spec-coverage.md         Gap report: 417 spec concepts, plus 22 of 37 COE concepts covered
     future-passes.md         Application pass queue (COR done, COE done, 4 queued)
@@ -81,9 +114,10 @@ forge/
     case-candidates.md   25 candidates (all expanded)
   teaching/              Reusable course-design scaffolding
     outcomes.md          82 learning outcome statements (one per atom)
-    prereqs.md           Atom-to-atom prerequisite graph (32 hard + ~190 soft edges, 67 pre-COE atoms)
+    prereqs.md           Atom-to-atom prerequisite graph (35 hard + 384 soft edges, all 82 atoms)
     rubrics.md           Mastery rubrics per atom (novice → advanced)
     clusters.md          8 themed atom bundles for course selection
+    facilitation.md      Instructor notes for the 25 cases
     modalities/          5 practice modality guides (drill, case, build, brokerage-rep, observation)
   README.md              This file
   CHANGELOG.md           Release history
@@ -103,11 +137,11 @@ FORGE is a library. Courses consume it. The pattern:
 6. **Use cases** from `cases/exemplars/` for narrative teaching
 7. **Propose new atoms** when you discover gaps — they go into FORGE first, then your course inherits them
 
-Atoms tagged `destination: both` also appear in `atelier/co-codegen/` for the broader CO ecosystem.
+Atoms tagged `destination: both` are also used outside FORGE, in the wider CO ecosystem.
 
 ## For CO Ecosystem Contributors
 
-Atoms tagged `destination: co-codegen` or `destination: both` are routed to `atelier/co-codegen/` via the routing manifest. This is the contributor-neutral methodology repo. If you are building CO applications outside FORGE, you consume the co-codegen atoms directly.
+Atoms tagged `destination: co-codegen` or `destination: both` also go to a separate methodology repository, which is not public. The routing manifest lists them. If you build CO applications outside FORGE, use these atoms directly from `catalog/`.
 
 ## Kailash Platform
 
@@ -123,10 +157,12 @@ All technical content uses the Kailash SDK framework family. FORGE never teaches
 | ML              | ML lifecycle (13 engines, polars-native)         |
 | Align           | LLM fine-tuning and serving                      |
 
-## Getting Started
+## Optional: Install the Kailash Packages
+
+You do not need this for any drill or case. It is for course builders who want to write and run their own Kailash examples. The installed files take about 7 GB on Linux.
 
 ```bash
-uv venv && uv sync
+uv sync --extra kailash
 ```
 
 ## License

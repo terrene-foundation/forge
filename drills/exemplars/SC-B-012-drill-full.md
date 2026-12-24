@@ -9,11 +9,22 @@ time_box_minutes: 15
 
 ## Setup
 
-The practitioner receives a working directory with the following structure:
+The practitioner builds a small working directory. You need Bash and [uv](https://docs.astral.sh/uv/). Copy this block into a terminal. It creates the folder `manifest-drill`, with a `.claude/` directory and a manifest of 16 entries:
 
-**`sync-manifest.yaml`** (15 entries):
+```bash
+mkdir manifest-drill && cd manifest-drill
+mkdir -p .claude/rules .claude/variants/{py,rs}/rules
+for f in zero-tolerance security git communication testing agents \
+         autonomous-execution cc-artifacts documentation journal; do
+  touch ".claude/rules/$f.md"
+done
+touch .claude/variants/py/rules/{python-environment,connection-pool}.md
+touch .claude/variants/rs/rules/trust-plane-security.md
+for d in nexus-agent-reference kaizen-multi-provider dataflow-pool-patterns; do
+  mkdir -p ".claude/variants/py/skills/$d" && touch ".claude/variants/py/skills/$d/SKILL.md"
+done
 
-```yaml
+cat > sync-manifest.yaml <<'EOF'
 globals:
   rules:
     - zero-tolerance.md
@@ -26,6 +37,7 @@ globals:
     - cc-artifacts.md
     - documentation.md
     - journal.md
+    - framework-first.md # planted: this file does not exist
 
 variants:
   py:
@@ -41,34 +53,14 @@ variant_only:
     skills:
       - nexus-agent-reference/
       - kaizen-multi-provider/
-```
-
-**Filesystem** (`.claude/` directory, 16 files):
-
-```
-.claude/rules/zero-tolerance.md
-.claude/rules/security.md
-.claude/rules/git.md
-.claude/rules/communication.md
-.claude/rules/testing.md
-.claude/rules/agents.md
-.claude/rules/autonomous-execution.md
-.claude/rules/cc-artifacts.md
-.claude/rules/documentation.md
-.claude/rules/journal.md
-.claude/variants/py/rules/python-environment.md
-.claude/variants/py/rules/connection-pool.md
-.claude/variants/py/skills/nexus-agent-reference/
-.claude/variants/py/skills/kaizen-multi-provider/
-.claude/variants/py/skills/dataflow-pool-patterns/    ← ORPHAN (on disk, not in manifest)
-.claude/variants/rs/rules/trust-plane-security.md
+EOF
 ```
 
 **Deliberately planted issues:**
 
-1. **One orphan variant:** `variants/py/skills/dataflow-pool-patterns/` exists on disk but is NOT in the manifest. This file will never be synced to any downstream template.
-2. **One stale entry:** Add `framework-first.md` to the `globals.rules` section of the manifest, but do NOT create the file on disk. The manifest references a file that does not exist.
-3. **One parity gap:** The `rs` section has `trust-plane-security.md` as a variant rule, but `py` does not have a corresponding variant (this is a legitimate parity gap -- Rust has a trust-plane crate, Python implements it differently).
+1. **One orphan variant:** `variants/py/skills/dataflow-pool-patterns/` exists on disk but is NOT in the manifest. It will never be synced to any downstream template.
+2. **One stale entry:** the manifest lists `framework-first.md` under `globals.rules`, but the file does not exist on disk.
+3. **Three parity gaps:** `py` has two variant rules that `rs` does not have, and `rs` has one that `py` does not have. These gaps are legitimate. For example, Rust has a trust-plane crate, and Python implements it differently.
 
 ## Task
 
@@ -80,106 +72,106 @@ variant_only:
 3. Run the script against the provided directory. Verify that it correctly identifies:
    - 1 orphan: `variants/py/skills/dataflow-pool-patterns/`
    - 1 stale entry: `globals/rules/framework-first.md`
-   - 1 parity gap: `trust-plane-security.md` exists in `rs` but not `py`
+   - 3 parity gaps: `python-environment.md` and `connection-pool.md` exist in `py` but not `rs`; `trust-plane-security.md` exists in `rs` but not `py`
 4. Explain why the script must exit non-zero on orphans and stale entries but not on parity gaps.
 
 ## Model Answer
 
-**Script** (`check-manifest-parity.sh`):
+**Script** (`check-manifest-parity.py`):
+
+```python
+import sys
+from pathlib import Path
+
+import yaml
+
+BASE = Path(".claude")
+manifest = yaml.safe_load(Path("sync-manifest.yaml").read_text())
+
+
+def entries(section):
+    """Return {target: {"rules/a.md", "skills/b", ...}} for one variant section."""
+    return {
+        target: {f"{kind}/{name.rstrip('/')}" for kind, names in kinds.items() for name in names}
+        for target, kinds in (manifest.get(section) or {}).items()
+    }
+
+
+variants, variant_only = entries("variants"), entries("variant_only")
+
+# 1. Orphans: on disk under variants/, but not in the manifest
+orphans = []
+for path in sorted(BASE.glob("variants/*/*/*")):
+    target, entry = path.parts[-3], "/".join(path.parts[-2:])
+    if entry not in variants.get(target, set()) | variant_only.get(target, set()):
+        orphans.append(f"variants/{target}/{entry}")
+
+# 2. Stale entries: in the manifest, but not on disk
+wanted = {
+    f"globals/{kind}/{name}": BASE / kind / name
+    for kind, names in manifest["globals"].items()
+    for name in names
+}
+for section in (variants, variant_only):
+    for target, names in section.items():
+        for entry in names:
+            wanted[f"variants/{target}/{entry}"] = BASE / "variants" / target / entry
+stale = sorted(label for label, path in wanted.items() if not path.exists())
+
+# 3. Parity gaps: in `variants:` for one target, but not for another (report only)
+gaps = [
+    f"{entry} exists in {target} but not {other}"
+    for target in variants
+    for entry in sorted(variants[target])
+    for other in variants
+    if other != target and entry not in variants[other]
+]
+
+for title, found in (("Orphans", orphans), ("Stale entries", stale), ("Parity gaps", gaps)):
+    print(f"--- {title}: {len(found)}")
+    for item in found:
+        print(f"  {item}")
+
+if orphans or stale:
+    print(f"FAIL: {len(orphans) + len(stale)} orphan/stale issues found. Halting.")
+    sys.exit(1)
+print("PASS: 0 orphans, 0 stale entries.")
+```
+
+Run it inside `manifest-drill`. The option `--with pyyaml` gives the script the YAML reader:
 
 ```bash
-#!/bin/bash
-set -euo pipefail
-
-MANIFEST="sync-manifest.yaml"
-BASE=".claude"
-ERRORS=0
-
-echo "=== Manifest Parity Check ==="
-
-# 1. Detect orphan variant files
-echo ""
-echo "--- Orphan Variants (on disk, not in manifest) ---"
-for target_dir in "$BASE/variants"/*/; do
-    target=$(basename "$target_dir")
-    # Walk all files under this variant target
-    find "$target_dir" -type f -o -type d -mindepth 2 | while read -r path; do
-        rel_path="${path#$BASE/variants/$target/}"
-        # Check if this relative path appears in the manifest under variants.$target or variant_only.$target
-        if ! grep -q "$rel_path" "$MANIFEST" 2>/dev/null; then
-            echo "  ORPHAN: variants/$target/$rel_path"
-            ERRORS=$((ERRORS + 1))
-        fi
-    done
-done
-
-# 2. Detect stale manifest entries
-echo ""
-echo "--- Stale Entries (in manifest, not on disk) ---"
-# Check globals
-for file in $(yq '.globals.rules[]' "$MANIFEST" 2>/dev/null); do
-    if [ ! -f "$BASE/rules/$file" ]; then
-        echo "  STALE: globals/rules/$file"
-        ERRORS=$((ERRORS + 1))
-    fi
-done
-
-# Check variant entries
-for target in $(yq '.variants | keys | .[]' "$MANIFEST" 2>/dev/null); do
-    for file in $(yq ".variants.$target.rules[]" "$MANIFEST" 2>/dev/null); do
-        if [ ! -f "$BASE/variants/$target/rules/$file" ]; then
-            echo "  STALE: variants/$target/rules/$file"
-            ERRORS=$((ERRORS + 1))
-        fi
-    done
-done
-
-# 3. Detect parity gaps (report only, no exit code)
-echo ""
-echo "--- Parity Gaps (variant covers some targets but not all) ---"
-TARGETS=$(yq '.variants | keys | .[]' "$MANIFEST" 2>/dev/null)
-for target in $TARGETS; do
-    for file in $(yq ".variants.$target.rules[]" "$MANIFEST" 2>/dev/null); do
-        for other_target in $TARGETS; do
-            if [ "$other_target" != "$target" ]; then
-                if ! yq ".variants.$other_target.rules[]" "$MANIFEST" 2>/dev/null | grep -q "$file"; then
-                    echo "  GAP: $file exists in $target but not $other_target"
-                fi
-            fi
-        done
-    done
-done
-
-echo ""
-if [ $ERRORS -gt 0 ]; then
-    echo "FAIL: $ERRORS orphan/stale issues found. Halting."
-    exit 1
-else
-    echo "PASS: 0 orphans, 0 stale entries."
-    exit 0
-fi
+uv run --no-project --with pyyaml python check-manifest-parity.py
 ```
 
-**Expected output:**
+**Expected output** (exit code 1):
 
 ```
-=== Manifest Parity Check ===
-
---- Orphan Variants (on disk, not in manifest) ---
-  ORPHAN: variants/py/skills/dataflow-pool-patterns/
-
---- Stale Entries (in manifest, not on disk) ---
-  STALE: globals/rules/framework-first.md
-
---- Parity Gaps (variant covers some targets but not all) ---
-  GAP: trust-plane-security.md exists in rs but not py
-
+--- Orphans: 1
+  variants/py/skills/dataflow-pool-patterns
+--- Stale entries: 1
+  globals/rules/framework-first.md
+--- Parity gaps: 3
+  rules/connection-pool.md exists in py but not rs
+  rules/python-environment.md exists in py but not rs
+  rules/trust-plane-security.md exists in rs but not py
 FAIL: 2 orphan/stale issues found. Halting.
 ```
 
 **Why exit non-zero on orphans/stale but not parity gaps:** Orphans and stale entries are bugs -- they mean the manifest and filesystem disagree about what exists. A sync running against a stale manifest will either error (file not found) or silently lose content (orphans never distributed). Parity gaps are expected design decisions -- Rust has `trust-plane-security.md` because Rust has a trust-plane crate; Python does not need it. Halting on parity gaps would make the script unusable in any repo with intentional language-specific content. The real script (journal 0029) found 91 parity gaps on first run, all pre-existing by design.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                               | Points |
+| --------------------------------------- | ------ |
+| Three-class detection                   | 2      |
+| Correct exit behaviour                  | 2      |
+| Orphan detected                         | 2      |
+| Stale entry detected                    | 2      |
+| variant_only excluded from parity check | 2      |
+| **Total**                               | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Three-class detection** (pass/fail): The script must detect all three classes (orphans, stale, parity gaps) as separate categories. A script that only checks for stale entries, or that conflates orphans with parity gaps, is incomplete.
 2. **Correct exit behaviour** (pass/fail): Exit non-zero on orphans or stale entries. Exit zero when only parity gaps are found. A script that exits zero on all findings (advisory-only) defeats the purpose -- the sync runs anyway from a broken manifest.

@@ -8,7 +8,7 @@ destination: forge
 
 Some atoms are genuinely standalone — a practitioner can learn them in isolation. Others compose into **teaching sequences** where atom A's output feeds atom B's input. This file maps the known sequences.
 
-Downstream course builders (`lyceum/courses/`) should present atoms within a sequence in order, not arbitrarily. Individual atoms are still self-contained (each has its own drill + evidence), but the sequence reveals how the moves chain together in practice.
+Course builders should present atoms within a sequence in order, not arbitrarily. Individual atoms are still self-contained (each has its own drill + evidence), but the sequence reveals how the moves chain together in practice.
 
 ## Sequence 1: Ablation / Rule-Optimization Workflow
 

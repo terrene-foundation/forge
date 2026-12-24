@@ -16,9 +16,6 @@ journal_evidence:
   - path: loom/journal/0040-DECISION-python-venv-enforcement.md
     polarity: POSITIVE
     quote: "All Python projects MUST use `.venv` at project root, managed by `uv`. Global Python is BLOCKED."
-  - path: loom/kaizen-cli-rs/workspaces/claude-code-analysis/journal/0011-TRADE-OFF-external-artifacts-vs-baked-in.md
-    polarity: NEGATIVE
-    quote: "Our external rules alone cost **2.7x more tokens** than Claude Code's entire baked-in system prompt. And that's JUST rules — add agents, skills, guides and we're at 5-10x."
 practice_modality: drill
 status: verified
 ---
@@ -29,7 +26,7 @@ Classify every rule in the CC artifact set as either **critical** (must be enfor
 
 ## When it fires
 
-When authoring or auditing a rule set. Specifically: (a) when a new rule is added and its enforcement tier has not been declared, (b) when the token budget for always-loaded rules exceeds a threshold (the 0011 entry suggests >30K tokens/turn is the pressure point), and (c) when a rule that was classified as advisory produces a violation pattern showing it should have been critical.
+When authoring or auditing a rule set. Specifically: (a) when a new rule is added and its enforcement tier has not been declared, (b) when the token budget for always-loaded rules exceeds a threshold (>30K tokens is a practical pressure point), and (c) when a rule that was classified as advisory produces a violation pattern showing it should have been critical.
 
 ## What it serves
 
@@ -39,7 +36,7 @@ CO §20 (Rule Classification) requires that rules be classified as critical or a
 
 - **loom-meta 0049** (POSITIVE) — The token ablation experiment empirically tested which rules the model follows without enforcement. The discovery that security basics, communication style, and path security were model-native for Claude provides the classification data: those rules can be advisory (or even removed for Claude) because the model's training already covers them. Rules where the model failed without enforcement (zero-tolerance, framework-first, independence) are the critical candidates. The experiment's methodology — clean-room ablation in an empty git repo — is itself the drill for this atom.
 - **loom-meta 0040** (POSITIVE) — Python venv enforcement was classified as critical and given a hook (`session-start.js` venv check). The rule does not just instruct — it detects missing `.venv` and warns. This is the pattern: the classification decision (critical) drove the enforcement mechanism (hook), not the other way around. Without the classification, the venv rule would have been another markdown file in `.claude/rules/` that the model might or might not follow.
-- **kaizen-cli-rs 0011** (NEGATIVE) — The token cost explosion (146KB external rules = 36K tokens/turn) is the consequence of not classifying. When all rules are treated as always-loaded advisory instructions, the token budget grows without bound. Classification is the mechanism that decides which rules must be in context (advisory) and which can be moved to hooks (critical, no longer needing token budget). The entry's "Option C Hybrid" recommendation is downstream of this classification — you cannot build the hybrid until you know which rules cross which boundary.
+  CASE-24 shows what happens without this classification: 146KB of external rules, about 36K tokens in every turn. When all rules are treated as always-loaded advisory instructions, the token budget grows without bound. Classification is the mechanism that decides which rules must be in context (advisory) and which can be moved to hooks (critical, no longer needing token budget).
 
 ## How to drill it
 

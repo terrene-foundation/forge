@@ -1,7 +1,7 @@
 ---
 drill_id: DR-SC-P-015
 source_atom: SC-P-015
-name: "End complex prompts with "what would invalidate this?" rather than "is this right?" — drill"
+name: 'End complex prompts with "what would invalidate this?" rather than "is this right?" — drill'
 craft_area: prompt
 practice_modality: drill
 difficulty: beginner

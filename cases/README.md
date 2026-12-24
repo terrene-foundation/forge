@@ -56,6 +56,8 @@ Every exemplar case has six sections:
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use`.
 
+The case file itself is the pre-reading. `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them to discuss a case.
+
 ## Index by Craft Layer
 
 ### Practitioner (Layer 1)

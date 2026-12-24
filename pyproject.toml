@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forge"
-version = "0.1.0"
+version = "0.8.0"
 description = "FORGE — Foundation for Orchestration, Reasoning, and Generative Engineering"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -21,7 +21,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Education",
 ]
-dependencies = [
+dependencies = []
+
+[project.optional-dependencies]
+# Only for people who write Kailash examples. No drill or case needs this.
+kailash = [
     "kailash>=2.8.5",
     "kailash-ml>=0.9.0",
     "kailash-dataflow>=2.0.7",
@@ -33,6 +37,10 @@ dependencies = [
     "polars>=1.0",
     "python-dotenv>=1.0",
 ]
+
+[tool.uv]
+# FORGE is a library of texts. There is no Python package to build.
+package = false
 
 [tool.ruff]
 target-version = "py311"

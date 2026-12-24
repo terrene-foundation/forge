@@ -48,24 +48,34 @@ The practitioner receives an architecture document and a module containing 8 sou
 
 ## Model Answer
 
-| # | Claim | Disposition | Evidence |
-|---|---|---|---|
-| 1 | polars 0.39 | CORRECTED | `Cargo.toml` declares polars = "0.53". 14 minor versions behind the doc's claim. API surface has changed significantly. Effort impact: reduces risk (newer version is better), but all code examples in the architecture doc will not compile against 0.53. |
-| 2 | ndarray 0.15 | CORRECTED | `Cargo.toml` declares ndarray = "0.16". Must match tract-onnx's internal ndarray. Using 0.15 would create type incompatibilities at the tract boundary. |
-| 3 | ort 2.0 (stable) | CORRECTED | `Cargo.toml` declares ort = "2.0.0-rc.12" (pre-release). Cargo semver resolution does not include pre-releases by default. Must specify the exact pre-release version or use stable 1.16.0. |
-| 4 | candle-core is ONNX backend | CORRECTED | `src/inference/candle.rs` loads safetensors models, not ONNX. The ONNX backend is `ort` (see `src/inference/onnx.rs`). Candle and ONNX serve different purposes. |
-| 5 | linfa 0.7 required for all inference | CORRECTED | `src/classical/linfa_bridge.rs` is behind `#[cfg(feature = "linfa")]` -- it is optional, not required. Only needed for classical ML, not for ONNX or neural inference. |
-| 6 | PyO3 bindings at root level | CORRECTED | `src/bindings/mod.rs` registers at submodule level. This is a new pattern -- existing bindings in the rest of the codebase register at root. ML would be the first submodule. |
-| 7 | Arrow IPC for zero-copy | CORRECTED | `src/dataframe/mod.rs` uses `pyo3-polars::PyDataFrame` for zero-copy, not Arrow IPC. The Arrow IPC pattern described in the doc does not work for this use case. |
-| 8 | No model registry | CORRECTED | `src/registry.rs` has 150 lines of basic model registry with save/load. The doc says it does not exist. |
-| 9 | No drift monitoring | CORRECTED | `src/drift/basic.rs` has 80 lines of statistical drift detection. The doc says it does not exist. |
-| 10 | 8-10 sessions full greenfield | CORRECTED | With a working model registry, drift detection, ONNX inference, candle inference, linfa bridge, DataFrame operations, and bindings already present, the effort is closer to 3-4 sessions of enhancement, not 8-10 sessions of greenfield. |
+| #   | Claim                                | Disposition | Evidence                                                                                                                                                                                                                                                    |
+| --- | ------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | polars 0.39                          | CORRECTED   | `Cargo.toml` declares polars = "0.53". 14 minor versions behind the doc's claim. API surface has changed significantly. Effort impact: reduces risk (newer version is better), but all code examples in the architecture doc will not compile against 0.53. |
+| 2   | ndarray 0.15                         | CORRECTED   | `Cargo.toml` declares ndarray = "0.16". Must match tract-onnx's internal ndarray. Using 0.15 would create type incompatibilities at the tract boundary.                                                                                                     |
+| 3   | ort 2.0 (stable)                     | CORRECTED   | `Cargo.toml` declares ort = "2.0.0-rc.12" (pre-release). Cargo semver resolution does not include pre-releases by default. Must specify the exact pre-release version or use stable 1.16.0.                                                                 |
+| 4   | candle-core is ONNX backend          | CORRECTED   | `src/inference/candle.rs` loads safetensors models, not ONNX. The ONNX backend is `ort` (see `src/inference/onnx.rs`). Candle and ONNX serve different purposes.                                                                                            |
+| 5   | linfa 0.7 required for all inference | CORRECTED   | `src/classical/linfa_bridge.rs` is behind `#[cfg(feature = "linfa")]` -- it is optional, not required. Only needed for classical ML, not for ONNX or neural inference.                                                                                      |
+| 6   | PyO3 bindings at root level          | CORRECTED   | `src/bindings/mod.rs` registers at submodule level. This is a new pattern -- existing bindings in the rest of the codebase register at root. ML would be the first submodule.                                                                               |
+| 7   | Arrow IPC for zero-copy              | CORRECTED   | `src/dataframe/mod.rs` uses `pyo3-polars::PyDataFrame` for zero-copy, not Arrow IPC. The Arrow IPC pattern described in the doc does not work for this use case.                                                                                            |
+| 8   | No model registry                    | CORRECTED   | `src/registry.rs` has 150 lines of basic model registry with save/load. The doc says it does not exist.                                                                                                                                                     |
+| 9   | No drift monitoring                  | CORRECTED   | `src/drift/basic.rs` has 80 lines of statistical drift detection. The doc says it does not exist.                                                                                                                                                           |
+| 10  | 8-10 sessions full greenfield        | CORRECTED   | With a working model registry, drift detection, ONNX inference, candle inference, linfa bridge, DataFrame operations, and bindings already present, the effort is closer to 3-4 sessions of enhancement, not 8-10 sessions of greenfield.                   |
 
 **Score: 0 CONFIRMED, 10 CORRECTED, 0 ABSENT.** Every claim in the architecture doc was wrong. This is an extreme case, but it mirrors the real kailash-ml-crate finding (journal 0001) where 12 corrections were found, 3 of them critical.
 
 **Effort revision:** Down from 8-10 sessions to 3-4 sessions. The codebase already has most components in partial or complete form. The primary work is enhancing existing implementations and fixing the dependency version issues, not building from scratch.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                     | Points |
+| ----------------------------- | ------ |
+| Claim extraction completeness | 3      |
+| Correction specificity        | 3      |
+| Effort estimate direction     | 2      |
+| Dependency version audit      | 2      |
+| **Total**                     | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Claim extraction completeness** (pass: 8/10 or better): The practitioner must extract at least 8 testable claims from the document. Practitioners who extract only 4-5 obvious claims (the version numbers) and skip the structural claims (binding pattern, Arrow IPC, candle purpose) are missing the highest-impact corrections.
 2. **Correction specificity** (pass: 7/10 specific): Vague corrections like "version wrong" score zero. Specific corrections like "doc says polars 0.39, Cargo.toml says 0.53, 14 minor versions with significant API changes" score full. Each correction must name the doc's claim, the code's reality, and the impact.

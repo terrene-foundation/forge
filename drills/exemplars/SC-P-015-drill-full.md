@@ -1,8 +1,8 @@
 ---
 drill_id: DR-SC-P-015-FULL
 source_atom: SC-P-015
-difficulty: intermediate
-time_box_minutes: 30
+difficulty: beginner
+time_box_minutes: 15
 ---
 
 # End Complex Prompts with "What Would Invalidate This?" Rather Than "Is This Right?"
@@ -39,7 +39,7 @@ These outputs are modelled on the real deliverables from journal entry `0034-RIS
 
 - Confirmation question: "Does this dependency analysis look correct?"
 - Falsification question: "The plan says B0 takes 2-3 sessions, but the dependency analysis itself was produced by the same analytical process. If the 2-3 session estimate is wrong by even 1 session, which downstream milestones slip and by how much?"
-- Expected finding: The falsification question reveals that B0 is on the critical path with an 8-item dependency chain. A 1-session slip in B0 cascades into a 1-session slip across the entire plan. The confirmation question would have received "yes, the analysis is correct."
+- Expected finding: The falsification question reveals that B0 is on the critical path. A 1-session slip in B0 cascades into a 1-session slip across the entire plan. The confirmation question would have received "yes, the analysis is correct."
 
 **Output 2 -- Risk Assessment:**
 
@@ -53,7 +53,17 @@ These outputs are modelled on the real deliverables from journal entry `0034-RIS
 - Falsification question: "The deep analysis estimates 7 sessions for the full refactor scope. WS-1C claims 2-3 sessions for the abstraction layer only. Given that the deep analysis was produced by the same analytical process and examined every coupling point in the 2,436-line `core.py`, what justification exists for the compressed estimate -- and if none, should the dependency analysis document be considered unreliable on other estimates as well?"
 - Expected finding: The falsification question surfaces the internal estimate contradiction (7 sessions vs 2-3 sessions) and questions whether the contradiction undermines trust in other estimates from the same document. This is the exact question from journal 0034's "For Discussion" section, and it led to the recommendation to split B0 into B0a and B0b with independent gates.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                    | Points |
+| ---------------------------- | ------ |
+| Falsification specificity    | 3      |
+| Surfaced weakness is genuine | 3      |
+| Root cause articulation      | 2      |
+| Rule quality                 | 2      |
+| **Total**                    | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Falsification specificity** (pass/fail): Each falsification question must target a specific claim, number, or assumption. "Is there anything wrong with this?" is too broad and will be treated by the model as equivalent to a confirmation question. "What justification exists for the 2-3 session estimate given the deep analysis says 7?" is specific enough.
 2. **Surfaced weakness is genuine** (pass: 2/3): At least 2 of the 3 falsification questions must surface a weakness that the corresponding confirmation question did not. If the model gives the same answer to both questions, the falsification question was not specific enough.

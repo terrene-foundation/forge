@@ -51,13 +51,13 @@ The brief deliberately presents requirements as a flat list without milestone st
 
 **Milestone decomposition** (modelled on journal entry 0016, kailash-py PACT sprint):
 
-| Milestone | Requirements | Depends On | Gate | Evidence |
-|---|---|---|---|---|
-| M1: Compilation + Bridges | #1, #2, #8 | None | Compilation gate | `compile_org()` handles headless departments correctly. `create_bridge()` validates bilateral consent. `check_access()` blocks vacant roles. All three tested with positive and negative cases. |
-| M2: Envelope Enforcement | #3, #4 | None | Tightening gate | `validate_tightening()` checks all 7 dimensions. Write-time validation rejects envelope widening on every dimension, verified by attempting to widen each one. |
-| M3: Vacancy + Deadlines | #5, #9, #10 | M1 | Vacancy gate | Interim envelope is computed for vacant roles. `verify_action()` blocks vacant roles. Designation deadline is configurable (not hardcoded to 24h). |
-| M4: EATP Integration | #6, #7 | None | EATP gate | Every governance action (compile, bridge, envelope change, vacancy designation) emits a corresponding EATP record. Audit trail anchors are referenced in each record. Zero governance actions exist without EATP records. |
-| M5: Validation | #11, #12 | M1, M2, M3, M4 | Convergence gate | Red team passes with zero CRITICAL findings. Cross-SDK parity matrix shows all 12 requirements satisfied in both Python and Rust. All GitHub issues from prior audits are closed. |
+| Milestone                 | Requirements | Depends On     | Gate             | Evidence                                                                                                                                                                                                                  |
+| ------------------------- | ------------ | -------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1: Compilation + Bridges | #1, #2, #8   | None           | Compilation gate | `compile_org()` handles headless departments correctly. `create_bridge()` validates bilateral consent. `check_access()` blocks vacant roles. All three tested with positive and negative cases.                           |
+| M2: Envelope Enforcement  | #3, #4       | None           | Tightening gate  | `validate_tightening()` checks all 7 dimensions. Write-time validation rejects envelope widening on every dimension, verified by attempting to widen each one.                                                            |
+| M3: Vacancy + Deadlines   | #5, #9, #10  | M1             | Vacancy gate     | Interim envelope is computed for vacant roles. `verify_action()` blocks vacant roles. Designation deadline is configurable (not hardcoded to 24h).                                                                        |
+| M4: EATP Integration      | #6, #7       | None           | EATP gate        | Every governance action (compile, bridge, envelope change, vacancy designation) emits a corresponding EATP record. Audit trail anchors are referenced in each record. Zero governance actions exist without EATP records. |
+| M5: Validation            | #11, #12     | M1, M2, M3, M4 | Convergence gate | Red team passes with zero CRITICAL findings. Cross-SDK parity matrix shows all 12 requirements satisfied in both Python and Rust. All GitHub issues from prior audits are closed.                                         |
 
 **Parallelisation map:**
 
@@ -68,6 +68,7 @@ The brief deliberately presents requirements as a flat list without milestone st
 **Maximum concurrency:** 3 milestones at Stage 1. The critical path is M1 then M3 then M5 (compilation is the root that enables vacancy handling, and vacancy is the last feature-level milestone before validation).
 
 **Effort estimates:**
+
 - M1: 1 session (compilation + bridges + access checks are well-understood)
 - M2: 1 session (envelope enforcement across 7 dimensions)
 - M3: 0.5 session (vacancy handling is small but depends on M1 output)
@@ -77,7 +78,18 @@ The brief deliberately presents requirements as a flat list without milestone st
 
 This structure mirrors the real decomposition from journal 0016: 4 PACT conformance issues decomposed into 14 todos across 5 milestones, with M1/M2/M4 parallel, M3 depending on M2, and M5 as convergence.
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                            | Points |
+| ------------------------------------ | ------ |
+| Dependency graph correctness         | 2      |
+| No artificial sequencing             | 2      |
+| Gate evidence is concrete            | 2      |
+| Convergence milestone identified     | 2      |
+| Effort estimate uses parallelisation | 2      |
+| **Total**                            | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Dependency graph correctness** (pass/fail): The practitioner must identify that vacancy (#5) depends on compilation (#1) and that EATP (#6) depends on audit trail (#7). Missing either dependency means the milestone decomposition will allow work to start before its prerequisites are met.
 2. **No artificial sequencing** (pass/fail): M1, M2, and M4 must be identified as parallelisable. A practitioner who sequences them (M1 then M2 then M4) forces serial execution of work that has no dependency relationship. The kailash-py journal 0016 explicitly notes: "M1, M2, M4 can execute in parallel."

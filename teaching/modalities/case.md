@@ -7,7 +7,7 @@ modality: case
 
 # Case
 
-A case is a narrative-first learning move. The practitioner reads a real journal entry from the COC corpus, works through what happened, and maps the situation onto the spec concepts the atom serves. The journal narrative is the vehicle — without the narrative, the atom collapses into a definition.
+A case is a narrative-first learning move. The practitioner reads a case file about a real event, works through what happened, and maps the situation onto the spec concepts the atom serves. The narrative is the vehicle — without the narrative, the atom collapses into a definition.
 
 ## What a case is
 
@@ -21,6 +21,8 @@ Every exemplar case in `cases/exemplars/` has six sections:
 6. **Discussion Questions** — 2-3 probing questions, at least one counterfactual
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use` (teaching / discussion / assessment).
+
+The case file is complete. It is the pre-reading. The field `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them.
 
 ## When to pick a case
 
@@ -41,8 +43,8 @@ Do not pick a case when:
 
 **Assignment phase:**
 
-1. Assign the case as pre-reading. The practitioner must read the full journal entry at the cited `source_path`, not a summary.
-2. Practitioners come to the session having already read Sections 1-4 of the case file (Situation → Outcome), but _not_ Section 5 (Spec Connection) or Section 6 (Discussion Questions).
+1. Assign Sections 1-4 of the case file (Situation → Outcome) as pre-reading. The practitioner reads the full text, not a summary.
+2. Ask the practitioners _not_ to read Section 5 (Spec Connection) or Section 6 (Discussion Questions) before the session.
 
 **Session phase:** 3. Open with the Situation. Re-ground the narrative in the practitioner's working memory; do not assume the pre-read sticks. 4. Walk through the Trigger. Ask: "What did the practitioner in this story notice first?" This is the attentional move — the moment of pattern recognition that made everything else possible. 5. Work through the Move. Distinguish what was actually done from what, in hindsight, should have been done. Many cases involve a missed move that was only identified after the fact. 6. Open the Discussion Questions. These are not rhetorical. The facilitator should push for specific answers, including the counterfactual. 7. _Only now_ reveal the Spec Connection section. The practitioners should have already been gesturing toward the concepts — the reveal confirms the connection rather than introducing it.
 
@@ -63,7 +65,7 @@ A case is not complete when the practitioners have listened to the facilitator w
 
 ## Common failure modes
 
-1. **Summarizing the journal entry instead of reading it.** The case format depends on the practitioners having the original narrative in their head. A summary loses the texture that makes the move visible. Fix: make the full journal entry required pre-reading and verify it at the top of the session.
+1. **Summarizing the case instead of reading it.** The case format depends on the practitioners having the original narrative in their head. A summary loses the texture that makes the move visible. Fix: make Sections 1-4 of the case file required pre-reading and verify it at the top of the session.
 
 2. **Revealing the Spec Connection too early.** If the practitioners are told upfront which CO section the case illustrates, they stop doing the pattern-matching work and start looking for confirming evidence. The reveal must come after the discussion, not before.
 
@@ -71,14 +73,14 @@ A case is not complete when the practitioners have listened to the facilitator w
 
 4. **Missing the counterfactual.** Every case has at least one counterfactual question ("what if the practitioner had not noticed the pattern?"). This is where the stakes of the move become visible. Facilitators tempted to skip counterfactuals for time are skipping the most valuable part.
 
-5. **Running a case where the journal entry does not exist.** Every case cites a `source_path`. If the file is missing or has been moved, the case is broken. Fix: verify source paths before each session.
+5. **Sending practitioners to the source journal.** They cannot open it. Everything they need for the discussion is in the case file or in the question itself. If a question needs a fact that is missing, say so and discuss how you would find it.
 
 ## Assessment compatibility
 
-Cases work for assessment when the scenario is novel — either a different journal entry that illustrates the same atom, or a hypothetical situation the practitioner must analyze using the atom's framework. Straight re-use of the exemplar case for assessment rewards memory, not skill.
+Cases work for assessment when the scenario is novel — either a different real event that illustrates the same atom, or a hypothetical situation the practitioner must analyze using the atom's framework. Straight re-use of the exemplar case for assessment rewards memory, not skill.
 
 The `recommended_use` field in each case frontmatter indicates whether the case is primarily for teaching, discussion, or assessment. The 25 current cases split roughly 11 / 8 / 6.
 
 ## Atoms using this modality
 
-See `catalog/README.md` Index 4 (Practice Modality) and `cases/README.md` for the full list. ~22 atoms use the case modality, with 25 fully-expanded exemplar cases available in `cases/exemplars/`.
+See `catalog/README.md` Index 4 (Practice Modality) and `cases/README.md` for the full list. 20 atoms use the case modality, with 25 fully-expanded exemplar cases available in `cases/exemplars/`.

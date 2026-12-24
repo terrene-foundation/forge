@@ -99,7 +99,7 @@ Give the practitioner a scenario: an instructor has just completed their second 
 4. **Identify which single-cohort patterns to prune** — for each pattern that appeared in only one cohort, apply the pruning criterion and state the disposition. Explain why premature formalization of a single-cohort pattern is overcorrection.
 5. **Design the semester-end review agenda** — specify who attends (instructor only for Level 2), what evidence is presented, what decisions are made, and what approval gates exist for each formalization.
 
-Score: 2 points per observation target correctly defined with concrete capture method (10 total). 2 points for correctly identifying which patterns to formalize vs prune from the mock data. 2 points for correctly applying confidence thresholds including the unit distinction (attempts vs cohorts). 2 points for the semester-end review agenda with explicit approval gates. Minus 2 for formalizing a single-cohort pattern without confirmation. Minus 2 for treating all five observation targets as one data source.
+Score: 1 point per observation target correctly defined with concrete capture method (5 total). 2 points for correctly identifying which patterns to formalize vs prune from the mock data. 2 points for correctly applying confidence thresholds including the unit distinction (attempts vs cohorts). 1 point for the semester-end review agenda with explicit approval gates. Minus 2 for formalizing a single-cohort pattern without confirmation. Minus 2 for treating all five observation targets as one data source.
 
 ## Common failure mode
 

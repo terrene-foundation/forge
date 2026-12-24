@@ -38,20 +38,21 @@ The practitioner receives two documents:
 
 ## Model Answer
 
-| # | Spec Requirement | Disposition | Evidence |
-|---|---|---|---|
-| 1 | EATP record emission | GAP | `governance.py` has zero imports from any EATP module. GovernanceEngine never instantiates a TrustStore. No call chain from governance actions to EATP records exists. |
-| 2 | Write-time tightening (7 dims) | PARTIAL | `envelopes.py:validate_tightening()` checks 4 of 7 dimensions. Temporal, Data Access, and Communication have runtime intersection functions (lines 80-110) but these are not called during write-time validation. |
-| 3 | `compile_org()` vacant head | GAP | `governance.py:compile_org()` silently drops departments without a head role. No auto-creation of vacant heads. |
-| 4 | Bilateral consent | GAP | `governance.py:create_bridge()` validates LCA approval at line ~85 but has no consent mechanism for endpoint roles. |
-| 5 | Bridge scope vs envelopes | GAP | No envelope validation in `create_bridge()`. Bridge scope is accepted without checking role envelope boundaries. |
-| 6 | `verify_action()` vacancy | GAP | `engine.py:verify_action()` has zero vacancy checks. Compare with `check_access()` at lines 112-119 which correctly blocks vacant roles. Asymmetric enforcement. |
-| 7 | Interim envelope | GAP | `engine.py:check_access()` returns a hard block for any vacancy without designation. No interim envelope logic exists. |
-| 8 | Configurable deadline | GAP | The 24-hour deadline is hardcoded. No configuration parameter exists. |
+| #   | Spec Requirement               | Disposition | Evidence                                                                                                                                                                                                          |
+| --- | ------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | EATP record emission           | GAP         | `governance.py` has zero imports from any EATP module. GovernanceEngine never instantiates a TrustStore. No call chain from governance actions to EATP records exists.                                            |
+| 2   | Write-time tightening (7 dims) | PARTIAL     | `envelopes.py:validate_tightening()` checks 4 of 7 dimensions. Temporal, Data Access, and Communication have runtime intersection functions (lines 80-110) but these are not called during write-time validation. |
+| 3   | `compile_org()` vacant head    | GAP         | `governance.py:compile_org()` silently drops departments without a head role. No auto-creation of vacant heads.                                                                                                   |
+| 4   | Bilateral consent              | GAP         | `governance.py:create_bridge()` validates LCA approval at line ~85 but has no consent mechanism for endpoint roles.                                                                                               |
+| 5   | Bridge scope vs envelopes      | GAP         | No envelope validation in `create_bridge()`. Bridge scope is accepted without checking role envelope boundaries.                                                                                                  |
+| 6   | `verify_action()` vacancy      | GAP         | `engine.py:verify_action()` has zero vacancy checks. Compare with `check_access()` at lines 112-119 which correctly blocks vacant roles. Asymmetric enforcement.                                                  |
+| 7   | Interim envelope               | GAP         | `engine.py:check_access()` returns a hard block for any vacancy without designation. No interim envelope logic exists.                                                                                            |
+| 8   | Configurable deadline          | GAP         | The 24-hour deadline is hardcoded. No configuration parameter exists.                                                                                                                                             |
 
 **Gap summary:** 6 full GAPS (items 1, 3, 4, 5, 6, 7), 1 PARTIAL (item 2), 1 SHOULD-level GAP (item 8). Zero CONFIRMED items. This matches the real findings from journal entries 0014 and 0001: the PACT Python module had systematic spec-conformance gaps despite passing all existing tests.
 
 **Issue titles:**
+
 - "PACT: GovernanceEngine never emits EATP records (normative per spec Section 5.7)"
 - "PACT: validate_tightening() checks 4 of 7 envelope dimensions"
 - "PACT: compile_org() silently drops headless departments instead of auto-creating vacant heads"
@@ -61,7 +62,17 @@ The practitioner receives two documents:
 - "PACT: No interim envelope during vacancy designation window"
 - "PACT: 24-hour vacancy deadline is hardcoded, not configurable"
 
-## Scoring Criteria
+## Scoring
+
+| Criterion                  | Points |
+| -------------------------- | ------ |
+| Checklist completeness     | 3      |
+| Asymmetry detection        | 3      |
+| Specificity of gap entries | 2      |
+| MUST vs SHOULD ordering    | 2      |
+| **Total**                  | **10** |
+
+Give the points for a criterion only if the answer passes it. The list explains when it passes:
 
 1. **Checklist completeness** (pass/fail): The practitioner produces a row for every one of the 8 normative statements. Practitioners who spot 4-5 "obvious" gaps and stop without systematic coverage are failing -- the checklist discipline is the point.
 2. **Asymmetry detection** (pass/fail): The practitioner identifies that `check_access()` enforces the vacancy check but `verify_action()` does not. This is the canonical trap from kailash-rs journal 0001: two code paths, one enforced, one not. Missing this gap is the single most common failure.

@@ -52,7 +52,7 @@ The deeper consequence is a rule: when a red team finds a bug in a synced artifa
 
 ## 6. Discussion Questions
 
-1. The skill files referenced directories `07-eatp-reference/` and `08-care-reference/`, but the actual directories were `26-` and `27-`. When were the directories renumbered, and why did the references not update? Is this a sync failure (the renumbering should have propagated) or a maintenance failure (nobody checked cross-references after renumbering)? What process would prevent this class of bug?
+1. The skill files referenced directories `07-eatp-reference/` and `08-care-reference/`, but the actual directories were `26-` and `27-`. The case does not say when the numbers changed. What would you check to find out whether this is a sync failure (the renumbering should have propagated) or a maintenance failure (nobody checked cross-references after renumbering)? What process would prevent this class of bug?
 
 2. The progressive-disclosure system failed silently when the directory path was wrong. If it had failed loudly (error on startup, refusing to proceed), the bug would have been caught immediately. But loud failure would also mean that any path typo in any skill file would block the entire session. How should a progressive-disclosure system balance "fail on missing references" against "proceed gracefully when optional content is absent"?
 

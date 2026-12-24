@@ -1,7 +1,7 @@
 ---
 drill_id: DR-SC-B-015
 source_atom: SC-B-015
-name: "Reinterpret MUST rules from "human performs" to "human approves" and amend the rule text — drill"
+name: 'Reinterpret MUST rules from "human performs" to "human approves" and amend the rule text — drill'
 craft_area: intervene-when
 practice_modality: brokerage-rep
 difficulty: intermediate

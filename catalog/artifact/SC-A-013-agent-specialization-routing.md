@@ -9,9 +9,6 @@ spec_lineage:
   - CO §9 — Layer 1 — Intent
   - CO §11 — Routing Rules
 journal_evidence:
-  - path: loom/kaizen-cli-rs/workspaces/claude-code-analysis/journal/0007-DECISION-capability-development-priorities.md
-    polarity: POSITIVE
-    quote: "Rather than copying Claude Code feature-for-feature, we prioritize shipping the capabilities that Anthropic gates from external users or leaves as implicit knowledge."
   - path: loom/kaizen-cli-rs/workspaces/claude-code-analysis/journal/0022-DECISION-entry-point-wiring-and-subagents.md
     polarity: POSITIVE
     quote: "Sub-agent protocol — src/agents/ module with AgentContext (tokio task-local), BuiltinAgentRegistry (5 agents), spawn_sync/spawn_background execution paths."
@@ -36,7 +33,6 @@ CO §9 (Layer 1 — Intent) requires that the implementation "define at least tw
 
 ## Evidence walkthrough
 
-- **kaizen-cli-rs 0007** (POSITIVE) — The capability development priorities entry explicitly designed routing for 25+ capabilities across 5 phases. Rather than building everything and letting the orchestrator sort it out, each capability was assigned to a phase with explicit prerequisites and a clear ownership path (e.g., "Bash tool with exec policy enforcement" is Phase 1; "Sub-agent spawning via kaizen-agents orchestration" is Phase 3). The routing was the plan; the implementation followed the routing. The entry also shows the routing decision as a strategic choice: "Ship What They Gate" determined which capabilities entered the system at all.
 - **kaizen-cli-rs 0022** (POSITIVE) — The entry-point wiring session connected four subsystems (SystemPromptBuilder, MCP bridge, permission extraction, sub-agent protocol) into a production entry point. The sub-agent protocol used a BuiltinAgentRegistry with 5 named agents and two execution paths (spawn*sync, spawn_background). The routing was structural: each subsystem had a defined entry point and a defined dispatch path. The CompositeToolExecutor routed by `mcp*` prefix, making the routing rule explicit and inspectable rather than buried in conditional logic.
 - **kailash-rs 0007** (POSITIVE) — The codification scope decision demonstrates routing at the knowledge level: 6 PRs across two domains (PACT (primitives) governance and Kaizen streaming) were routed to existing skill files rather than new ones, because the new features were "extensions of existing documented patterns, not new architectural concepts." This is specialist-routing applied to knowledge artifacts — the question "which skill file owns this PR's documentation?" has the same structure as "which agent owns this request?" and the same answer: explicit, upfront, authored.
 

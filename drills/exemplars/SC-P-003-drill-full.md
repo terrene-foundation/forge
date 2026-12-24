@@ -159,7 +159,7 @@ def test_vacant_role_cannot_dissolve_bridge():
 
 The test will **fail**. `approve_bridge()`, `reject_bridge()`, and `dissolve_bridge()` check whether the caller is a bridge participant but never check whether the caller's role is vacant. A vacant role passes the authorization check and successfully approves, rejects, or dissolves the bridge.
 
-The missing guard is a vacancy check at the top of each bridge-action method. The fix adds 3 lines (one per method):
+The missing guard is a vacancy check at the top of each bridge-action method. The fix adds one two-line check per method:
 
 ```python
 def approve_bridge(self, bridge_id, approver_role_id):

@@ -2,6 +2,8 @@
 
 **82 drill specs** extracted from the skill atom catalog. Each drill spec captures the "How to drill it" section from its source atom as a structured, reusable practice unit.
 
+**Which file do I use?** To practise, open the full drill in `exemplars/`. It has everything you need: setup, task, model answer, and scoring. The files in `specs/` are short design notes for course builders. Some of them name journal entries that are not public.
+
 ## Directory structure
 
 ```
@@ -45,13 +47,13 @@ drills/
 | DR-SC-P-025 | Tier-ranked literature search                                     | drill         | intermediate | 30m  |
 | DR-SC-P-029 | Post-publication gap check                                        | drill         | intermediate | 30m  |
 | DR-SC-P-030 | Academic register calibration                                     | case          | intermediate | 30m  |
-| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)                | drill         | intermediate | 30m  |
-| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)         | drill         | intermediate | 30m  |
+| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)                | drill         | advanced     | 45m  |
+| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)         | drill         | advanced     | 45m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels            | drill         | intermediate | 30m  |
 | DR-SC-P-040 | Design an assessment agent ensemble with model tier selection     | drill         | intermediate | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill         | intermediate | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill         | beginner     | 30m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design                  | drill         | intermediate | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge growth       | drill         | intermediate | 30m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge growth       | drill         | advanced     | 45m  |
 
 ### attend-when (7 drills)
 
@@ -116,16 +118,16 @@ drills/
 | DR-SC-P-018 | Split a multi-session blocker into fast-unblock and parallel-comp | drill         | beginner     | 15m  |
 | DR-SC-P-021 | Grep the entire repo for dangling references immediately after ev | drill         | beginner     | 15m  |
 | DR-SC-P-023 | Insert a gating workspace at integration seams rather than adding | drill         | beginner     | 15m  |
-| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | drill         | intermediate | 30m  |
+| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | drill         | beginner     | 30m  |
 | DR-SC-P-036 | Design a partial-freedom assessment (Spectrum Level 2)            | drill         | intermediate | 30m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels            | drill         | intermediate | 30m  |
 | DR-SC-P-040 | Design an assessment agent ensemble with model tier selection     | drill         | intermediate | 30m  |
-| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intermediate | 30m  |
+| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intermediate | 45m  |
 | DR-SC-P-042 | Configure approval gates with evidence requirements               | drill         | intermediate | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill         | intermediate | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill         | beginner     | 30m  |
 | DR-SC-P-044 | Design anti-amnesia injection for educational sessions            | drill         | intermediate | 30m  |
 | DR-SC-P-045 | Design anti-gaming mitigations for AI-assisted assessment         | drill         | intermediate | 30m  |
-| DR-SC-P-046 | Implement hash chain integrity for academic assessment            | drill         | intermediate | 30m  |
+| DR-SC-P-046 | Implement hash chain integrity for academic assessment            | drill         | advanced     | 45m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design                  | drill         | intermediate | 30m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output                      | drill         | intermediate | 30m  |
 
@@ -146,7 +148,7 @@ drills/
 | DR-SC-P-012 | Decide whether to demote or strengthen a rule when ablation shows | case          | intermediate | 30m  |
 | DR-SC-P-014 | Distinguish pre-existing failures from pre-existing gaps when app | case          | intermediate | 30m  |
 | DR-SC-P-024 | Intervene when a temporary workaround accumulates its second cons | case          | intermediate | 30m  |
-| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intermediate | 30m  |
+| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intermediate | 45m  |
 
 ### prompt (1 drills)
 
@@ -169,8 +171,8 @@ drills/
 | ----------- | --------------------------------------------------------- | -------- | ------------ | ---- |
 | DR-SC-P-028 | Multi-perspective synthesis                               | case     | intermediate | 30m  |
 | DR-SC-P-031 | Venue strategy as constraint envelope                     | case     | intermediate | 30m  |
-| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)        | drill    | intermediate | 30m  |
-| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4) | drill    | intermediate | 30m  |
+| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)        | drill    | advanced     | 45m  |
+| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4) | drill    | advanced     | 45m  |
 
 ### act-communicate (1 drills)
 
@@ -183,9 +185,9 @@ drills/
 | Drill ID    | Name                                                        | Modality | Difficulty   | Time |
 | ----------- | ----------------------------------------------------------- | -------- | ------------ | ---- |
 | DR-SC-P-045 | Design anti-gaming mitigations for AI-assisted assessment   | drill    | intermediate | 30m  |
-| DR-SC-P-046 | Implement hash chain integrity for academic assessment      | drill    | intermediate | 30m  |
+| DR-SC-P-046 | Implement hash chain integrity for academic assessment      | drill    | advanced     | 45m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output                | drill    | intermediate | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge growth | drill    | intermediate | 30m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge growth | drill    | advanced     | 45m  |
 
 ## COR Application — Research Craft (10 drills)
 
@@ -212,21 +214,21 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 
 | Drill ID    | Name                                                          | Craft area                    | Modality | Difficulty   | Time |
 | ----------- | ------------------------------------------------------------- | ----------------------------- | -------- | ------------ | ---- |
-| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)     | intervene-how                 | drill    | intermediate | 30m  |
+| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)     | intervene-how                 | drill    | beginner     | 30m  |
 | DR-SC-P-036 | Design a partial-freedom assessment (Spectrum Level 2)        | intervene-how                 | drill    | intermediate | 30m  |
-| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)            | decide, attend-how            | drill    | intermediate | 30m  |
-| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)     | decide, attend-how            | drill    | intermediate | 30m  |
+| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)            | decide, attend-how            | drill    | advanced     | 45m  |
+| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)     | decide, attend-how            | drill    | advanced     | 45m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels        | attend-how, intervene-how     | drill    | intermediate | 30m  |
 | DR-SC-P-040 | Design an assessment agent ensemble with model tier selection | intervene-how, attend-how     | drill    | intermediate | 30m  |
-| DR-SC-P-041 | Run the four-phase instructor assessment workflow             | intervene-how, intervene-when | drill    | intermediate | 30m  |
+| DR-SC-P-041 | Run the four-phase instructor assessment workflow             | intervene-how, intervene-when | drill    | intermediate | 45m  |
 | DR-SC-P-042 | Configure approval gates with evidence requirements           | intervene-how                 | drill    | intermediate | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline              | intervene-how, attend-how     | drill    | intermediate | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline              | intervene-how, attend-how     | drill    | beginner     | 30m  |
 | DR-SC-P-044 | Design anti-amnesia injection for educational sessions        | intervene-how                 | drill    | intermediate | 30m  |
 | DR-SC-P-045 | Design anti-gaming mitigations for AI-assisted assessment     | intervene-how, attend-what    | drill    | intermediate | 30m  |
-| DR-SC-P-046 | Implement hash chain integrity for academic assessment        | intervene-how, attend-what    | drill    | intermediate | 30m  |
+| DR-SC-P-046 | Implement hash chain integrity for academic assessment        | intervene-how, attend-what    | drill    | advanced     | 45m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design              | attend-how, intervene-how     | drill    | intermediate | 30m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output                  | intervene-how, attend-what    | drill    | intermediate | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge growth   | attend-what, attend-how       | drill    | intermediate | 30m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge growth   | attend-what, attend-how       | drill    | advanced     | 45m  |
 
 **Spec lineage**: All 15 drills derive from CO § Step 1 Domain Analysis (COE Spectrum) and CO § Layer 3-5 via COE application. Primary spec concepts: CO § COE Spectrum (4-level student freedom progression), CO § Layer 3 Guardrails (anti-amnesia, hash chain integrity), CO § Layer 4 Instructions (instructor assessment workflow, approval gates), CO § Layer 5 Learning (observation targets), CARE § Dual Plane (recursive application to education), EATP § Trust Lineage Chain (audit anchors, genesis records).
 
@@ -317,21 +319,21 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 | DR-SC-P-029 | Post-publication gap check                                        | attend-how                          | intermediate | 30m  |
 | DR-SC-P-032 | Margin note as deliberation artifact                              | act-communicate                     | intermediate | 30m  |
 | DR-SC-P-034 | Overclaim prevention                                              | judge                               | intermediate | 30m  |
-| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | intervene-how                       | intermediate | 30m  |
+| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | intervene-how                       | beginner     | 30m  |
 | DR-SC-P-036 | Design a partial-freedom assessment (Spectrum Level 2)            | intervene-how                       | intermediate | 30m  |
-| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)                | decide, attend-how                  | intermediate | 30m  |
-| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)         | decide, attend-how                  | intermediate | 30m  |
+| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)                | decide, attend-how                  | advanced     | 45m  |
+| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)         | decide, attend-how                  | advanced     | 45m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels            | attend-how, intervene-how           | intermediate | 30m  |
 | DR-SC-P-040 | Design an assessment agent ensemble with model tier selection     | intervene-how, attend-how           | intermediate | 30m  |
-| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | intervene-how, intervene-when       | intermediate | 30m  |
+| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | intervene-how, intervene-when       | intermediate | 45m  |
 | DR-SC-P-042 | Configure approval gates with evidence requirements               | intervene-how                       | intermediate | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline                  | intervene-how, attend-how           | intermediate | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline                  | intervene-how, attend-how           | beginner     | 30m  |
 | DR-SC-P-044 | Design anti-amnesia injection for educational sessions            | intervene-how                       | intermediate | 30m  |
 | DR-SC-P-045 | Design anti-gaming mitigations for AI-assisted assessment         | intervene-how, attend-what          | intermediate | 30m  |
-| DR-SC-P-046 | Implement hash chain integrity for academic assessment            | intervene-how, attend-what          | intermediate | 30m  |
+| DR-SC-P-046 | Implement hash chain integrity for academic assessment            | intervene-how, attend-what          | advanced     | 45m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design                  | attend-how, intervene-how           | intermediate | 30m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output                      | intervene-how, attend-what          | intermediate | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge growth       | attend-what, attend-how             | intermediate | 30m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge growth       | attend-what, attend-how             | advanced     | 45m  |
 
 ### observation (1 drills)
 
@@ -341,26 +343,28 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 
 ## Index by difficulty
 
-### beginner (14 drills)
+### beginner (16 drills)
 
-| Drill ID    | Name                                                              | Modality | Craft area           | Time |
-| ----------- | ----------------------------------------------------------------- | -------- | -------------------- | ---- |
-| DR-SC-A-001 | Codify-with-explicit-NOT-codified                                 | drill    | institutional-memory | 15m  |
-| DR-SC-A-008 | Rule classification — critical vs advisory                        | drill    | intervene-how        | 15m  |
-| DR-SC-A-009 | Progressive disclosure architecture for CC artifacts              | drill    | institutional-memory | 15m  |
-| DR-SC-B-003 | Variant classification — single-sentence test rule                | drill    | institutional-memory | 15m  |
-| DR-SC-B-012 | Automate manifest-to-filesystem parity check and halt on stalenes | drill    | institutional-memory | 15m  |
-| DR-SC-P-003 | Write cross-feature interaction tests before individual feature t | drill    | attend-how           | 15m  |
-| DR-SC-P-004 | Label every file with a disposition before starting implementatio | drill    | attend-how           | 15m  |
-| DR-SC-P-009 | Treat architecture documents as testable claims against the actua | drill    | attend-how           | 15m  |
-| DR-SC-P-010 | Red team CI, auth, and release processes for timing-dependent fai | drill    | attend-how           | 15m  |
-| DR-SC-P-013 | Treat internal estimate inconsistency as a high-confidence signal | drill    | attend-how           | 15m  |
-| DR-SC-P-015 | End complex prompts with "what would invalidate this?" rather tha | drill    | prompt               | 15m  |
-| DR-SC-P-018 | Split a multi-session blocker into fast-unblock and parallel-comp | drill    | intervene-how        | 15m  |
-| DR-SC-P-021 | Grep the entire repo for dangling references immediately after ev | drill    | intervene-how        | 15m  |
-| DR-SC-P-023 | Insert a gating workspace at integration seams rather than adding | drill    | intervene-how        | 15m  |
+| Drill ID    | Name                                                              | Modality | Craft area                | Time |
+| ----------- | ----------------------------------------------------------------- | -------- | ------------------------- | ---- |
+| DR-SC-A-001 | Codify-with-explicit-NOT-codified                                 | drill    | institutional-memory      | 15m  |
+| DR-SC-A-008 | Rule classification — critical vs advisory                        | drill    | intervene-how             | 15m  |
+| DR-SC-A-009 | Progressive disclosure architecture for CC artifacts              | drill    | institutional-memory      | 15m  |
+| DR-SC-B-003 | Variant classification — single-sentence test rule                | drill    | institutional-memory      | 15m  |
+| DR-SC-B-012 | Automate manifest-to-filesystem parity check and halt on stalenes | drill    | institutional-memory      | 15m  |
+| DR-SC-P-003 | Write cross-feature interaction tests before individual feature t | drill    | attend-how                | 15m  |
+| DR-SC-P-004 | Label every file with a disposition before starting implementatio | drill    | attend-how                | 15m  |
+| DR-SC-P-009 | Treat architecture documents as testable claims against the actua | drill    | attend-how                | 15m  |
+| DR-SC-P-010 | Red team CI, auth, and release processes for timing-dependent fai | drill    | attend-how                | 15m  |
+| DR-SC-P-013 | Treat internal estimate inconsistency as a high-confidence signal | drill    | attend-how                | 15m  |
+| DR-SC-P-015 | End complex prompts with "what would invalidate this?" rather tha | drill    | prompt                    | 15m  |
+| DR-SC-P-018 | Split a multi-session blocker into fast-unblock and parallel-comp | drill    | intervene-how             | 15m  |
+| DR-SC-P-021 | Grep the entire repo for dangling references immediately after ev | drill    | intervene-how             | 15m  |
+| DR-SC-P-023 | Insert a gating workspace at integration seams rather than adding | drill    | intervene-how             | 15m  |
+| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | drill    | intervene-how             | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill    | intervene-how, attend-how | 30m  |
 
-### intermediate (62 drills)
+### intermediate (56 drills)
 
 | Drill ID    | Name                                                              | Modality      | Craft area                           | Time |
 | ----------- | ----------------------------------------------------------------- | ------------- | ------------------------------------ | ---- |
@@ -411,23 +415,17 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 | DR-SC-P-032 | Margin note as deliberation artifact                              | drill         | act-communicate                      | 30m  |
 | DR-SC-P-033 | Reflexivity diagnosis                                             | case          | judge                                | 30m  |
 | DR-SC-P-034 | Overclaim prevention                                              | drill         | judge                                | 30m  |
-| DR-SC-P-035 | Configure a full-constraint assessment (Spectrum Level 1)         | drill         | intervene-how                        | 30m  |
 | DR-SC-P-036 | Design a partial-freedom assessment (Spectrum Level 2)            | drill         | intervene-how                        | 30m  |
-| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)                | drill         | decide, attend-how                   | 30m  |
-| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)         | drill         | decide, attend-how                   | 30m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels            | drill         | attend-how, intervene-how            | 30m  |
 | DR-SC-P-040 | Design an assessment agent ensemble with model tier selection     | drill         | intervene-how, attend-how            | 30m  |
-| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intervene-how, intervene-when        | 30m  |
+| DR-SC-P-041 | Run the four-phase instructor assessment workflow                 | drill         | intervene-how, intervene-when        | 45m  |
 | DR-SC-P-042 | Configure approval gates with evidence requirements               | drill         | intervene-how                        | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline                  | drill         | intervene-how, attend-how            | 30m  |
 | DR-SC-P-044 | Design anti-amnesia injection for educational sessions            | drill         | intervene-how                        | 30m  |
 | DR-SC-P-045 | Design anti-gaming mitigations for AI-assisted assessment         | drill         | intervene-how, attend-what           | 30m  |
-| DR-SC-P-046 | Implement hash chain integrity for academic assessment            | drill         | intervene-how, attend-what           | 30m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design                  | drill         | attend-how, intervene-how            | 30m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output                      | drill         | intervene-how, attend-what           | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge growth       | drill         | attend-what, attend-how              | 30m  |
 
-### advanced (6 drills)
+### advanced (10 drills)
 
 | Drill ID    | Name                                                             | Modality | Craft area                          | Time |
 | ----------- | ---------------------------------------------------------------- | -------- | ----------------------------------- | ---- |
@@ -437,6 +435,10 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 | DR-SC-A-015 | Structure the Layer 2 institutional knowledge corpus by artifact | build    | institutional-memory                | 45m  |
 | DR-SC-B-007 | Worktree-per-agent for safe parallel execution                   | build    | institutional-memory, intervene-how | 45m  |
 | DR-SC-P-002 | Run empirical model-vs-rule ablation in a clean-room environment | build    | attend-how                          | 45m  |
+| DR-SC-P-037 | Scope a full-freedom assessment (Spectrum Level 3)               | drill    | decide, attend-how                  | 45m  |
+| DR-SC-P-038 | Design a meta-assessment for knowledge transfer (Level 4)        | drill    | decide, attend-how                  | 45m  |
+| DR-SC-P-046 | Implement hash chain integrity for academic assessment           | drill    | intervene-how, attend-what          | 45m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge growth      | drill    | attend-what, attend-how             | 45m  |
 
 ## Index by spec lineage (primary standard)
 
@@ -510,21 +512,21 @@ Full drill specs and exemplar drills for the COE (CO for Education) application 
 | DR-SC-P-032 | Margin note as deliberation artifact                    | COR § Layer 5 — MARGIN entry type; CO §39 — Knowledge capture                     | intermediate | 30m  |
 | DR-SC-P-033 | Reflexivity diagnosis                                   | COR § Honest Limitations; CO §28 — Convergence requirements                       | intermediate | 30m  |
 | DR-SC-P-034 | Overclaim prevention                                    | COR § Layer 3 — no overclaims; COR § Layer 1 — claims-verifier agent              | intermediate | 30m  |
-| DR-SC-P-035 | Configure full-constraint assessment (Spectrum L1)      | CO § COE Spectrum Level 1; CO § Layer 3 Guardrails; CARE § Dual Plane             | intermediate | 30m  |
+| DR-SC-P-035 | Configure full-constraint assessment (Spectrum L1)      | CO § COE Spectrum Level 1; CO § Layer 3 Guardrails; CARE § Dual Plane             | beginner     | 30m  |
 | DR-SC-P-036 | Design partial-freedom assessment (Spectrum L2)         | CO § COE Spectrum Level 2; CO § Layer 1 Intent; CO § Layer 2 Context              | intermediate | 30m  |
-| DR-SC-P-037 | Scope full-freedom assessment (Spectrum L3)             | CO § COE Spectrum Level 3; CO § Layer 4 Instructions; CO § Layer 5 Learning       | intermediate | 30m  |
-| DR-SC-P-038 | Design meta-assessment for knowledge transfer (L4)      | CO § COE Spectrum Level 4; CO § Principle 8 Authentic Voice; PACT § Envelopes     | intermediate | 30m  |
+| DR-SC-P-037 | Scope full-freedom assessment (Spectrum L3)             | CO § COE Spectrum Level 3; CO § Layer 4 Instructions; CO § Layer 5 Learning       | advanced     | 45m  |
+| DR-SC-P-038 | Design meta-assessment for knowledge transfer (L4)      | CO § COE Spectrum Level 4; CO § Principle 8 Authentic Voice; PACT § Envelopes     | advanced     | 45m  |
 | DR-SC-P-039 | Map meta-competency progression across spectrum levels  | CO § COE Spectrum (full); CARE § Dual Plane (boundary shifts per level)           | intermediate | 30m  |
 | DR-SC-P-040 | Assessment agent ensemble with model tier selection     | CO § Layer 1 Intent (agents); EATP § Trust Lineage Chain (model tier as trust)    | intermediate | 30m  |
-| DR-SC-P-041 | Four-phase instructor assessment workflow               | CO § Layer 4 Instructions (workflow + gates); PACT § Operating Envelopes          | intermediate | 30m  |
+| DR-SC-P-041 | Four-phase instructor assessment workflow               | CO § Layer 4 Instructions (workflow + gates); PACT § Operating Envelopes          | intermediate | 45m  |
 | DR-SC-P-042 | Configure approval gates with evidence requirements     | CO § Layer 4 Instructions (approval gates); PACT § Operating Envelopes            | intermediate | 30m  |
-| DR-SC-P-043 | Configure student-facing agents for a discipline        | CO § Layer 1 Intent (agents); CO § Layer 2 Context (knowledge hierarchy)          | intermediate | 30m  |
+| DR-SC-P-043 | Configure student-facing agents for a discipline        | CO § Layer 1 Intent (agents); CO § Layer 2 Context (knowledge hierarchy)          | beginner     | 30m  |
 | DR-SC-P-044 | Design anti-amnesia injection for educational sessions  | CO § Layer 3 Guardrails (anti-amnesia); CO § Principle 1 Institutional Knowledge  | intermediate | 30m  |
 | DR-SC-P-045 | Design anti-gaming mitigations                          | CO § Layer 2 Context (anti-gaming config); EATP § Audit Anchors                   | intermediate | 30m  |
-| DR-SC-P-046 | Hash chain integrity for academic assessment            | CO § Layer 3 Guardrails (hash chain); EATP § Genesis Record + Audit Anchor        | intermediate | 30m  |
+| DR-SC-P-046 | Hash chain integrity for academic assessment            | CO § Layer 3 Guardrails (hash chain); EATP § Genesis Record + Audit Anchor        | advanced     | 45m  |
 | DR-SC-P-047 | Apply recursive Dual Plane to educational design        | CARE § Dual Plane; CO § COE Spectrum; CO § Principle 8 Authentic Voice            | intermediate | 30m  |
 | DR-SC-P-048 | Assess by deliberation log, not final output            | CO § Principle 8 Authentic Voice; CO § Layer 5 Learning; CO § Layer 4 evidence    | intermediate | 30m  |
-| DR-SC-P-049 | Define observation targets for educational knowledge    | CO § Layer 5 Learning (observation targets); CO § Principle 7 Knowledge Compounds | intermediate | 30m  |
+| DR-SC-P-049 | Define observation targets for educational knowledge    | CO § Layer 5 Learning (observation targets); CO § Principle 7 Knowledge Compounds | advanced     | 45m  |
 
 ### PACT (9 drills)
 

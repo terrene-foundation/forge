@@ -4,6 +4,43 @@ All notable changes to FORGE are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.0] - 2026-12-24
+
+### Added
+
+- README: a start for learners (three first drills), a start for instructors, and a list of the drills
+  that need software
+- 15 COE atoms (SC-P-035 to SC-P-049) with drill specs and full drills. They came after 0.7.0 and were
+  not listed here before
+- `teaching/prereqs.md`: edges for the 15 COE atoms (3 hard, 89 soft)
+- Points tables for the 10 drills that had only pass/fail criteria
+- SC-P-019 and SC-B-012: scripts that build the example folders
+
+### Changed
+
+- Setup: nothing needs to be installed for almost all drills. The Kailash packages are now the optional
+  extra `kailash`. `uv sync` no longer tries to build a package
+- Cases: the case file is the pre-reading. The source journals are not public and not needed
+- CASE-24 and SC-A-010: rewritten with our own measurements and public documentation only. Cached tokens
+  cost less, but they are not free, and they still fill the context window
+- SC-B-017, SC-A-008, SC-A-013: evidence entries about the internals of another product removed
+- All scoring tables now have 10 points in total
+- `CLAUDE.md`: shorter, without references to files that are not published
+
+### Fixed
+
+- SC-P-002: the clean room now also turns off personal settings (`--safe-mode`)
+- SC-P-019: the code of the hooks is now included and has the three faults that the drill describes
+- SC-P-025 and SC-P-029: every citation in the model answers is marked as real or invented; details of
+  real papers corrected
+- SC-P-040: arithmetic corrected, prices marked as a dated example
+- SC-A-004: the length check, the path check, and the description of the two hooks corrected
+- SC-B-012: the sample script reported files from the manifest as orphans; replaced. The example has
+  three parity gaps, not one
+- SC-P-013: the setup now states the right ratio between the two estimates
+- CASE-07: question 1 no longer asks for a fact that is not in the case
+- Front matter of two drill specs, and counts, difficulty, and time in the indexes
+
 ## [0.7.0] - 2026-04-14
 
 ### Added
