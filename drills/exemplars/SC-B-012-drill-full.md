@@ -19,7 +19,7 @@ for f in zero-tolerance security git communication testing agents \
   touch ".claude/rules/$f.md"
 done
 touch .claude/variants/py/rules/{python-environment,connection-pool}.md
-touch .claude/variants/rs/rules/trust-plane-security.md
+touch .claude/variants/rs/rules/unsafe-code.md
 for d in nexus-agent-reference kaizen-multi-provider dataflow-pool-patterns; do
   mkdir -p ".claude/variants/py/skills/$d" && touch ".claude/variants/py/skills/$d/SKILL.md"
 done
@@ -46,7 +46,7 @@ variants:
       - connection-pool.md
   rs:
     rules:
-      - trust-plane-security.md
+      - unsafe-code.md
 
 variant_only:
   py:
@@ -60,7 +60,7 @@ EOF
 
 1. **One orphan variant:** `variants/py/skills/dataflow-pool-patterns/` exists on disk but is NOT in the manifest. It will never be synced to any downstream template.
 2. **One stale entry:** the manifest lists `framework-first.md` under `globals.rules`, but the file does not exist on disk.
-3. **Three parity gaps:** `py` has two variant rules that `rs` does not have, and `rs` has one that `py` does not have. These gaps are legitimate. For example, Rust has a trust-plane crate, and Python implements it differently.
+3. **Three parity gaps:** `py` has two variant rules that `rs` does not have, and `rs` has one that `py` does not have. These gaps are legitimate. For example, Rust has `unsafe` code blocks, and Python has no such thing.
 
 ## Task
 
@@ -72,7 +72,7 @@ EOF
 3. Run the script against the provided directory. Verify that it correctly identifies:
    - 1 orphan: `variants/py/skills/dataflow-pool-patterns/`
    - 1 stale entry: `globals/rules/framework-first.md`
-   - 3 parity gaps: `python-environment.md` and `connection-pool.md` exist in `py` but not `rs`; `trust-plane-security.md` exists in `rs` but not `py`
+   - 3 parity gaps: `python-environment.md` and `connection-pool.md` exist in `py` but not `rs`; `unsafe-code.md` exists in `rs` but not `py`
 4. Explain why the script must exit non-zero on orphans and stale entries but not on parity gaps.
 
 ## Model Answer
@@ -154,11 +154,11 @@ uv run --no-project --with pyyaml python check-manifest-parity.py
 --- Parity gaps: 3
   rules/connection-pool.md exists in py but not rs
   rules/python-environment.md exists in py but not rs
-  rules/trust-plane-security.md exists in rs but not py
+  rules/unsafe-code.md exists in rs but not py
 FAIL: 2 orphan/stale issues found. Halting.
 ```
 
-**Why exit non-zero on orphans/stale but not parity gaps:** Orphans and stale entries are bugs -- they mean the manifest and filesystem disagree about what exists. A sync running against a stale manifest will either error (file not found) or silently lose content (orphans never distributed). Parity gaps are expected design decisions -- Rust has `trust-plane-security.md` because Rust has a trust-plane crate; Python does not need it. Halting on parity gaps would make the script unusable in any repo with intentional language-specific content. The real script (journal 0029) found 91 parity gaps on first run, all pre-existing by design.
+**Why exit non-zero on orphans/stale but not parity gaps:** Orphans and stale entries are bugs -- they mean the manifest and filesystem disagree about what exists. A sync running against a stale manifest will either error (file not found) or silently lose content (orphans never distributed). Parity gaps are expected design decisions -- Rust has `unsafe-code.md` because Rust has `unsafe` code blocks; Python does not need this rule. Halting on parity gaps would make the script unusable in any repo with intentional language-specific content. The real script (journal 0029) found 91 parity gaps on first run, all pre-existing by design.
 
 ## Scoring
 

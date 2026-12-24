@@ -11,24 +11,26 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a dependency graph for a Kailash SDK feature release. The release has 12 work items across 3 phases.
+The library in this drill, Stavora, is fictional. The situation is of a kind that real reviews find.
+
+The practitioner receives a dependency graph for a feature release of Stavora. The release has 12 work items across 3 phases.
 
 **Phase 1 — Foundation (must complete before Phase 2 starts):**
 
-| Item | Description                                                                                                      | Estimate   | Blocks                       |
-| ---- | ---------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------- |
-| P1-A | Add CRUD node generation to DataFlow models                                                                      | 1 session  | P2-D, P2-E                   |
-| P1-B | Refactor Nexus transport layer into pluggable registry + transport abstractions + event bus + background service | 4 sessions | P2-F, P2-G, P2-H, P2-I, P2-J |
-| P1-C | Update CLI argument parser for new command structure                                                             | 1 session  | P2-K                         |
+| Item | Description                                                                                                            | Estimate   | Blocks                       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | ---------- | ---------------------------- |
+| P1-A | Generate CRUD functions for database models                                                                            | 1 session  | P2-D, P2-E                   |
+| P1-B | Refactor the gateway transport layer into pluggable registry + transport abstractions + event bus + background service | 4 sessions | P2-F, P2-G, P2-H, P2-I, P2-J |
+| P1-C | Update CLI argument parser for new command structure                                                                   | 1 session  | P2-K                         |
 
 **Phase 2 — Features (can start when their Phase 1 dependency completes):**
 
 | Item | Description                                 | Depends on                                            | Estimate   |
 | ---- | ------------------------------------------- | ----------------------------------------------------- | ---------- |
-| P2-D | Build DataFlow migration tool               | P1-A (CRUD nodes)                                     | 1 session  |
-| P2-E | Add DataFlow bulk operations                | P1-A (CRUD nodes)                                     | 1 session  |
+| P2-D | Build a database migration tool             | P1-A (CRUD functions)                                 | 1 session  |
+| P2-E | Add database bulk operations                | P1-A (CRUD functions)                                 | 1 session  |
 | P2-F | HTTP transport with route-style endpoints   | P1-B (needs: pluggable registry)                      | 2 sessions |
-| P2-G | CLI transport with clap integration         | P1-B (needs: pluggable registry)                      | 1 session  |
+| P2-G | CLI transport with argument parsing         | P1-B (needs: pluggable registry)                      | 1 session  |
 | P2-H | MCP transport with stdio/SSE sub-transports | P1-B (needs: pluggable registry + event bus)          | 2 sessions |
 | P2-I | Plugin hot-reload system                    | P1-B (needs: pluggable registry + background service) | 2 sessions |
 | P2-J | WebSocket transport with pub/sub            | P1-B (needs: all four parts)                          | 2 sessions |
@@ -67,7 +69,7 @@ P1-A and P1-C are not on the critical path (1 session each, their downstream ite
 
 **1. Blocker identification:**
 
-P1-B (Nexus transport refactor) is the critical-path blocker. It is estimated at 4 sessions and blocks 5 Phase 2 items: P2-F, P2-G, P2-H, P2-I, P2-J. Its fan-out is 5.
+P1-B (gateway transport refactor) is the critical-path blocker. It is estimated at 4 sessions and blocks 5 Phase 2 items: P2-F, P2-G, P2-H, P2-I, P2-J. Its fan-out is 5.
 
 **2. Partial dependency map:**
 
@@ -85,13 +87,13 @@ Three items (P2-F, P2-G, P2-H) need only the pluggable registry (plus event bus 
 
 **Fast half — P1-B1: Pluggable registry + event bus (1 session)**
 
-Extract `HandlerRegistry` (trait definition, handler registration, type-safe lookup) and `EventBus` (broadcast channel, subscribe, subscribe_filtered, publish) as standalone modules. These two components have no dependency on background service or transport abstractions — they are infrastructure primitives that the transports consume.
+Extract `CallTable` (trait definition, handler registration, type-safe lookup) and `EventHub` (broadcast channel, subscribe, listen_matching, publish) as standalone modules. These two components have no dependency on background service or transport abstractions — they are infrastructure primitives that the transports consume.
 
 Estimate: 1 session. The registry and event bus are self-contained abstractions.
 
 **Full half — P1-B2: Transport abstractions + background service (2-3 sessions)**
 
-Extract `Transport` trait, `HTTPTransport`, `BackgroundService` (task spawning, shutdown coordination, health checking). The transport abstractions use the registry only through its interface, so this half can start at the same time as P1-B1.
+Extract `Transport` trait, `HTTPTransport`, `BackgroundJob` (task spawning, shutdown coordination, health checking). The transport abstractions use the registry only through its interface, so this half can start at the same time as P1-B1.
 
 Estimate: 2-3 sessions. Transport abstractions involve I/O patterns and shutdown coordination.
 
@@ -99,8 +101,8 @@ Estimate: 2-3 sessions. Transport abstractions involve I/O patterns and shutdown
 
 **4. Gates:**
 
-- **P1-B1 gate:** The `HandlerRegistry` can register, look up, and invoke handlers by name with type-checked parameters, and the `EventBus` can broadcast to filtered subscribers — demonstrated by unit tests with at least 3 handler types and 2 subscriber filters, all passing.
-- **P1-B2 gate:** The `Transport` trait is implemented by at least one concrete transport (HTTP), `BackgroundService` can spawn and gracefully shut down tasks — demonstrated by an integration test that starts a background task, sends a shutdown signal, and verifies clean termination within 5 seconds.
+- **P1-B1 gate:** The `CallTable` can register, look up, and invoke handlers by name with type-checked parameters, and the `EventHub` can broadcast to filtered subscribers — demonstrated by unit tests with at least 3 handler types and 2 subscriber filters, all passing.
+- **P1-B2 gate:** The `Transport` trait is implemented by at least one concrete transport (HTTP), `BackgroundJob` can spawn and gracefully shut down tasks — demonstrated by an integration test that starts a background task, sends a shutdown signal, and verifies clean termination within 5 seconds.
 
 **5. Redrawn critical path:**
 

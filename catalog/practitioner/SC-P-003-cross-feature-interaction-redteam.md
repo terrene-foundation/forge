@@ -10,9 +10,9 @@ spec_lineage:
   - PACT §35 — Bridges (Standing Cross-functional Relationships)
   - CO §3.3 — Safety Blindness (Failure Mode)
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0008-RISK-cross-feature-vacancy-bridge.md
+  - path: private review notes, entry 2
     polarity: NEGATIVE
-    quote: "Issues #106 (bridge LCA approval) and #107 (vacancy enforcement) were developed as independent features without cross-feature interaction requirements. The vacancy check was added to `verify_action()` but not propagated to the bridge approval path."
+    quote: "Bridge approval and vacancy enforcement were developed as independent features, without requirements for how they interact. The vacancy check was added to `may_act()`, but not to the bridge approval path."
 practice_modality: drill
 status: verified
 ---
@@ -34,7 +34,7 @@ PACT (spec) §51 (Vacant Roles) defines that "a vacant role satisfies the gramma
 
 ## Evidence walkthrough
 
-- **0008-RISK-cross-feature-vacancy-bridge** (NEGATIVE) — Two independent red team agents discovered that `approve_bridge()` and `reject_bridge()` did not check whether the approver role was vacant. The root cause was that Issues #106 (bridge LCA approval) and #107 (vacancy enforcement) were developed independently without cross-feature interaction requirements. The vacancy check was added to `verify_action()` but never propagated to the bridge approval path. The fix was mechanical — adding the same vacancy check to two more methods — but the gap had existed since both features were merged, invisible to both features' passing test suites.
+- **Review note 2** (NEGATIVE) — In Stavora, a fictional Rust library, two independent red team agents discovered that `accept_bridge()` and `refuse_bridge()` did not check whether the approver role was vacant. The root cause was that bridge approval and vacancy enforcement were developed independently without cross-feature interaction requirements. The vacancy check was added to `may_act()` but never propagated to the bridge approval path. The fix is mechanical — the same vacancy check in two more methods — but the gap existed from the day both features were merged, invisible to both features' passing test suites.
 
 ## How to drill it
 

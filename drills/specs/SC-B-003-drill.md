@@ -16,4 +16,4 @@ Hand the practitioner ten unfamiliar artifact names (mix of file paths from real
 2. Open the file and verify or revise.
 3. If revised, write one sentence on why their first instinct was wrong — was it a content surprise, or did they apply a secondary test (size, author, sync convenience) before the primary one?
 
-Score on the _order_ of reasoning, not just the final answer. Practitioners who reach the right answer via "this looks like a Rust file" are failing the drill even when correct, because they will misclassify the next ambiguous case. The Gate 1 rs review (entry 0048) is a ready-made answer key — 43 directories with disposition + reason already recorded.
+Score on the _order_ of reasoning, not just the final answer. Practitioners who reach the right answer via "this looks like a Rust file" are failing the drill even when correct, because they will misclassify the next ambiguous case. Review note 23 (see the atom) shows the scale of a full Gate 1 review: 43 directories, each with a disposition and a reason.

@@ -1,6 +1,6 @@
 ---
 case_id: CASE-07
-source_path: loom/kailash-rs/workspaces/v3.8-issues/journal/0005-DECISION-artifact-redteam-convergence.md
+source_path: private review notes, entry 1
 title: "The GLOBAL BUG in Loom Source"
 atoms_served: [authority-chain-escalation, multi-round-redteam-convergence]
 spec_concepts: [CO §17, CO §49, CO §50, PACT §10]
@@ -12,23 +12,25 @@ application: COC
 
 # CASE-07: The GLOBAL BUG in Loom Source
 
+> The library in this case, Stavora, is fictional. The fault is of a kind that real reviews find.
+
 ## 1. The Situation
 
-The Kailash Rust SDK repository (`kailash-rs`) maintained a full set of COC artifacts: 52 agents, 39 skills, and 31 rules. These artifacts were synced from the central `loom/` orchestrator and supplemented with Rust-specific variants. A three-round red team was conducted across all artifacts, using 13 specialized agents, to validate artifact quality before a release.
+The repository of the Rust library Stavora (`stavora-rs`) maintained a full set of COC artifacts: about 50 agents, 40 skills, and 30 rules. These artifacts were synced from the central `loom/` orchestrator and supplemented with Rust-specific variants. A three-round red team was conducted across all artifacts, using several specialized agents, to validate artifact quality before a release.
 
-The red team found 30+ issues across three rounds. Among them were 3 CRITICAL, 2 HIGH, and 15+ MEDIUM. Most were routine fixes -- broken cross-references, stale node counts, incorrect package names, stub rules. But one finding created a structural dilemma that could not be resolved locally.
+The red team found about 30 issues across three rounds. A few were CRITICAL or HIGH. Most were routine fixes -- broken cross-references, stale node counts, incorrect package names, stub rules. But one finding created a structural dilemma that could not be resolved locally.
 
 ## 2. The Trigger
 
-The red team discovered that skill files in the Rust repository referenced `07-eatp-reference/` and `08-care-reference/` as directory paths. But the actual directories were numbered `26-` and `27-` respectively. Every skill that loaded these references would fail silently -- the progressive-disclosure system would look for a directory that did not exist and proceed without the reference, leaving the agent blind to EATP and CARE context.
+The red team discovered that skill files in the Stavora repository referenced `07-eatp-reference/` and `08-care-reference/` as directory paths. But the actual directories were numbered `26-` and `27-` respectively. Every skill that loaded these references would fail silently -- the progressive-disclosure system would look for a directory that did not exist and proceed without the reference, leaving the agent blind to EATP and CARE context.
 
-The practitioner fixed the paths locally in the Rust repository. The fix worked. But the next sync from `loom/` would overwrite the fix, because the bug was in the loom/ source -- the upstream authority. The wrong directory numbers existed in loom/'s canonical skill files. Fixing the bug locally was not a fix; it was a temporary divergence that sync would revert.
+The practitioner fixed the paths locally in the Stavora repository. The fix worked. But the next sync from `loom/` would overwrite the fix, because the bug was in the loom/ source -- the upstream authority. The wrong directory numbers existed in loom/'s canonical skill files. Fixing the bug locally was not a fix; it was a temporary divergence that sync would revert.
 
 The attentional pattern is **authority-chain awareness**: recognizing that a local fix to a synced artifact is not stable because the artifact's authority lies upstream.
 
 ## 3. The Move
 
-The move is **authority-chain-escalation** combined with **multi-round-redteam-convergence**. The practitioner did two things. First, they fixed the paths locally so the Rust repository was immediately correct. Second, they escalated the bug to loom/ by creating an upstream proposal at `.claude/.proposals/latest.yaml` with 12 changes (4 global, 7 rs-specific, 1 skip).
+The move is **authority-chain-escalation** combined with **multi-round-redteam-convergence**. The practitioner did two things. First, they fixed the paths locally so the Stavora repository was immediately correct. Second, they escalated the bug to loom/ by creating an upstream proposal at `.claude/.proposals/latest.yaml` with 12 changes: some global, some only for Rust, and one marked as skip.
 
 The escalation is the critical skill. The practitioner could have stopped at the local fix and moved on. But they understood that the bug would recur on next sync, and that the same bug existed in every other downstream repository that consumed these skill files from loom/. The local fix plus upstream escalation pattern ensures both immediate correctness and systemic correction.
 
@@ -36,13 +38,13 @@ The three-round red team convergence is also instructive: round 1 found the bulk
 
 ## 4. The Outcome
 
-The Rust repository was locally correct with the fixed paths. The upstream proposal was filed for loom/ to fix the bug globally before the next sync. Other downstream repositories would receive the fix through the next sync cycle after loom/ accepted the proposal.
+The Stavora repository was locally correct with the fixed paths. The upstream proposal was filed for loom/ to fix the bug globally before the next sync. Other downstream repositories would receive the fix through the next sync cycle after loom/ accepted the proposal.
 
-The deeper consequence is a rule: when a red team finds a bug in a synced artifact, the fix must happen at the artifact's authority (loom/), not at the consumer (kailash-rs). A consumer-level fix is a temporary workaround that sync will overwrite. The authority chain is: loom/ publishes, templates consume, downstream repos inherit. Bugs must flow upstream to be truly fixed.
+The deeper consequence is a rule: when a red team finds a bug in a synced artifact, the fix must happen at the artifact's authority (loom/), not at the consumer (`stavora-rs`). A consumer-level fix is a temporary workaround that sync will overwrite. The authority chain is: loom/ publishes, templates consume, downstream repos inherit. Bugs must flow upstream to be truly fixed.
 
 ## 5. The Spec Connection
 
-**CO §17 (Single Source of Truth)** is directly invoked. The skill files have loom/ as their single source of truth. Fixing the files in kailash-rs creates two versions: the loom/ version (wrong) and the kailash-rs version (right). This violates §17 until the upstream is corrected. The practitioner's escalation is the §17-compliant move: acknowledge the local fix as temporary and push the correction to the source of truth.
+**CO §17 (Single Source of Truth)** is directly invoked. The skill files have loom/ as their single source of truth. Fixing the files in `stavora-rs` creates two versions: the loom/ version (wrong) and the `stavora-rs` version (right). This violates §17 until the upstream is corrected. The practitioner's escalation is the §17-compliant move: acknowledge the local fix as temporary and push the correction to the source of truth.
 
 **CO §49 (Enforcement Reliability)** states that enforcement mechanisms must actually enforce. The progressive-disclosure system was designed to load reference files on demand, but it failed silently when the directory path was wrong. §49 requires that the enforcement mechanism signal failure rather than proceeding without the reference. The silent failure mode meant the bug was invisible -- agents operated without EATP and CARE context and nobody noticed.
 

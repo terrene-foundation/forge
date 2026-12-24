@@ -1,6 +1,6 @@
 ---
 case_id: CASE-14
-source_path: loom/kailash-rs/workspaces/v3.8-issues/journal/0002-RISK-rbac-deny-bypass.md
+source_path: private review notes, entry 4
 title: "The Deny Bypass Nobody Tested"
 atoms_served: [negative-test-for-deny-default, auth-enforcement-verification]
 spec_concepts: [CO §49, CO §5, PACT §23, EATP §36]
@@ -12,46 +12,48 @@ application: COC
 
 # CASE-14: The Deny Bypass Nobody Tested
 
+> The library in this case, Stavora, is fictional. The fault is of a kind that real reviews find.
+
 ## 1. The Situation
 
-The Kailash Rust SDK's Nexus module included RBAC (Role-Based Access Control) middleware in `crates/kailash-nexus/src/auth/rbac.rs`. The middleware supported a `deny_by_default` flag intended to control what happens when a route has no explicit permission mapping. When the flag was `true`, unmapped routes should be blocked -- only routes with explicit permission entries would be accessible. When `false`, unmapped routes would be allowed through. This is a standard security pattern: deny-by-default is the conservative posture, allow-by-default is the permissive one.
+The `gateway` module of the Rust library Stavora included RBAC (Role-Based Access Control) middleware. The middleware supported a `block_unlisted` flag intended to control what happens when a route has no explicit permission mapping. When the flag was `true`, unmapped routes should be blocked -- only routes with explicit permission entries would be accessible. When `false`, unmapped routes would be allowed through. This is a standard security pattern: deny-by-default is the conservative posture, allow-by-default is the permissive one.
 
 The middleware had been implemented, tested, and deployed. The test suite verified that mapped routes behaved correctly -- users with the right role could access protected endpoints, users without the right role were denied. The tests passed. The middleware was considered complete.
 
 ## 2. The Trigger
 
-A security-reviewer agent during a post-implementation red team (Round 1) examined the `deny_by_default = true` branch at lines 296-305 of `rbac.rs`. The agent found that the `deny_by_default = true` branch and the `deny_by_default = false` branch executed identical code: both passed the request to the inner handler. The flag was completely meaningless. When `deny_by_default` was set to `true` and a route had no explicit permission mapping and no default permission, the request was allowed through -- the exact opposite of what the flag's name promised.
+A security-reviewer agent during a post-implementation red team (Round 1) examined the `block_unlisted = true` branch of the middleware. The agent found that the `block_unlisted = true` branch and the `block_unlisted = false` branch executed identical code: both passed the request to the inner handler. The flag was completely meaningless. When `block_unlisted` was set to `true` and a route had no explicit permission mapping and no default permission, the request was allowed through -- the exact opposite of what the flag's name promised.
 
 The attentional pattern is **negative-case verification**: the reviewer asked "what happens when the security flag is on and a route is NOT in the permission map?" The existing tests had only asked "what happens when a route IS in the permission map?"
 
 ## 3. The Move
 
-The move is **negative-test-for-deny-default** combined with **auth-enforcement-verification**. The fix itself was minimal: change the `deny_by_default = true` branch to return `forbidden_response()` instead of passing through to the inner handler, and add a tracing debug log for visibility. The code change was a one-line behavioral fix.
+The move is **negative-test-for-deny-default** combined with **auth-enforcement-verification**. The fix itself is minimal: change the `block_unlisted = true` branch to return a 403 response instead of passing the request to the inner handler, and add a debug log for visibility. It changes one line of behavior.
 
 The deeper skill is recognizing the class of bug. Auth middleware with deny-by-default semantics requires negative tests -- tests that confirm unmapped routes are blocked when the flag is on. The existing test suite had comprehensive positive tests (mapped routes work correctly) but zero negative tests (unmapped routes are denied). The test suite was testing the happy path of the security system, not the security guarantee itself. Writing a test that verifies "this request is denied" is as important as writing a test that verifies "this request succeeds."
 
 ## 4. The Outcome
 
-The fix closed a CRITICAL authorization bypass. Before the fix, any route omitted from `route_permissions` by mistake was accessible to any authenticated user regardless of role. An admin-only endpoint that a developer forgot to add to the permission map would be wide open. After the fix, the `deny_by_default` flag behaved as documented: unmapped routes return a 403 Forbidden response.
+The review classified the finding as a CRITICAL authorization bypass. Without the fix, any route omitted from the permission map by mistake is accessible to any authenticated user regardless of role. An admin-only endpoint that a developer forgot to add to the permission map is wide open. With the fix, the `block_unlisted` flag does what its documentation says: unmapped routes return a 403 Forbidden response.
 
-The classification as CRITICAL was warranted because the vulnerability was silent -- no error, no log, no warning. A developer setting `deny_by_default = true` would believe they had a secure-by-default posture. Every unmapped route would appear to work correctly in normal testing because authorized users could still access it. Only an attacker (or a red team) probing with an unauthorized user on an unmapped route would discover the bypass.
+The classification as CRITICAL was warranted because the vulnerability was silent -- no error, no log, no warning. A developer setting `block_unlisted = true` would believe they had a secure-by-default posture. Every unmapped route would appear to work correctly in normal testing because authorized users could still access it. Only an attacker (or a red team) probing with an unauthorized user on an unmapped route would discover the bypass.
 
 ## 5. The Spec Connection
 
 **CO §49 (Enforcement Reliability)** requires that you try to violate critical rules on purpose and check that the enforcement catches it. This case demonstrates why: the middleware passed all its functional tests. Only a red team review that asked "what if the security flag is on and the route is missing from the map?" found the bypass. Functional testing validated that the code worked; red team validation revealed that the security guarantee was hollow.
 
-**CO §5 (Deterministic Enforcement)** states that critical constraints must be enforced automatically. The `deny_by_default` flag was supposed to be a guardrail -- it should have automatically blocked unmapped routes without requiring the developer to remember to add every route to the permission map. The implementation reduced the guardrail to a label: the flag existed, it was set to `true`, but the enforcement was identical to `false`. A guardrail that does not change behavior is not a guardrail.
+**CO §5 (Deterministic Enforcement)** states that critical constraints must be enforced automatically. The `block_unlisted` flag was supposed to be a guardrail -- it should have automatically blocked unmapped routes without requiring the developer to remember to add every route to the permission map. The implementation reduced the guardrail to a label: the flag existed, it was set to `true`, but the enforcement was identical to `false`. A guardrail that does not change behavior is not a guardrail.
 
-**PACT §23 (Blocked Zone)** defines what must happen to an action that is not allowed: it cannot proceed, it is denied, and the explanation is logged. With `deny_by_default = true`, a request to an unmapped route belongs in this zone. The code let it proceed and logged nothing, so both parts of the definition failed. The fix covers both: a 403 response and a debug log. A negative test should check both as well.
+**PACT §23 (Blocked Zone)** defines what must happen to an action that is not allowed: it cannot proceed, it is denied, and the explanation is logged. With `block_unlisted = true`, a request to an unmapped route belongs in this zone. The code let it proceed and logged nothing, so both parts of the definition failed. The fix covers both: a 403 response and a debug log. A negative test should check both as well.
 
 **EATP §36 (Graceful Degradation)** addresses how a system behaves when something it needs is missing. Here the missing part was the permission entry for a route. A safe system then falls back to less access, never to more. The implementation did the opposite: when it did not know the answer, it allowed the request. Developers often believe that they have built a safe fallback, and only a negative test shows whether this is true.
 
 ## 6. Discussion Questions
 
-1. The bug was that the `deny_by_default = true` and `deny_by_default = false` branches had identical code. A linter or static analysis tool could detect "two branches of a conditional that do the same thing." Should this class of check be standard for security-critical code paths? What other static patterns would catch similar authorization bugs?
+1. The bug was that the `block_unlisted = true` and `block_unlisted = false` branches had identical code. A linter or static analysis tool could detect "two branches of a conditional that do the same thing." Should this class of check be standard for security-critical code paths? What other static patterns would catch similar authorization bugs?
 
 2. The test suite had zero negative tests for the deny-by-default flag. Write the test case (in pseudocode) that would have caught this bug. What is the minimum set of negative tests that any deny-by-default authorization system should have?
 
-3. The fix was a one-line change (return `forbidden_response()` instead of passing through). The discovery needed a complete red team review. What does the asymmetry between discovery cost and fix cost tell you about where to invest in security -- in code review, in testing, or in red team exercises?
+3. The fix is a one-line change (return a 403 response instead of passing the request through). The discovery needed a complete red team review. What does the asymmetry between discovery cost and fix cost tell you about where to invest in security -- in code review, in testing, or in red team exercises?
 
 4. The vulnerability was silent -- no errors, no logs, no warnings. If you were designing an authorization middleware from scratch, how would you make deny-by-default failures visible during development without creating noise in production?

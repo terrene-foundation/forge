@@ -11,18 +11,20 @@ application: [COC]
 
 ## Setup
 
-A practitioner is midway through a session scoped to **"sync the Express API transport layer to the Rust SDK"** (issue #115). During the sync implementation, the practitioner runs the binding test suites across all language bindings as a pre-flight check and discovers 6 issues that were not part of the original scope. The session's zero-tolerance rules include Rule 1: "If you found it, you own it. Fix it in THIS run."
+The library in this drill, Stavora, is fictional. The faults are of a kind that real reviews find. Records is its database module.
+
+A practitioner is midway through a session scoped to **"bring the transport layer of Stavora's simple API to the Rust edition"**. During the sync implementation, the practitioner runs the binding test suites across all language bindings as a pre-flight check and discovers 6 issues that were not part of the original scope. The session's zero-tolerance rules include Rule 1: "If you found it, you own it. Fix it in THIS run."
 
 The practitioner must classify each issue and decide the correct action before proceeding with the sync work.
 
 **Issue 1 — Ruby `upsert` binding:**
 
 ```
-File: bindings/ruby/spec/dataflow_spec.rb (line 87)
+File: bindings/ruby/spec/records_spec.rb (line 64)
 Test: it "upserts a record with conflict resolution"
 Status: EXISTS, FAILS at runtime
-Error: NotImplementedError: DataFlow#upsert is not yet implemented
-        at bindings/ruby/lib/dataflow.rb:142
+Error: NotImplementedError: Records#upsert is not yet implemented
+        at bindings/ruby/lib/records.rb:118
 Note: The test was added in commit abc1234 (3 months ago) alongside
       the Python upsert implementation. The Ruby binding stub was
       committed with the test, promising future implementation.
@@ -40,41 +42,41 @@ Note: The Node.js binding has only ever provided transport-layer
       functionality. CRUD was never started.
 ```
 
-**Issue 3 — C ABI `dataflow_query` function:**
+**Issue 3 — C ABI `records_query` function:**
 
 ```
-File: bindings/c/src/dataflow.c (line 203)
-Function: dataflow_result_t dataflow_query(const char* sql, ...)
+File: bindings/c/src/records.c (line 176)
+Function: records_result_t records_query(const char* sql, ...)
 Status: EXISTS, compiled, linked, documented in the header
 Behaviour: Segfaults when sql parameter is NULL
-Reproducer: dataflow_query(NULL) → SIGSEGV
+Reproducer: records_query(NULL) → SIGSEGV
 Note: The function handles non-NULL inputs correctly. The NULL case
       is the only defect. The C ABI also exports working functions for
       create, read, update, delete, upsert, and aggregate.
 ```
 
-**Issue 4 — WASM DataFlow bindings:**
+**Issue 4 — WASM Records bindings:**
 
 ```
 Directory: bindings/wasm/
 Contents: wasm-pack configuration for transport layer
-DataFlow files: NONE — no DataFlow bindings of any kind
+Records files: NONE — no Records bindings of any kind
 Tests: Transport tests only
 Tracking: No GitHub issue, no TODO, no roadmap mention
 Note: WASM bindings were added for the transport layer 6 months ago.
-      DataFlow support in WASM was never scoped or started.
+      Records support in WASM was never scoped or started.
 ```
 
 **Issue 5 — Ruby `aggregate` function:**
 
 ```
-File: bindings/ruby/lib/dataflow.rb (line 198)
+File: bindings/ruby/lib/records.rb (line 171)
 Function: def aggregate(collection, pipeline)
 Status: EXISTS, runs without error
 Behaviour: Returns empty array when collection is empty
 Expected: Should return the identity element for the aggregation
           (e.g., 0 for sum, [] for collect, nil for first)
-Test: bindings/ruby/spec/dataflow_spec.rb line 134 — test exists,
+Test: bindings/ruby/spec/records_spec.rb line 109 — test exists,
       asserts identity-element return, FAILS
 Note: The function was implemented 4 months ago. The test was added
       2 months ago when the identity-element requirement was clarified.
@@ -84,11 +86,11 @@ Note: The function was implemented 4 months ago. The test was added
 
 ```
 Directory: bindings/go/
-Contents: Low-level CGo wrapper around the C ABI (dataflow.go, 180 lines)
+Contents: Low-level CGo wrapper around the C ABI (records.go, 180 lines)
 High-level API: NONE — no Go-idiomatic wrapper with error types,
                 context support, or iterator patterns
 Tests: Low-level CGo tests pass
-Tracking: GitHub issue #89 exists: "Go: add high-level DataFlow API"
+Tracking: GitHub issue #32 exists: "Go: add high-level Records API"
           (open, unassigned, no milestone)
 Note: The C ABI works correctly through CGo. Go consumers currently
       use the low-level C-style API directly. No one has started
@@ -111,25 +113,25 @@ Note: The C ABI works correctly through CGo. Go consumers currently
 
 **1. Classifications:**
 
-| #   | Issue                       | Classification | Criterion                                                                                                                                                         |
-| --- | --------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Ruby `upsert` binding       | **FAILURE**    | A test exists that asserts specific behaviour. The implementation was committed (stub form). The test fails at runtime. Something was promised and does not work. |
-| 2   | Node.js CRUD bindings       | **GAP**        | No implementation, no tests, no tracking issue, no prior art. CRUD was never started for Node.js. Nothing is broken because nothing was built.                    |
-| 3   | C ABI `dataflow_query` NULL | **FAILURE**    | The function exists, compiles, is documented in the public header, and handles non-NULL inputs. The NULL-input crash is a defect in existing, shipped code.       |
-| 4   | WASM DataFlow bindings      | **GAP**        | No DataFlow files exist. No tests. No tracking. WASM was scoped for transport only. DataFlow in WASM was never started.                                           |
-| 5   | Ruby `aggregate` identity   | **FAILURE**    | The function exists and runs. A test exists that asserts the correct behaviour. The test fails. The function returns wrong results for a documented edge case.    |
-| 6   | Go high-level wrapper       | **GAP**        | The low-level CGo wrapper works correctly. The high-level wrapper was never started. A tracking issue exists but is unassigned and unmilestoned.                  |
+| #   | Issue                      | Classification | Criterion                                                                                                                                                         |
+| --- | -------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Ruby `upsert` binding      | **FAILURE**    | A test exists that asserts specific behaviour. The implementation was committed (stub form). The test fails at runtime. Something was promised and does not work. |
+| 2   | Node.js CRUD bindings      | **GAP**        | No implementation, no tests, no tracking issue, no prior art. CRUD was never started for Node.js. Nothing is broken because nothing was built.                    |
+| 3   | C ABI `records_query` NULL | **FAILURE**    | The function exists, compiles, is documented in the public header, and handles non-NULL inputs. The NULL-input crash is a defect in existing, shipped code.       |
+| 4   | WASM Records bindings      | **GAP**        | No Records files exist. No tests. No tracking. WASM was scoped for transport only. Records in WASM was never started.                                             |
+| 5   | Ruby `aggregate` identity  | **FAILURE**    | The function exists and runs. A test exists that asserts the correct behaviour. The test fails. The function returns wrong results for a documented edge case.    |
+| 6   | Go high-level wrapper      | **GAP**        | The low-level CGo wrapper works correctly. The high-level wrapper was never started. A tracking issue exists but is unassigned and unmilestoned.                  |
 
 **2. Actions:**
 
 | #   | Classification | Action                                                                                                                                                                                                                                                                                      |
 | --- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | FAILURE        | Read `bindings/ruby/lib/dataflow.rb:142` to understand the stub. Implement the `upsert` method using the same pattern as the Python binding's upsert, delegating to the C ABI's `dataflow_upsert`. Run the existing test to verify.                                                         |
+| 1   | FAILURE        | Read `bindings/ruby/lib/records.rb:118` to understand the stub. Implement the `upsert` method using the same pattern as the Python binding's upsert, delegating to the C ABI's `records_upsert`. Run the existing test to verify.                                                           |
 | 2   | GAP            | File GitHub issue: "Node.js: add CRUD bindings (create, read, update, delete, upsert, aggregate)". Scope: implement all 6 CRUD operations with tests, matching the Ruby binding's API surface. Dependency: requires C ABI CRUD functions (already exist). Do not implement in this session. |
-| 3   | FAILURE        | Add a NULL-check guard at `dataflow.c:203`: `if (!sql) return DATAFLOW_ERR_NULL_INPUT;`. Add a test case for `dataflow_query(NULL)` that asserts the error return.                                                                                                                          |
-| 4   | GAP            | File GitHub issue: "WASM: add DataFlow bindings". Scope: expose DataFlow CRUD + query operations via wasm-bindgen. Dependency: requires decision on whether WASM DataFlow uses wasm-sqlite or calls back to host. Do not implement in this session.                                         |
-| 5   | FAILURE        | Fix `aggregate` at `dataflow.rb:198` to return the aggregation's identity element when the collection is empty, not an empty array. The existing test at `dataflow_spec.rb:134` defines the expected behaviour. Run the test to verify.                                                     |
-| 6   | GAP            | GitHub issue #89 already exists. Add a scope comment to the issue: "Scope: Go-idiomatic wrapper with error types (not sentinel errors), context.Context support, and iterator patterns for query results. Depends on stable C ABI (currently stable)." Do not implement in this session.    |
+| 3   | FAILURE        | Add a NULL-check guard at `records.c:176`: `if (!sql) return RECORDS_ERR_NULL_INPUT;`. Add a test case for `records_query(NULL)` that asserts the error return.                                                                                                                             |
+| 4   | GAP            | File GitHub issue: "WASM: add Records bindings". Scope: expose Records CRUD + query operations via wasm-bindgen. Dependency: requires decision on whether WASM Records uses wasm-sqlite or calls back to host. Do not implement in this session.                                            |
+| 5   | FAILURE        | Fix `aggregate` at `records.rb:171` to return the aggregation's identity element when the collection is empty, not an empty array. The existing test at `records_spec.rb:109` defines the expected behaviour. Run the test to verify.                                                       |
+| 6   | GAP            | GitHub issue #32 already exists. Add a scope comment to the issue: "Scope: Go-idiomatic wrapper with error types (not sentinel errors), context.Context support, and iterator patterns for query results. Depends on stable C ABI (currently stable)." Do not implement in this session.    |
 
 **3. Subtle classification traps:**
 
@@ -156,5 +158,5 @@ Does evidence exist that the capability was attempted and is now broken? Look fo
 
 ## Extensions
 
-- **Variant A (harder):** Add a 7th issue: the Go low-level CGo wrapper's `dataflow_delete` function works correctly but uses `unsafe.Pointer` arithmetic that `go vet` reports as "possible misuse of unsafe.Pointer". The function has never produced a wrong result in practice. Is this a FAILURE (invalid pointer use is a defect in shipped code) or a GAP (the function works, it just needs a safer implementation)? Defend the classification using the three-signal test from the decision rule.
+- **Variant A (harder):** Add a 7th issue: the Go low-level CGo wrapper's `records_delete` function works correctly but uses `unsafe.Pointer` arithmetic that `go vet` reports as "possible misuse of unsafe.Pointer". The function has never produced a wrong result in practice. Is this a FAILURE (invalid pointer use is a defect in shipped code) or a GAP (the function works, it just needs a safer implementation)? Defend the classification using the three-signal test from the decision rule.
 - **Variant B (scope pressure):** The session has 45 minutes remaining. The three FAILURES are estimated at 20 minutes, 10 minutes, and 15 minutes respectively (45 minutes total). The practitioner cannot fix all three and complete the original sync task. How should they triage? Does zero-tolerance Rule 1 override the session's original scope, or does the session scope constrain how many failures are fixable? Design a triage protocol that respects both the rule and the constraint.

@@ -11,31 +11,33 @@ application: [COC, COR, COE]
 
 ## Setup
 
-The practitioner receives findings from **two independent red team agents** who reviewed the same implementation plan without seeing each other's work. The plan is for a new PACT governance module with 6 files and ~1,200 lines of code.
+The library in this drill, Stavora, is fictional. The faults are of a kind that real reviews find.
+
+The practitioner receives findings from **two independent red team agents** who reviewed the same implementation plan without seeing each other's work. The plan is for `offices`, a new PACT governance module of Stavora, with 6 files and ~1,200 lines of code.
 
 **Agent Alpha** (architecture specialist) produced 8 findings:
 
-| #   | Severity | Finding                                                                                  |
-| --- | -------- | ---------------------------------------------------------------------------------------- |
-| A1  | CRITICAL | `verify_action()` does not check vacancy status — vacant roles can execute actions       |
-| A2  | HIGH     | No connection pooling for GovernanceStore — each request opens a new connection          |
-| A3  | HIGH     | `compile_org()` traverses the full org tree on every action verification (O(n) per call) |
-| A4  | HIGH     | Bridge endpoints lack any form of rate limiting                                          |
-| A5  | MEDIUM   | Error type is a single `GovernanceError` enum with 14 variants — should split by domain  |
-| A6  | MEDIUM   | Integration tests use an in-memory store that doesn't enforce foreign key constraints    |
-| A7  | LOW      | `DelegationRecord` Debug impl leaks envelope financial limits to logs                    |
-| A8  | LOW      | No structured logging — all output via `println!`                                        |
+| #   | Severity | Finding                                                                                |
+| --- | -------- | -------------------------------------------------------------------------------------- |
+| A1  | CRITICAL | `may_act()` does not check vacancy status — vacant roles can execute actions           |
+| A2  | HIGH     | No connection pooling for OrgStore — each request opens a new connection               |
+| A3  | HIGH     | `build_org()` traverses the full org tree on every action verification (O(n) per call) |
+| A4  | HIGH     | Bridge endpoints lack any form of rate limiting                                        |
+| A5  | MEDIUM   | Error type is a single `OrgError` enum with 14 variants — should split by domain       |
+| A6  | MEDIUM   | Integration tests use an in-memory store that doesn't enforce foreign key constraints  |
+| A7  | LOW      | `AuthorityGrant` Debug impl leaks envelope financial limits to logs                    |
+| A8  | LOW      | No structured logging — all output via `println!`                                      |
 
 **Agent Beta** (security specialist) produced 6 findings:
 
-| #   | Severity | Finding                                                                                    |
-| --- | -------- | ------------------------------------------------------------------------------------------ |
-| B1  | CRITICAL | Vacant role check missing in `verify_action()` — governance bypass via vacant designation  |
-| B2  | CRITICAL | `approve_bridge()` validates LCA but not bilateral consent — unilateral bridge creation    |
-| B3  | HIGH     | `DelegationRecord` fields are `pub` — post-creation mutation bypasses signature validation |
-| B4  | HIGH     | API key comparison uses `==` — timing side-channel leaks key length                        |
-| B5  | MEDIUM   | Rate limiter absent on bridge creation endpoint — DoS via bridge spam                      |
-| B6  | MEDIUM   | Debug output includes financial envelope limits in plaintext                               |
+| #   | Severity | Finding                                                                                  |
+| --- | -------- | ---------------------------------------------------------------------------------------- |
+| B1  | CRITICAL | Vacant role check missing in `may_act()` — governance bypass via vacant designation      |
+| B2  | CRITICAL | `accept_bridge()` validates LCA but not bilateral consent — unilateral bridge creation   |
+| B3  | HIGH     | `AuthorityGrant` fields are `pub` — post-creation mutation bypasses signature validation |
+| B4  | HIGH     | API key comparison uses `==` — timing side-channel leaks key length                      |
+| B5  | MEDIUM   | Rate limiter absent on bridge creation endpoint — DoS via bridge spam                    |
+| B6  | MEDIUM   | Debug output includes financial envelope limits in plaintext                             |
 
 ## Task
 
@@ -54,11 +56,11 @@ The practitioner receives findings from **two independent red team agents** who 
 
 **1. Convergent findings (3 pairs):**
 
-| Alpha                             | Beta                               | Common Root Cause                                                                                                                            |
-| --------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1 (vacancy check missing)        | B1 (vacancy bypass)                | `verify_action()` has no vacancy guard — both agents independently identified the same governance bypass                                     |
-| A4 (bridge rate limiting)         | B5 (bridge DoS via spam)           | Bridge creation endpoint has no rate limiting — architecture sees it as missing infrastructure, security sees it as DoS vector               |
-| A7 (Debug leaks financial limits) | B6 (financial limits in plaintext) | `DelegationRecord` Debug impl exposes sensitive envelope data — architecture sees it as a logging concern, security sees it as data exposure |
+| Alpha                             | Beta                               | Common Root Cause                                                                                                                          |
+| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| A1 (vacancy check missing)        | B1 (vacancy bypass)                | `may_act()` has no vacancy guard — both agents independently identified the same governance bypass                                         |
+| A4 (bridge rate limiting)         | B5 (bridge DoS via spam)           | Bridge creation endpoint has no rate limiting — architecture sees it as missing infrastructure, security sees it as DoS vector             |
+| A7 (Debug leaks financial limits) | B6 (financial limits in plaintext) | `AuthorityGrant` Debug impl exposes sensitive envelope data — architecture sees it as a logging concern, security sees it as data exposure |
 
 **2. Unique findings:**
 

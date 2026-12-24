@@ -22,7 +22,7 @@ Every exemplar case in `cases/exemplars/` has six sections:
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use` (teaching / discussion / assessment).
 
-The case file is complete. It is the pre-reading. The field `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them.
+The case file is complete. It is the pre-reading. The field `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them. Where it says `private review notes, entry N`, the case is retold with a fictional library, Stavora, and some details are changed.
 
 ## When to pick a case
 

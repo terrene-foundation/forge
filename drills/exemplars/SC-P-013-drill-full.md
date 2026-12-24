@@ -11,36 +11,38 @@ application: [COC]
 
 ## Setup
 
-The practitioner receives a plan document (2 pages) produced by a single analytical session for a project called "kailash-nexus transport refactor." The plan reads smoothly and contains no explicit caveats or flags. Two effort estimates for the same deliverable are embedded in different sections of the plan. The larger estimate is about twice the smaller one. The practitioner is not told that there is an inconsistency — they must find it.
+The library in this drill, Stavora, is fictional. The situation is of a kind that real reviews find.
+
+The practitioner receives a plan document (2 pages) produced by a single analytical session for a project called "Stavora gateway refactor." The plan reads smoothly and contains no explicit caveats or flags. Two effort estimates for the same deliverable are embedded in different sections of the plan. The larger estimate is about twice the smaller one. The practitioner is not told that there is an inconsistency — they must find it.
 
 **Plan Document:**
 
 > **Executive Summary**
 >
-> The Nexus transport layer requires a refactor to support three simultaneous channel types (HTTP, CLI, MCP) with a unified handler registry and event bus. The primary work items are:
+> The gateway of Stavora requires a refactor to support three simultaneous channel types (HTTP, CLI, MCP) with a unified handler registry and event bus. The primary work items are:
 >
-> - Extract `HandlerRegistry` into a standalone module with type-safe parameter validation
-> - Implement `EventBus` with filtered subscription and broadcast semantics
+> - Extract `CallTable` into a standalone module with type-safe parameter validation
+> - Implement `EventHub` with filtered subscription and broadcast semantics
 > - Migrate HTTP, CLI, and MCP transports to the new handler registry
 > - Add authentication middleware (JWT, API key, rate limiting)
 > - Implement background service lifecycle management
 >
-> The scope is well-understood from the Python SDK implementation. Estimated effort: **2-3 sessions** to reach parity with the Python transport layer. The Rust type system will enforce invariants that Python handles at runtime, so the migration should be straightforward.
+> The scope is well-understood from the Python edition. Estimated effort: **2-3 sessions** to reach parity with the Python transport layer. The Rust type system will enforce invariants that Python handles at runtime, so the migration should be straightforward.
 >
 > **Detailed Breakdown**
 >
-> _Phase 1 — HandlerRegistry extraction (1 session):_
-> Extract the handler registration logic from the monolithic `nexus.rs` into `handler.rs`. The current handler system uses string-based dispatch; the refactored version must use Rust's type system for compile-time parameter validation. This requires designing a `HandlerFn` trait, implementing `ClosureHandler` and `HandlerDef` adapters, and building a registry that resolves handlers by name with type checking. The Python SDK uses runtime introspection for this; the Rust equivalent needs a different design (trait objects with downcasting or enum dispatch). Estimated: 1 full session.
+> _Phase 1 — CallTable extraction (1 session):_
+> Extract the handler registration logic from the monolithic `gateway.rs` into `calls.rs`. The current handler system uses string-based dispatch; the refactored version must use Rust's type system for compile-time parameter validation. This requires designing a `Callable` trait, implementing two adapters for it, and building a table that finds handlers by name with type checking. The Python edition uses runtime introspection for this; the Rust equivalent needs a different design (trait objects with downcasting or enum dispatch). Estimated: 1 full session.
 >
-> _Phase 2 — EventBus and transport migration (2-3 sessions):_
-> Build the `EventBus` with 256-capacity broadcast channel, publish/subscribe/subscribe_filtered APIs, and a bridge to DataFlow for persistent event storage. Migrate each of the three transports (HTTP with FastAPI-equivalent routing, CLI with clap argument parsing, MCP with stdio/SSE/HTTP sub-transports) to use the new HandlerRegistry instead of direct dispatch. Each transport migration is approximately 1 session due to transport-specific edge cases (MCP alone has 3 sub-transports, each with its own connection lifecycle). Estimated: 2-3 sessions.
+> _Phase 2 — EventHub and transport migration (2-3 sessions):_
+> Build the `EventHub` with publish, subscribe, and listen_matching, and a bridge to the database module for persistent event storage. Migrate each of the three transports (HTTP with full routing, CLI with argument parsing, MCP with stdio/SSE/HTTP sub-transports) to use the new CallTable instead of direct dispatch. Each transport migration is approximately 1 session due to transport-specific edge cases (MCP alone has 3 sub-transports, each with its own connection lifecycle). Estimated: 2-3 sessions.
 >
 > _Phase 3 — Auth and background services (2 sessions):_
-> Implement `NexusAuthPlugin` with basic_auth, JWT, RBAC, API key validation, and rate limiting (global and per-user). Build CORS middleware with permissive/strict factories. Implement `BackgroundService` trait with lifecycle management (start, stop, health check). Add `SessionStore` with TTL-based expiry. Estimated: 2 sessions.
+> Implement `GatewayLogin` with basic_auth, JWT, RBAC, API key validation, and rate limiting (global and per-user). Build CORS middleware with permissive/strict factories. Implement a `BackgroundJob` trait with lifecycle management (start, stop, health check). Add `VisitStore` with TTL-based expiry. Estimated: 2 sessions.
 >
 > **Dependencies and Risks**
 >
-> The transport refactor sits on the critical path for 3 downstream packages that depend on the Nexus API surface. A slip in this refactor cascades to all downstream consumers. The Python SDK's transport layer is approximately 2,400 lines; the Rust implementation will likely be similar in scope given the additional type-system ceremony. The 2-3 session estimate assumes no significant design divergence from the Python implementation.
+> The transport refactor sits on the critical path for 3 downstream packages that depend on the gateway API surface. A slip in this refactor cascades to all downstream consumers. The transport layer of the Python edition is approximately 2,000 lines; the Rust implementation will likely be similar in scope given the additional type-system ceremony. The 2-3 session estimate assumes no significant design divergence from the Python implementation.
 >
 > **Timeline**
 >
@@ -74,7 +76,7 @@ The root cause is that the Executive Summary was written BEFORE the Detailed Bre
 
 Distrust the Executive Summary's 2-3 sessions. The Detailed Breakdown accounts for three specific scope items that the summary's estimate does not:
 
-- The `HandlerFn` trait design work (1 full session), which the summary dismisses as "straightforward" because of the type system — but the breakdown acknowledges requires "a different design" from Python's runtime introspection approach.
+- The `Callable` trait design work (1 full session), which the summary dismisses as "straightforward" because of the type system — but the breakdown acknowledges requires "a different design" from Python's runtime introspection approach.
 - The MCP transport migration with 3 sub-transports (included in the 2-3 session Phase 2 estimate), which the summary rolls into "migration should be straightforward."
 - The full auth stack — JWT, RBAC, API key, rate limiting, CORS, session store, background services (2 sessions in Phase 3), which the summary lists as work items but never adds to its estimate. The summary's "2-3 sessions" appears to cover only the handler and transport work, without auth and background services.
 

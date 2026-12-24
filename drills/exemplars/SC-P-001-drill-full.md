@@ -17,7 +17,7 @@ The practitioner receives two module directories from the same package tree and 
 
 1. `engine.py` (280 lines) -- GovernanceEngine with create_envelope, grant_clearance, compute_address, activate_bypass. Each method emits a `PactAuditAnchor` to the engine's internal audit trail. Imports from `trust/pact/models.py` only.
 2. `models.py` (190 lines) -- Envelope, Clearance, Address, Bypass dataclasses. Each carries a `pact_audit_id: str` field. Also defines `PactAuditAnchor`. No imports from `trust/chain.py`.
-3. `bridges.py` (150 lines) -- BridgeManager with establish_bridge, approve_bridge, dissolve_bridge. Uses the role graph from `engine.py` but never imports from `trust/chain.py`.
+3. `bridges.py` (150 lines) -- BridgeManager with establish_bridge, accept_bridge, dissolve_bridge. Uses the role graph from `engine.py` but never imports from `trust/chain.py`.
 4. `__init__.py` (20 lines) -- exports GovernanceEngine, BridgeManager.
 
 **Module B: `trust/chain.py`** (trust lineage, single file):
@@ -109,8 +109,8 @@ Per-module unit tests cannot catch any of these gaps. Both modules can have 100%
 
 ## Extensions
 
-1. **Asymmetric enforcement detection.** Add a third code path to `engine.py` — a `check_access()` method that DOES call `chain.py::verify_lineage()` (one of the six integrations is wired). The practitioner must now detect that 1 of 6 integrations exists but is applied asymmetrically: `check_access` verifies lineage but `grant_clearance` does not. This mirrors the kailash-rs vacancy finding where `check_access()` enforced vacancy but `verify_action()` did not.
+1. **Asymmetric enforcement detection.** Add a third code path to `engine.py` — a `may_read()` method that DOES call `chain.py::verify_lineage()` (one of the six integrations is wired). The practitioner must now detect that 1 of 6 integrations exists but is applied asymmetrically: `may_read` verifies lineage but `grant_clearance` does not. This mirrors CASE-18, where `may_read()` enforced vacancy but `may_act()` did not.
 
-2. **Cross-SDK parity gap.** Provide a second implementation of the same modules in Rust (`trust/pact/mod.rs` and `trust/chain.rs`) where 4 of 6 integrations ARE wired. The practitioner must produce a parity matrix showing which integrations exist in each SDK and identify the Python SDK as the lagging implementation. This mirrors the real PACT finding where the Rust SDK was already compliant on gaps the Python SDK had not addressed.
+2. **Cross-SDK parity gap.** Provide a second implementation of the same modules in Rust (`trust/pact/mod.rs` and `trust/chain.rs`) where 4 of 6 integrations ARE wired. The practitioner must produce a parity matrix showing which integrations exist in each SDK and identify the Python SDK as the lagging implementation. This mirrors CASE-11, where a second implementation already covered the gaps of the first.
 
 3. **Integration wiring plan.** After completing the gap analysis, the practitioner writes a todo list with one item per missing integration. Each todo must specify: the source function, the target function, the data passed at the boundary, and the test that verifies it. Score on whether the todo list covers all 6 gaps and whether each todo is implementable without ambiguity.

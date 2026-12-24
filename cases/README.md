@@ -7,7 +7,7 @@ type: case-library-index
 
 # FORGE Case Library
 
-Teaching cases drawn from the COC-layer journal corpus (232 entries across loom/, kailash-py, kailash-rs, kaizen-cli, and kz-engage). Each case has a clear narrative arc, is self-contained, and connects to multiple spec concepts from CARE/EATP/CO/PACT.
+Teaching cases drawn from the COC-layer journal corpus (232 entries from several projects). Each case has a clear narrative arc, is self-contained, and connects to multiple spec concepts from CARE/EATP/CO/PACT.
 
 ## Structure
 
@@ -56,7 +56,7 @@ Every exemplar case has six sections:
 
 Each case carries frontmatter with `case_id`, `source_path`, `atoms_served`, `spec_concepts`, `craft_layer`, and `recommended_use`.
 
-The case file itself is the pre-reading. `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them to discuss a case.
+The case file itself is the pre-reading. `source_path` only records which journal entry the case came from. Those journals are not public, and you do not need them to discuss a case. Where it says `private review notes, entry N`, the case is retold with a fictional library, Stavora, and some details are changed. One entry number means the same notes in every file of FORGE.
 
 ## Index by Craft Layer
 
@@ -188,7 +188,7 @@ The 25 exemplar cases cover:
 - **27 distinct CO concepts** out of 187 total (14%), concentrated on the heavy-cited load-bearing concepts (CO §17, §5, §49, §15, §29, §19)
 - **4 CARE concepts** (§4, §6, §42, §44) -- expected low coverage since CARE is philosophical, not engineering craft
 - **4 EATP concepts** (§14, §16, §33, §36) -- engineering evidence for EATP is sparse in the COC-layer corpus
-- **10 PACT concepts** (§10, §13, §19, §23, §33, §35, §40, §42, §44, §51) -- strong governance coverage from Rust SDK cross-sdk-governance work
+- **10 PACT concepts** (§10, §13, §19, §23, §33, §35, §40, §42, §44, §51) -- strong governance coverage from reviews of governance code
 - **All three craft layers**: 2 practitioner, 11 artifact, 12 brokerage
 - **All three uses**: 11 teaching, 8 discussion, 6 assessment
 

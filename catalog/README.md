@@ -10,11 +10,11 @@ A skill atom is the minimum teachable unit of practitioner, artifact, or brokera
 
 - **A name** — imperative, describing what the practitioner _does_
 - **Spec lineage** — which CARE/EATP/CO/PACT concepts it derives from
-- **Journal evidence** — verbatim quotes from real craft journals, with polarity (POSITIVE/NEGATIVE/MIXED). The COE atoms quote design documents instead; see the COE layer section below
+- **Journal evidence** — verbatim quotes from real craft journals, with polarity (POSITIVE/NEGATIVE/MIXED). The COE atoms quote design documents instead; see the COE layer section below. The other exception is an entry with the path `private review notes, entry N`: its text is not a quote. It retells what the notes say in short form, with names from a fictional library, Stavora, and with some numbers and details changed. One entry number means the same notes in every file
 - **A drill** — a concrete exercise that makes the atom teachable
 - **A common failure mode** — the most-likely way practitioners skip or fake the move
 - **Related atoms** — how this atom composes with others
-- **A status** — `draft` is the default. `verified` needs at least one cited journal entry showing the move made or missed, and a second pass confirming each quote against its source
+- **A status** — `draft` is the default. `verified` needs at least one cited journal entry showing the move made or missed, and a second pass confirming each quote (or the main point of each retold entry) against its source
 
 ## Three craft layers
 

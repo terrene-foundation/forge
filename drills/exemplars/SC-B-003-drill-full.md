@@ -20,7 +20,7 @@ The practitioner receives a list of 10 CC artifacts drawn from a real COC templa
 7. `git.md` -- a rule requiring conventional commits and branch naming
 8. `python-environment.md` -- a rule covering Python venv setup for Kailash projects
 9. `communication.md` -- a rule for outcome-focused language in reports
-10. `trust-plane-security.md` -- a rule for Kailash trust-plane crate patterns
+10. `trust-plane-security.md` -- a rule for the patterns of the Kailash trust plane
 
 The practitioner also receives a one-page reference sheet containing:
 
@@ -53,7 +53,7 @@ The correct classifications, derived from journal entry 0012 and the single-sent
 | `git.md`                  | GLOBAL         | Conventional commits, branch naming, no secrets in commits -- universal to all git repositories.                     |
 | `python-environment.md`   | VARIANT        | Python venv setup specifically for Kailash project dependencies. Without Kailash, the environment rules differ.      |
 | `communication.md`        | GLOBAL         | Outcome-focused language, plain language for non-coders -- applies to any project communication.                     |
-| `trust-plane-security.md` | VARIANT        | Trust-plane crate patterns are Kailash-specific cryptographic constructs. Without Kailash, there is no trust plane.  |
+| `trust-plane-security.md` | VARIANT        | Trust-plane patterns are Kailash-specific cryptographic constructs. Without Kailash, there is no trust plane.        |
 
 Final score: 5 GLOBAL, 5 VARIANT. The journal entry 0012 achieved a similar partition across the full artifact set: a 42% token-budget saving came from the classification.
 
@@ -76,9 +76,9 @@ Give the points for a criterion only if the answer passes it. The list explains 
 
 ## Common Mistakes
 
-1. **Classifying by file location instead of content.** The practitioner sees a filename like `python-environment.md` and assumes "Python-specific means variant." But the real question is whether the rule's content applies without Kailash. Many Python rules are universal (e.g., "use virtual environments" is good practice everywhere). In this case `python-environment.md` IS a variant because its content prescribes Kailash-specific dependency setup, but the practitioner must arrive at that answer through the content test, not through the filename. The Gate 1 rs review (journal 0048) found that 15 out of 43 directories would have been misclassified by this shortcut.
+1. **Classifying by file location instead of content.** The practitioner sees a filename like `python-environment.md` and assumes "Python-specific means variant." But the real question is whether the rule's content applies without Kailash. Many Python rules are universal (e.g., "use virtual environments" is good practice everywhere). In this case `python-environment.md` IS a variant because its content prescribes Kailash-specific dependency setup, but the practitioner must arrive at that answer through the content test, not through the filename. Review note 23 (see the atom) records a Gate 1 review of a Rust repository. It found that 15 out of 43 directories would have been misclassified by this shortcut.
 
-2. **Applying subsidiary tests before the primary test.** The practitioner thinks "this file is large, so it must be important, so it should be global" or "this was written recently during a Kailash session, so it must be variant." File size, authorship, and sync convenience are irrelevant to the classification. The single-sentence test exists precisely to override these secondary considerations. Journal entry 0048 shows that applying the test post-hoc (after initial population) rather than at authoring time cost an entire codify session of reclassification work.
+2. **Applying subsidiary tests before the primary test.** The practitioner thinks "this file is large, so it must be important, so it should be global" or "this was written recently during a Kailash session, so it must be variant." File size, authorship, and sync convenience are irrelevant to the classification. The single-sentence test exists precisely to override these secondary considerations. The same review shows that applying the test post-hoc (after initial population) rather than at authoring time cost an entire codify session of reclassification work.
 
 3. **Treating "universal within the Terrene ecosystem" as global.** The practitioner classifies `terrene-naming.md` or `independence.md` as variant because "only Terrene projects need these." But the test is "does this apply if the user is NOT using Kailash?" -- and Terrene naming rules apply even in non-Kailash Terrene projects. The distinction is Kailash-specificity, not Terrene-specificity.
 
@@ -86,6 +86,6 @@ Give the points for a criterion only if the answer passes it. The list explains 
 
 1. **Ambiguous-case gauntlet.** Add 3 deliberately ambiguous artifacts where the classification is non-obvious: `e2e-god-mode.md` (Playwright patterns -- universal or Kailash-specific?), `cc-artifacts.md` (Claude Code quality -- universal to CC but not to non-CC projects), `cross-sdk-inspection.md` (cross-SDK alignment -- Terrene governance or Kailash-specific?). The practitioner must write a 2-sentence justification for each, and the drill leader reviews whether the reasoning follows the primary test or shortcuts to intuition.
 
-2. **Post-hoc reclassification under pressure.** Give the practitioner the full 43-directory skill listing from journal entry 0048 (Gate 1 rs variant classification). They have 15 minutes to classify all 43 using the single-sentence test, simulating the real Gate 1 review pressure. Score on whether they maintain the primary-test-first discipline under time pressure or revert to shortcut heuristics. The answer key from the journal entry records that only 2 of 43 directories actually needed upstreaming as new rs variants.
+2. **Post-hoc reclassification under pressure.** Take a repository that you can open and that has about 40 skills or rules. The practitioner has 15 minutes to classify all of them using the single-sentence test, simulating the pressure of a real Gate 1 review. Score on whether they maintain the primary-test-first discipline under time pressure or revert to shortcut heuristics. For comparison: in review note 23, only 2 of 43 directories needed upstreaming as new rs variants.
 
 3. **Misclassification blast-radius analysis.** Take one artifact that was misclassified (e.g., a global rule placed as variant-rs) and trace the consequences through the sync system. What happens when `/sync` runs? Which downstream repos get the wrong content? How many repos are affected? The practitioner must produce a blast-radius diagram showing the sync-manifest path from the misclassified file to every affected USE template and downstream project.

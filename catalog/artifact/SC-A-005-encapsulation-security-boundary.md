@@ -10,12 +10,12 @@ spec_lineage:
   - PACT §10 — Monotonic Tightening Invariant
   - CO §5 — Deterministic Enforcement Over Probabilistic Compliance
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0009-RISK-delegation-record-pub-fields.md
+  - path: private review notes, entry 3
     polarity: NEGATIVE
-    quote: "Security review found that all fields on DelegationRecord (in crates/eatp/src/delegation.rs) were pub, including security-sensitive fields: revoked, signature, dimension_scope, multi_sig_policy, multi_sig_bundle. Code holding a cloned record could flip revoked = false or widen dimension_scope, bypassing the monotonic tightening invariant."
-  - path: loom/kailash-rs/workspaces/cross-sdk-governance/journal/0004-RISK-signature-invalidation.md
+    quote: "A security review found that all fields of the signed struct AuthorityGrant were public, also the sensitive ones: revoked, signature, allowed_areas, cosign_rule, cosignatures. Code that holds a cloned record could set revoked = false or widen allowed_areas, and so bypass the monotonic tightening invariant."
+  - path: private review notes, entry 10
     polarity: MIXED
-    quote: "DelegationRecord is a signed struct — the signature covers the serialized payload. Adding dimension_scope: Option<HashSet<String>> changes the serialized representation, potentially invalidating ALL existing delegation chain signatures."
+    quote: "AuthorityGrant is a signed struct: the signature covers the serialized payload. A new optional field allowed_areas changes the serialized form and could make all existing signatures invalid."
 practice_modality: case
 status: verified
 ---
@@ -30,12 +30,12 @@ Every time a struct is created or modified that (a) is signed, (b) participates 
 
 ## What it serves
 
-EATP §16 (Element 2 — Delegation Record) defines the delegation record as "a signed record of trust delegation from one entity to another." The signature covers the serialized payload — any field mutation after signing invalidates the signature. PACT §10 (Monotonic Tightening Invariant) is the safety guarantee that "no operating envelope at any level can be wider than the envelope at any ancestor level." Public mutable fields on a delegation record allow callers to widen `dimension_scope`, violating monotonic tightening without triggering a signature check. CO §5 (Deterministic Enforcement) requires that critical rules be enforced deterministically, not probabilistically — relying on callers to not mutate public fields is probabilistic enforcement.
+EATP §16 (Element 2 — Delegation Record) defines the delegation record as "a signed record of trust delegation from one entity to another." The signature covers the serialized payload — any field mutation after signing invalidates the signature. PACT §10 (Monotonic Tightening Invariant) is the safety guarantee that "no operating envelope at any level can be wider than the envelope at any ancestor level." Public mutable fields on a delegation record allow callers to widen its scope, violating monotonic tightening without triggering a signature check. CO §5 (Deterministic Enforcement) requires that critical rules be enforced deterministically, not probabilistically — relying on callers to not mutate public fields is probabilistic enforcement.
 
 ## Evidence walkthrough
 
-- **kailash-rs 0009** (NEGATIVE) — A security review found all fields on `DelegationRecord` were `pub`, including `revoked`, `signature`, `dimension_scope`, `multi_sig_policy`, and `multi_sig_bundle`. Code holding a cloned record could flip `revoked = false` or widen `dimension_scope`, directly bypassing the monotonic tightening invariant. The fix changed 8 security-sensitive fields to `pub(crate)` with read-only getters and added a `DelegationRecord::new()` constructor as the single approved mutation path. This is the canonical negative case: the struct was correct in its logic but open in its visibility, and the visibility gap was a trust-model bypass.
-- **kailash-rs 0004** (MIXED) — When `dimension_scope` was added to `DelegationRecord`, the entry identified that any change to the serialized representation risks invalidating all existing delegation chain signatures. The mitigation used conditional payload inclusion (`skip_serializing_if = "Option::is_none"`) so that existing records without the field deserialize correctly. This is the secondary constraint: even adding a new field to a signed struct requires backward-compatible serialization, and the team must choose what a missing field means. Here `None` means "all dimensions": old records keep working, but the default is the most permissive one and must be tightened by explicit scoping. For a new kind of authority, let `None` mean "no authority".
+- **Review note 3** (NEGATIVE) — In Stavora, a fictional Rust library, a security review found that all fields on `AuthorityGrant` were `pub`, including `revoked`, `signature`, `allowed_areas`, `cosign_rule`, and `cosignatures`. Code holding a cloned record could flip `revoked = false` or widen `allowed_areas`, directly bypassing the monotonic tightening invariant. The fix changes these five security-sensitive fields to `pub(crate)` with read-only getters and adds an `AuthorityGrant::new()` constructor as the single approved mutation path. This is the canonical negative case: the struct was correct in its logic but open in its visibility, and the visibility gap was a trust-model bypass. CASE-13 tells the whole story.
+- **Review note 10** (MIXED) — The plan was to add `allowed_areas` to `AuthorityGrant`. The review found that any change to the serialized representation risks invalidating all existing signatures in the chain. The answer is conditional payload inclusion (in Rust with serde: `skip_serializing_if = "Option::is_none"`), so that existing records without the field still verify. This is the secondary constraint: even adding a new field to a signed struct requires backward-compatible serialization, and the team must choose what a missing field means. If `None` means "all dimensions", old records keep working, but the default is the most permissive one and must be tightened by explicit scoping. For a new kind of authority, let `None` mean "no authority".
 
 ## How to drill it
 
@@ -50,5 +50,5 @@ Practitioner defaults to `pub` for convenience during initial implementation, in
 - SC-A-003 (defense-in-depth codification) — the encapsulation boundary is one enforcement surface; the signature verification is a second; the chain's internal validation is a third. All three must hold independently.
 - SC-A-004 (Layer 3 hook security audit) — hooks that manipulate signed structs must respect encapsulation; a hook with elevated privilege bypassing private fields is worse than application code doing the same.
 - SC-A-006 (negative tests for deny-by-default) — both atoms address the pattern of "default-open unless explicitly closed." Encapsulation is the struct-level version; deny-by-default is the middleware-level version.
-- SC-A-007 (zero-config security audit) — zero-config constructors that default signed-struct fields to permissive values (e.g., `dimension_scope = None` meaning "all dimensions") must be audited for the same encapsulation violations.
+- SC-A-007 (zero-config security audit) — zero-config constructors that default signed-struct fields to permissive values (e.g., `allowed_areas = None` meaning "all dimensions") must be audited for the same encapsulation violations.
 - SC-P-010 (timing race condition red team) — timing attacks on signed structs (e.g., signature verification that leaks key length) are a cross-cutting security concern that encapsulation alone does not prevent.

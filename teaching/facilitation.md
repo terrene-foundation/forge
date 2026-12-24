@@ -178,7 +178,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### When to push back
 
-1. Push back when a practitioner says "just file a bug upstream" without also fixing locally. The case requires both: local fix for immediate correctness AND upstream escalation for systemic fix. Demand: what happens to users of the Rust repo between now and when the upstream fix ships?
+1. Push back when a practitioner says "just file a bug upstream" without also fixing locally. The case requires both: local fix for immediate correctness AND upstream escalation for systemic fix. Demand: what happens to users of the downstream repository between now and when the upstream fix ships?
 
 ## CASE-08 -- Ten Wrong Assumptions About the SDK
 
@@ -257,20 +257,20 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 ### Common wrong answers
 
 1. **"The test suite should have included spec-conformance tests."** Correct prescription, but the practitioner should explain WHY the test suite lacked them. The tests validated internal correctness ("does the code do what the code says?") not spec conformance ("does the code do what the spec says?"). These are different questions, and most development workflows only ask the first.
-2. **"The Rust SDK being compliant proves the Python team was negligent."** The case gives no evidence for that. It says only that both SDKs came from the same specification, and that nobody had audited the Python module against it. The missing audit is a process gap, not a personal one. The Rust SDK had gaps too: see CASE-18.
+2. **"The second implementation being compliant proves the Python team was negligent."** The case gives no evidence for that. It says only that both implementations came from the same specification, and that nobody had audited the Python module against it. The missing audit is a process gap, not a personal one. An implementation that is ahead on these four points can still have gaps of its own.
 3. **"Four gaps in 1,139 tests isn't bad."** The gaps were not minor: Gap 1 (zero EATP record emission) was a complete omission of a normative requirement. A module can have 10,000 passing tests and still be fundamentally non-conformant if the tests measure the wrong thing.
 
 ### What to listen for
 
 1. The practitioner distinguishes between functional testing ("does it work?") and spec-conformance testing ("does it do what the spec says?").
-2. The practitioner recognises the structured gap-list methodology as the skill: severity classification, exact spec section, exact code lines, cross-SDK comparison.
-3. The practitioner identifies that the cross-SDK comparison turns the remediation from "design from scratch" into "port proven patterns," reducing decision overhead.
+2. The practitioner recognises the structured gap-list methodology as the skill: severity classification, exact spec section, exact code lines, comparison with the second implementation.
+3. The practitioner identifies that the comparison with the second implementation turns the remediation from "design from scratch" into "port proven patterns," reducing decision overhead.
 
 ### Follow-up probes
 
 1. "You have a module with 2,000 passing tests and high code coverage. A new spec version is released with 15 additional requirements. How do you audit conformance without rewriting the test suite?"
 2. "Gap 2 shows that runtime intersection functions for three envelope dimensions existed but were not wired into write-time validation. What development pattern produces code that CAN do something but does not ENFORCE it?"
-3. "Under what conditions would porting from the Rust implementation be dangerous rather than efficient? When should you re-derive from spec instead of copying a proven pattern?"
+3. "Under what conditions would porting from the second implementation be dangerous rather than efficient? When should you re-derive from spec instead of copying a proven pattern?"
 
 ### When to push back
 
@@ -310,15 +310,15 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### What to listen for
 
-1. The practitioner identifies the specific attack vectors (flip `revoked`, widen `dimension_scope`) rather than speaking generically about "mutation."
+1. The practitioner identifies the specific attack vectors (flip `revoked`, widen `allowed_areas`) rather than speaking generically about "mutation."
 2. The practitioner articulates the "false affordance" concept: code that compiles and runs without error but produces an invalid state.
 3. The practitioner connects encapsulation to a spec invariant (PACT monotonic tightening) rather than treating it as a standalone code-quality issue.
 
 ### Follow-up probes
 
-1. "In Python, there is no `pub(crate)` equivalent -- everything is accessible. How would you achieve the same security boundary for a `DelegationRecord` class in Python? Consider `__slots__`, `@property`, `@dataclass(frozen=True)`, or runtime validation."
+1. "In Python, there is no `pub(crate)` equivalent -- everything is accessible. How would you achieve the same security boundary for an `AuthorityGrant` class in Python? Consider `__slots__`, `@property`, `@dataclass(frozen=True)`, or runtime validation."
 2. "If you were designing a new trust-bearing data structure, would you start with all fields private and add getters, or start with all public and restrict after security review? What are the failure modes of each approach in a fast-moving codebase?"
-3. "The `set_multi_sig()` method was added as an approved mutation path. What invariants must this method enforce to remain safe? Can you design a mutation path that is safe by construction rather than safe by validation?"
+3. "The `add_cosignatures()` method is an approved mutation path. What invariants must this method enforce to remain safe? Can you design a mutation path that is safe by construction rather than safe by validation?"
 
 ### When to push back
 
@@ -330,7 +330,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 1. **"The developer made a copy-paste error."** Plausible, but the case is about the TEST GAP, not the code bug. The one-line fix was trivial. The skill is recognising that deny-by-default semantics require NEGATIVE tests, and that the test suite had zero of them.
 2. **"A linter could have caught the identical branches."** True for this specific bug, but the case teaches a general principle: security flags require negative-case testing. The next security bypass might not have identical branches -- it might have subtly different branches that both permit access.
-3. **"The test suite had good coverage, so the bug should have been caught."** Code coverage measures which lines execute, not which security invariants hold. 100% line coverage of the `deny_by_default = true` branch would show the line running but not reveal that it produced the same result as the `false` branch. The test coverage was high; the assertion coverage for security invariants was zero.
+3. **"The test suite had good coverage, so the bug should have been caught."** Code coverage measures which lines execute, not which security invariants hold. 100% line coverage of the `block_unlisted = true` branch would show the line running but not reveal that it produced the same result as the `false` branch. The test coverage was high; the assertion coverage for security invariants was zero.
 
 ### What to listen for
 
@@ -424,8 +424,8 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"Just add the vacancy check to `verify_action()`."** This is the correct fix but not the insight. The skill is DETECTING the asymmetry -- recognising that a constraint enforced on one code path should be enforced on every other code path sharing the same invariant. The fix is one line; the detection is the craft.
-2. **"The test suite should have covered both paths."** Tests that exercise `check_access` and `verify_action` independently would both pass. The gap is visible only when you compare the two paths and notice that one enforces vacancy and the other does not. Per-path testing does not catch cross-path invariant violations.
+1. **"Just add the vacancy check to `may_act()`."** This is the correct fix but not the insight. The skill is DETECTING the asymmetry -- recognising that a constraint enforced on one code path should be enforced on every other code path sharing the same invariant. The fix is one line; the detection is the craft.
+2. **"The test suite should have covered both paths."** Tests that exercise `may_read` and `may_act` independently would both pass. The gap is visible only when you compare the two paths and notice that one enforces vacancy and the other does not. Per-path testing does not catch cross-path invariant violations.
 3. **"The developers should have reused the vacancy check code."** Code reuse would have prevented the asymmetry incidentally, but the case is about INVARIANT verification, not code structure. Even with a shared function, someone must still verify that both paths call it.
 
 ### What to listen for
@@ -436,7 +436,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Follow-up probes
 
-1. "You are adding a new enforcement path (`delegate_authority()`) to the governance engine. Using this case as a template, what invariants from the existing paths would you check the new path against?"
+1. "You are adding a new enforcement path (`may_delegate()`) to the governance engine. Using this case as a template, what invariants from the existing paths would you check the new path against?"
 2. "In a non-governance system -- say, a file-permission system with `read()` and `write()` -- what would an analogous asymmetry look like? How would you detect it?"
 3. "The fix is a single vacancy check insertion. What structural pattern could prevent this class of error entirely -- where a new enforcement path forgets to inherit invariants from existing paths?"
 
@@ -544,15 +544,15 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"Rust should always follow Python because Python is the original."** The case directly contradicts this assumption. Rust's Nexus exceeded Python's in 4 of 5 areas. "Original" does not mean "authoritative" for every subsystem -- the source of truth for each subsystem must be determined by evidence, not by which implementation came first.
-2. **"The audit found the Rust gap, so the audit succeeded."** The audit found a SMALL Rust gap (360 lines of BackgroundService) AND a LARGE Python gap (Rust exceeds in 4/5 areas). Reporting only the Rust gap would have satisfied the brief but missed the more important finding. The audit succeeded because the auditor reported BIDIRECTIONALLY.
+1. **"Rust should always follow Python because Python is the original."** The case directly contradicts this assumption. Rust's gateway exceeded Python's in 4 of 5 areas. "Original" does not mean "authoritative" for every subsystem -- the source of truth for each subsystem must be determined by evidence, not by which implementation came first.
+2. **"The audit found the Rust gap, so the audit succeeded."** The audit found a SMALL Rust gap (about 300 lines for background jobs) AND a LARGE Python gap (Rust exceeds in 4/5 areas). Reporting only the Rust gap would have satisfied the brief but missed the more important finding. The audit succeeded because the auditor reported BIDIRECTIONALLY.
 3. **"Parity audits should always check both directions."** Correct principle, but the non-obvious part is that parity audits have an implicit directionality built into their FRAMING. The brief said "audit Rust for Python parity" -- the expected output was a list of Rust deficiencies. Reporting Python deficiencies requires the auditor to recognise that the question itself was biased.
 
 ### What to listen for
 
 1. The practitioner identifies assumption reversal as the core skill: the data contradicted the framing, and the auditor reported the reversal rather than fitting the data into the original assumption.
 2. The practitioner recognises that the effort estimate dropped from 2 sessions to 1 session, and that overestimation in parity briefs has a trust cost.
-3. The practitioner identifies the cross-workspace coordination opportunity: the DomainEventBus finding informs a different team's work.
+3. The practitioner identifies the cross-workspace coordination opportunity: the `BusinessEventHub` finding informs a different team's work.
 
 ### Follow-up probes
 
@@ -562,7 +562,7 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### When to push back
 
-1. Push back when a practitioner says "the Rust implementation is better, so just use Rust as the reference." The source of truth may differ by SUBSYSTEM -- Rust Nexus may be ahead, but Python DataFlow may be ahead in a different area. Demand: how do you determine the source of truth per subsystem rather than per implementation?
+1. Push back when a practitioner says "the Rust implementation is better, so just use Rust as the reference." The source of truth may differ by SUBSYSTEM -- the Rust gateway may be ahead, but the Python database module may be ahead. Demand: how do you determine the source of truth per subsystem rather than per implementation?
 
 ## CASE-24 -- 146KB of Rules at 36K Tokens Per Turn
 
@@ -592,14 +592,14 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### Common wrong answers
 
-1. **"The code used `subtle::ConstantTimeEq`, so it was secure."** This is the exact misconception the case dismantles. The PRIMITIVE was constant-time. The ITERATION was not. `.any()` short-circuits, so the function's timing varied with the position of the matching key. Correct primitive plus incorrect usage equals vulnerability.
+1. **"The code used `constant_time_eq`, so it was secure."** This is the exact misconception the case dismantles. The PRIMITIVE was constant-time. The ITERATION was not. `.any()` short-circuits, so the function's timing varied with the position of the matching key. Correct primitive plus incorrect usage equals vulnerability.
 2. **"Timing side-channels are theoretical -- they require laboratory conditions to exploit."** In networked services with multiple API keys, response time differences are measurable. The case specifies that the attack enables identity fingerprinting (determining which service identity made a request), which has practical consequences for targeted attacks.
 3. **"Just use `.all()` instead of `.any()`."** `.all()` also short-circuits (on the first false). The fix is a manual loop that always iterates ALL hashes with bitwise OR accumulation. The practitioner should understand that the fix is about eliminating short-circuit behaviour entirely, not swapping one short-circuit operator for another.
 
 ### What to listen for
 
 1. The practitioner identifies that the vulnerability is in the ITERATION pattern, not the COMPARISON primitive -- and articulates why correct primitive usage does not guarantee correct function-level timing.
-2. The practitioner recognises that the code LOOKS correct: `ConstantTimeEq` is present, hashes are used, the auth pathway is standard. The vulnerability hides behind correct idiom and correct primitive selection.
+2. The practitioner recognises that the code LOOKS correct: `constant_time_eq` is present, hashes are used, the auth pathway is standard. The vulnerability hides behind correct idiom and correct primitive selection.
 3. The practitioner articulates the fix principle: the function must perform the same number of operations regardless of which key matches (constant-time at the function level, not just the comparison level).
 
 ### Follow-up probes
@@ -610,4 +610,4 @@ Use alongside the case files in `cases/exemplars/` and the modality guide in `te
 
 ### When to push back
 
-1. Push back when a practitioner says "I would have caught this in code review by looking for `ConstantTimeEq`." That is exactly the review that would PASS this code -- the correct primitive is present. The vulnerability requires thinking about the timing behaviour of the ENTIRE function, not just checking that the right library was imported. Demand: what specifically would you look for beyond primitive selection?
+1. Push back when a practitioner says "I would have caught this in code review by looking for `constant_time_eq`." That is exactly the review that would PASS this code -- the correct primitive is present. The vulnerability requires thinking about the timing behaviour of the ENTIRE function, not just checking that the right library was imported. Demand: what specifically would you look for beyond primitive selection?

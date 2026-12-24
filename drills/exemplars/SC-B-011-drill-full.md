@@ -172,4 +172,4 @@ The fix is: `/codify` must always read `pyproject.toml` (or `Cargo.toml`) for th
 ## Extensions
 
 - **Variant A (harder):** S has two workspace members: `kailash` at `2.3.0` and `kailash-dataflow` at `1.8.0`. T's `pyproject.toml` pins both. A `/codify` run on S produces artifacts that use both packages. Walk through how Gate 2 handles multiple dependency pins and what happens if only one is updated.
-- **Variant B (Rust):** Replace the Python chain with a Rust chain (S = `kailash-rs`, T = `kailash-coc-claude-rs`, D = a Rust project). The version source is `Cargo.toml` instead of `pyproject.toml`, and dependency pins use `kailash = ">=2.3.0"` syntax. Identify any differences in how the cascade operates with Cargo's version resolution vs pip's.
+- **Variant B (Rust):** Replace the Python chain with a Rust chain (S = `stavora-rs`, a fictional Rust library, T = the USE template for it, D = a Rust project). The version source is `Cargo.toml` instead of `pyproject.toml`, and dependency pins use `stavora = ">=2.3.0"` syntax. Identify any differences in how the cascade operates with Cargo's version resolution vs pip's.

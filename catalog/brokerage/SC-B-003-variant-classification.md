@@ -15,9 +15,9 @@ journal_evidence:
   - path: loom/journal/0013-DECISION-variant-architecture.md
     polarity: POSITIVE
     quote: "Implemented a variant overlay system making kailash/ the single source of truth for all CO/COC artifacts, with language-specific overlays for py and rs."
-  - path: loom/journal/0048-DECISION-gate1-rs-variant-classification.md
+  - path: private review notes, entry 23
     polarity: MIXED
-    quote: "After thorough analysis of all 43 skill directories in kailash-rs/.claude/skills/, only 2 dirs needed upstreaming as new rs variants to loom"
+    quote: "A full check of all 43 skill directories in the repository of the Rust edition of Stavora, a fictional library, showed that only 2 of them had to go upstream as new rs variants."
 practice_modality: drill
 status: verified
 ---
@@ -42,7 +42,7 @@ CO §17 (Single Source of Truth) is the structural reason — every artifact mus
 
 - **0012-DECISION-core-vs-plugin-classification** (POSITIVE) — The test rule itself, applied verbatim to 19 rule files + ~30 agents + ~38 skill directories. The entry is the canonical worked example: every row in its tables is a reusable case for the drill below. The result was a clean partition into CORE and PLUGIN and a 42% token-budget saving — the test paid for itself in measurable terms.
 - **0013-DECISION-variant-architecture** (POSITIVE) — The architectural commitment that _makes_ the test load-bearing: the variant overlay tree is the single source of truth, so every misclassification has a repo-wide blast radius. Reading this entry establishes why the one-sentence test is not over-engineering — it is the smallest possible invariant the variant system can survive on.
-- **0048-DECISION-gate1-rs-variant-classification** (MIXED) — Records what happens when the test is applied at scale post-hoc rather than at authoring time. Of 43 skill directories reviewed, only 2 needed upstreaming as new rs variants — but 24 had already been "correctly placed" by aggressive initial population, meaning the test was being applied implicitly by earlier sessions without being named. Mixed polarity because the after-the-fact application worked but cost an entire codify session that the at-authoring-time application would have saved.
+- **Review note 23** (MIXED) — Records what happens when the test is applied at scale post-hoc rather than at authoring time. Of 43 skill directories reviewed, only 2 needed upstreaming as new rs variants — but 24 had already been "correctly placed" by aggressive initial population, meaning the test was being applied implicitly by earlier sessions without being named. Mixed polarity because the after-the-fact application worked but cost an entire codify session that the at-authoring-time application would have saved.
 
 ## How to drill it
 
@@ -52,11 +52,11 @@ Hand the practitioner ten unfamiliar artifact names (mix of file paths from real
 2. Open the file and verify or revise.
 3. If revised, write one sentence on why their first instinct was wrong — was it a content surprise, or did they apply a secondary test (size, author, sync convenience) before the primary one?
 
-Score on the _order_ of reasoning, not just the final answer. Practitioners who reach the right answer via "this looks like a Rust file" are failing the drill even when correct, because they will misclassify the next ambiguous case. The Gate 1 rs review (entry 0048) is a ready-made answer key — 43 directories with disposition + reason already recorded.
+Score on the _order_ of reasoning, not just the final answer. Practitioners who reach the right answer via "this looks like a Rust file" are failing the drill even when correct, because they will misclassify the next ambiguous case. Review note 23 shows the scale of a full Gate 1 review: 43 directories, each with a disposition and a reason.
 
 ## Common failure mode
 
-Practitioner classifies by file location instead of by content. "It's in `kailash-rs/.claude/rules/`, so it's a variant" feels obvious and is wrong half the time — most rules in `kailash-rs/.claude/rules/` are global rules merged from upstream, not Rust-specific overlays. The single-sentence test exists to break this shortcut. The Gate 1 rs review surfaced 15 directories where the practitioner's first instinct ("it's in the rs tree, so it must be a variant") would have manufactured 15 unnecessary variants, doubling the surface area for drift in subsequent syncs.
+Practitioner classifies by file location instead of by content. "It's in the `.claude/rules/` folder of the Rust repository, so it's a variant" feels obvious and is wrong half the time — most rules in that folder are global rules merged from upstream, not Rust-specific overlays. The single-sentence test exists to break this shortcut. The Gate 1 rs review surfaced 15 directories where the practitioner's first instinct ("it's in the rs tree, so it must be a variant") would have manufactured 15 unnecessary variants, doubling the surface area for drift in subsequent syncs.
 
 ## Related atoms
 

@@ -47,7 +47,7 @@ After drilling this, the practitioner can run two or more independent red team a
 
 ### SC-B-009 — Cross-SDK upstream brokerage
 
-After drilling this, the practitioner can, upon finding a bug traceable to an SDK-level component shared across SDKs, file a tracked issue against every affected repository (Python AND Rust where applicable), apply only a temporary local mitigation tagged with the upstream issue number, and refuse to ship a silent workaround that would diverge the consumer from canonical SDK behaviour.
+After drilling this, the practitioner can, upon finding a bug traceable to an SDK-level component shared across SDKs, file a tracked issue against every affected repository (every language edition where applicable), apply only a temporary local mitigation tagged with the upstream issue number, and refuse to ship a silent workaround that would diverge the consumer from canonical SDK behaviour.
 
 ### SC-B-010 — Cross-repo divergence audit with numbered drift-gap list
 
@@ -109,7 +109,7 @@ After drilling this, the practitioner can identify security-sensitive fields (si
 
 ### SC-A-006 — Negative tests for deny-by-default
 
-After drilling this, the practitioner can write a test-first negative test for a `deny_by_default` flag that exercises an unmapped route expecting denial, observe the test fail against a merged-branch bug, fix only the `deny_by_default = true` branch (not both branches), and verify the fix by asserting both HTTP 403 and the presence of a denial log entry.
+After drilling this, the practitioner can write a test-first negative test for a `block_unlisted` flag that exercises an unmapped route expecting denial, observe the test fail against a merged-branch bug, fix only the `block_unlisted = true` branch (not both branches), and verify the fix by asserting both HTTP 403 and the presence of a denial log entry.
 
 ### SC-A-007 — Zero-config security audit
 

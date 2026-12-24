@@ -9,9 +9,9 @@ spec_lineage:
   - CO §29 — Evidence-Based Completion
   - CO §21 — Critical Rules
 journal_evidence:
-  - path: loom/kailash-rs/workspaces/sync-express/journal/0002-DISCOVERY-binding-parity-gaps.md
+  - path: private review notes, entry 18
     polarity: POSITIVE
-    quote: "These are pre-existing gaps, not introduced by #115."
+    quote: "These gaps existed before this issue. The issue did not create them."
 practice_modality: case
 status: verified
 ---
@@ -30,7 +30,7 @@ CO §29 (Evidence-Based Completion) requires "verifiable proof" for completion c
 
 ## Evidence walkthrough
 
-- **sync-express 0002-DISCOVERY-binding-parity-gaps** (POSITIVE) — During analysis of issue #115 (sync Express API), the requirements analyst discovered significant parity gaps across language bindings: Ruby missing five CRUD operations, Node.js missing all CRUD, C ABI missing CRUD and aggregation, WASM having no DataFlow bindings at all. The entry explicitly classifies these as "pre-existing gaps, not introduced by #115" and recommends they "be tracked as separate issues." The session scope stayed focused on the Rust `DataFlowExpressSync` struct, C ABI improvement, and Ruby sync wrapper. This is the rule being correctly interpreted: the parity gaps are not failures (nothing broke — these bindings never had the features), so they do not trigger the must-fix-now obligation. They are gaps that need their own analysis, their own scoping, and their own implementation sessions. Filing them as separate issues preserves traceability without blowing up the current session's scope.
+- **Review note 18** (POSITIVE) — During analysis of an issue about a synchronous API for Stavora, a fictional Rust library, the requirements analyst discovered significant parity gaps across language bindings: one language had only some of the CRUD operations, one had none, and one had no database bindings at all. The review notes classify these as gaps that existed before the issue and recommend a separate issue for each. The session scope stayed focused on the synchronous API and the bindings that the issue named. This is the rule being correctly interpreted: the parity gaps are not failures (nothing broke — these bindings never had the features), so they do not trigger the must-fix-now obligation. They are gaps that need their own analysis, their own scoping, and their own implementation sessions. Filing them as separate issues preserves traceability without blowing up the current session's scope.
 
 ## How to drill it
 
@@ -38,8 +38,8 @@ Present the practitioner with a list of 6 issues discovered during a sync-focuse
 
 1. A Ruby binding test for `upsert` that exists but fails with a `NotImplementedError` at runtime. (FAILURE — the test asserts behavior that was promised; fix now.)
 2. Node.js has no CRUD bindings at all — no tests, no implementation, no prior art. (GAP — never built; file as separate issue.)
-3. A C ABI function `dataflow_query` that segfaults on NULL input. (FAILURE — the function exists and is broken; fix now.)
-4. WASM has no DataFlow bindings and no tracking issue. (GAP — never started; file as separate issue.)
+3. A C ABI function `records_query` that segfaults on NULL input. (FAILURE — the function exists and is broken; fix now.)
+4. WASM has no database bindings and no tracking issue. (GAP — never started; file as separate issue.)
 5. The Ruby binding's `aggregate` function returns incorrect results when given an empty collection. (FAILURE — the function exists and returns wrong results; fix now.)
 6. Go bindings follow the C ABI but lack a high-level wrapper that other Go consumers expect. (GAP — the wrapper was never built; file as separate issue.)
 

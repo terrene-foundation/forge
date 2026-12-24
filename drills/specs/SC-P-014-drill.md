@@ -14,8 +14,8 @@ Present the practitioner with a list of 6 issues discovered during a sync-focuse
 
 1. A Ruby binding test for `upsert` that exists but fails with a `NotImplementedError` at runtime. (FAILURE — the test asserts behavior that was promised; fix now.)
 2. Node.js has no CRUD bindings at all — no tests, no implementation, no prior art. (GAP — never built; file as separate issue.)
-3. A C ABI function `dataflow_query` that segfaults on NULL input. (FAILURE — the function exists and is broken; fix now.)
-4. WASM has no DataFlow bindings and no tracking issue. (GAP — never started; file as separate issue.)
+3. A C ABI function `records_query` that segfaults on NULL input. (FAILURE — the function exists and is broken; fix now.)
+4. WASM has no database bindings and no tracking issue. (GAP — never started; file as separate issue.)
 5. The Ruby binding's `aggregate` function returns incorrect results when given an empty collection. (FAILURE — the function exists and returns wrong results; fix now.)
 6. Go bindings follow the C ABI but lack a high-level wrapper that other Go consumers expect. (GAP — the wrapper was never built; file as separate issue.)
 
